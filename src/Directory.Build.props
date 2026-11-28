@@ -26,7 +26,7 @@
     <PackageTags>csv;excel;xlsx;import;export;tabular</PackageTags>
     <RepositoryUrl>https://github.com/doka-labs/Doka.Tabular</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageProjectUrl>https://doka-labs.github.io/Doka.Tabular/</PackageProjectUrl>
 
     <!-- WHY: The changes of a version are listed once, in its GitHub release. -->
     <PackageReleaseNotes>$(RepositoryUrl)/releases/tag/v$(Version)</PackageReleaseNotes>
