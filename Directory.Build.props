@@ -13,7 +13,6 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Compiler and analysis">
-    <LangVersion>latestMajor</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
