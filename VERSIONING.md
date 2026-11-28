@@ -59,8 +59,9 @@ message that names its replacement, listed under `Deprecated` in the
 `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`; a public element missing
 from them fails the build, so every change of the public API is visible in a
 pull request. Package validation (`EnablePackageValidation`) runs at pack
-time; from the first stable version on, it also compares each package with
-the last stable version on nuget.org.
+time and also compares each package with the last stable version on
+nuget.org, which `PackageValidationBaselineVersion` in
+`src/Directory.Build.props` names.
 
 ## Package versions
 
