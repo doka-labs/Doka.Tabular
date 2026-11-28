@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - `Doka.Tabular.EntityFrameworkCore`: `TabularJournalSettings.IgnoreScopeCase` and `TabularJournalTables.IgnoreScopeCase` are renamed to `IgnoreImportScopeCase`, because the setting applies to import scopes only.
+- Both packages link the documentation site https://doka-labs.github.io/Doka.Tabular/ as their project website on nuget.org instead of the repository.
 
 ## [1.0.0-rc.1] - 2026-11-26
 
