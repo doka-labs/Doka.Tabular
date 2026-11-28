@@ -209,7 +209,16 @@ gh release view "${release_tag}" --repo doka-labs/Doka.Tabular --json isDraft,as
    gh run rerun --repo doka-labs/Doka.Tabular --failed "${RUN_ID}"
    ```
 
-2. If the fix changed the commit, delete the draft, which is not yet public:
+   A re-run of a failed `candidate / Stage` job uploads the same attested files
+   that `candidate / Candidate` built. A re-run keeps the
+   `doka-labs/workflows` version of the run's first attempt, so a fix in the
+   shared workflows needs a new run.
+
+2. If the fix changed the commit or the `doka-labs/workflows` pin, or
+   `candidate / Stage` reports that an asset of the draft differs from the
+   candidate or is neither uploaded nor an empty starter, delete the draft,
+   which is not yet public. A new run refuses a draft without `candidate.json`,
+   so an empty draft is deleted as well:
 
    ```sh
    gh release delete "${release_tag}" --repo doka-labs/Doka.Tabular --yes
