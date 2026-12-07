@@ -32,9 +32,9 @@
       },
       "xunit.runner.visualstudio": {
         "type": "Direct",
-        "requested": "[4.0.1, )",
-        "resolved": "4.0.1",
-        "contentHash": "8CoAaZkniVekR1ycJyxn+hOz+6ZQCDPcoIsIs6ujd4WyFcBMlxGNU15Qb8Uxd4iO4UmOuETb0M6vzBbwX/mfLA=="
+        "requested": "[4.0.2, )",
+        "resolved": "4.0.2",
+        "contentHash": "zRaPcOvd5MTEJlYqRVf4J3zgr2yNL/QDUV13hNJAumjHOwEXvAnSBqSoWTkILdFXbWyQ+VJki7eTWoLJwv5AhQ=="
       },
       "xunit.v3": {
         "type": "Direct",
@@ -424,29 +424,29 @@
       "doka.tabular.entityframeworkcore": {
         "type": "Project",
         "dependencies": {
-          "Doka.Tabular": "[1.0.0, )",
+          "Doka.Tabular": "[1.0.0-dev, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, )"
         }
       },
       "doka.tabular.samples.controller": {
         "type": "Project",
         "dependencies": {
-          "Doka.Tabular": "[1.0.0, )"
+          "Doka.Tabular": "[1.0.0-dev, )"
         }
       },
       "doka.tabular.samples.entityframeworkcore": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.Tabular.EntityFrameworkCore": "[1.0.0, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, )",
+          "Doka.Tabular.EntityFrameworkCore": "[1.0.0-dev, )",
           "Testcontainers.MariaDb": "[4.17.0, )"
         }
       },
       "doka.tabular.samples.journals": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.Tabular.EntityFrameworkCore": "[1.0.0, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, )",
+          "Doka.Tabular.EntityFrameworkCore": "[1.0.0-dev, )",
           "Microsoft.Extensions.TimeProvider.Testing": "[10.11.1, )",
           "Testcontainers.MariaDb": "[4.17.0, )"
         }
@@ -454,42 +454,42 @@
       "doka.tabular.samples.minimalapi": {
         "type": "Project",
         "dependencies": {
-          "Doka.Tabular": "[1.0.0, )"
+          "Doka.Tabular": "[1.0.0-dev, )"
         }
       },
       "doka.tabular.samples.multisheet": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.Tabular.EntityFrameworkCore": "[1.0.0, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, )",
+          "Doka.Tabular.EntityFrameworkCore": "[1.0.0-dev, )",
           "Testcontainers.MariaDb": "[4.17.0, )"
         }
       },
       "doka.tabular.samples.multitarget": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.Tabular.EntityFrameworkCore": "[1.0.0, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, )",
+          "Doka.Tabular.EntityFrameworkCore": "[1.0.0-dev, )",
           "Testcontainers.MariaDb": "[4.17.0, )"
         }
       },
       "doka.tabular.samples.nestedmaps": {
         "type": "Project",
         "dependencies": {
-          "Doka.Tabular": "[1.0.0, )"
+          "Doka.Tabular": "[1.0.0-dev, )"
         }
       },
       "doka.tabular.samples.sftp": {
         "type": "Project",
         "dependencies": {
-          "Doka.Tabular": "[1.0.0, )"
+          "Doka.Tabular": "[1.0.0-dev, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql": {
         "type": "CentralTransitive",
-        "requested": "[10.7.0, )",
-        "resolved": "10.7.0",
-        "contentHash": "g3tBEhmwc+w28+8Gv4loQoRWBf5AHWja26ss7a+WAOlj/PgiPwC8U64ARCr0+Q2ljhflh8LmgxjAH/GNW0GB7A==",
+        "requested": "[10.7.1, )",
+        "resolved": "10.7.1",
+        "contentHash": "6bPLIawipBAeryQjiNQfnUcgxBxfPrPSU7nZMIFHEezVcpTi704BjGJFOZM7N2lMpyPOQPTZSu4+xCWs5Jb7UA==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.8, 10.1.0)",
           "MySqlConnector": "[2.6.1, 4.0.0)",
