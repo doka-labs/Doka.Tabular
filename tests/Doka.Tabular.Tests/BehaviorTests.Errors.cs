@@ -448,13 +448,13 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public void All_ErrorCodes_ListThirtyTwoStableValues()
+    public void All_ErrorCodes_ListThirtyThreeStableValues()
     {
         // Act
         var codes = TabularErrorCodes.All;
 
         // Assert
-        Assert.Equal(32, codes.Count);
+        Assert.Equal(33, codes.Count);
         Assert.Equal(
             codes.Count,
             codes
@@ -464,5 +464,6 @@ public sealed partial class BehaviorTests
 
         Assert.All(codes, code => Assert.StartsWith("tabular.", code.Value, StringComparison.Ordinal));
         Assert.Contains(codes, code => code.Value == "tabular.persistence.contextRestoreFailed");
+        Assert.Contains(codes, code => code.Value == "tabular.conversion.unknownTimeZone");
     }
 }

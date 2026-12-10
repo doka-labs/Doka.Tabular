@@ -27,7 +27,7 @@ import (EF: the confirmed commit groups); with a source key nothing is kept.
 | `RelatedLocations` | Other occurrences, for example of a duplicate key |
 | `SourceValue` | Source text, only for columns with `IncludeSourceValue()` |
 
-`TabularErrorCodes.All` lists the 32 library codes. Own codes are created with
+`TabularErrorCodes.All` lists the 33 library codes. Own codes are created with
 `TabularErrorCode.Create("...")`.
 
 System.Text.Json writes `Code`, `ColumnKey`, `PropertyPath`, and `SheetName` as

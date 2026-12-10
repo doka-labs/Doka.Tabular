@@ -1,7 +1,7 @@
 ---
 id: D-008
 status: implemented
-date: 2026-11-21
+date: 2026-12-10
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -46,6 +46,13 @@ trips exact.
 - Good, because two-digit years are rejected at `.Build()`.
 - Good, because `TimeProvider` in the format and journal options controls
   every time the library takes.
+- Good, because `FileTimeZoneFrom` takes the zone of each row from a string
+  column of the same map and applies the gap, overlap, rounding, offset, and
+  `ExcelAsUtc` rules of `FileTimeZone` unchanged in both directions; an empty
+  zone falls back to `FileTimeZone`.
+- Bad, because a zone ID is resolved by the system: IANA and Windows IDs
+  convert into each other only through ICU, so an ID can be known on one
+  machine and `tabular.conversion.unknownTimeZone` on another.
 - Bad, because a culture date text must reproduce exactly with the short date
   pattern of the culture.
 
@@ -55,6 +62,17 @@ trips exact.
   file zones, daylight saving gaps and overlaps, kinds, rounding, both date
   systems, serial numbers without date format, offsets in Excel, durations,
   and sub-millisecond values.
+- Performed 2026-12-10: `TimeZoneColumnTests` and `ExcelTimeZoneColumnTests`
+  check zone columns with IANA and Windows IDs in CSV, Excel, and workbook
+  sheets, the zone column before and after the time column, an empty zone with
+  and without `FileTimeZone`, unknown IDs in every row, a failing zone cell
+  without a second error, gaps with and without `ShiftInvalidTime`, overlaps
+  with both resolutions, texts with an offset also with an empty or unknown
+  zone, the released zone ID, native cells with and without
+  `ExcelAsUtc`, export and round trips, export failures, a column selection
+  without the zone column, a nested map, a custom conversion, and the
+  `Build()` rejections of a missing key, a non-string column, the time column
+  itself, a direction mismatch, and a composed part.
 
 ## Pros and Cons of the Options
 
@@ -76,6 +94,18 @@ trips exact.
 
 ## More Information
 
+A zone column is another column of the same map that is imported and exported
+wherever its time column is; parts of composed values and columns of other
+maps cannot name a zone, so a nested map keeps its pairs under any key prefix.
+The import reads zone columns before the other members of a record and
+resolves the zone only where a local time without offset needs it, as with
+`FileTimeZone`: texts with an offset, native cells of an `ExcelAsUtc` column,
+and empty time cells need no zone. Each call resolves an ID once with
+`TimeZoneInfo.TryFindSystemTimeZoneById`, also when it is unknown, and keeps
+one copy of the field settings per zone. The message of
+`tabular.conversion.unknownTimeZone` names no ID; the ID is the source value
+of the error when the zone column has `IncludeSourceValue()`.
+
 The export always writes the 1900 date system. Durations are written in days
 by default or in a unit chosen with `ExcelDuration`; a negative duration in
 the default format is an export error.
@@ -84,12 +114,16 @@ the default format is an export error.
 
 - Excel changes the precision of serial numbers.
 - Applications need other default zone handling.
+- .NET changes how `TimeZoneInfo.FindSystemTimeZoneById` resolves IANA and
+  Windows IDs.
 
 ### Decision History
 
 - 2026-11-17: Decision recorded with status proposed.
 - 2026-11-21: Status changed from proposed to accepted.
 - 2026-11-21: Status changed from accepted to implemented.
+- 2026-12-10: Consequences, confirmation, and more information extended with
+  the time zone of each row from a zone column (`FileTimeZoneFrom`).
 
 ### Implementation References
 
@@ -99,7 +133,15 @@ the default format is an export error.
 - [TimeText.cs](../../src/Doka.Tabular/Conversion/TimeText.cs)
 - [ExcelDates.cs](../../src/Doka.Tabular/Conversion/ExcelDates.cs)
 - [TimeTests.cs](../../tests/Doka.Tabular.Tests/TimeTests.cs)
+- [RowTimeZone.cs](../../src/Doka.Tabular/Conversion/RowTimeZone.cs), [ConversionContext.cs](../../src/Doka.Tabular/Conversion/ConversionContext.cs)
+- [MapStructureValidator.cs](../../src/Doka.Tabular/Mapping/MapStructureValidator.cs), [NodePlan.cs](../../src/Doka.Tabular/Import/NodePlan.cs), [ExportPlan.TimeZones.cs](../../src/Doka.Tabular/Export/ExportPlan.TimeZones.cs)
+- [TimeZoneColumnTests.cs](../../tests/Doka.Tabular.Tests/TimeZoneColumnTests.cs) and its topic partials `TimeZoneColumnTests.*.cs`, [ExcelTimeZoneColumnTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelTimeZoneColumnTests.cs)
 
 ### Sources
 
-- No external sources; repository evidence only.
+- [TimeZoneInfo.FindSystemTimeZoneById(String) Method](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid) (primary source; retrieved 2026-12-10)
+  states that Windows also accepts IANA IDs since .NET 6, but not with NLS or
+  in the globalization-invariant mode, and that Linux and macOS use ICU.
+- [Date, Time, and Time Zone Enhancements in .NET 6](https://devblogs.microsoft.com/dotnet/date-time-and-time-zone-enhancements-in-net-6/) (primary source; retrieved 2026-12-10)
+  states that `FindSystemTimeZoneById` converts an ID to the other form
+  through ICU when the system does not have it.

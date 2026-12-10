@@ -117,6 +117,33 @@ internal abstract class TimestampConverterBase<TValue> : TimeConverterBase<TValu
         return false;
     }
 
+    /// <summary>
+    /// The settings with the file time zone of a local time: for a field with a zone column, the zone of the row. The
+    /// zone is resolved only here, where a local time without offset needs it, as a fixed file zone is used.
+    /// </summary>
+    protected static bool TryZoned(
+        ref FieldSettings settings,
+        ConversionContext context,
+        out ConversionFailure failure
+    )
+    {
+        if (settings.RowZone is not { } row)
+        {
+            failure = default;
+
+            return true;
+        }
+
+        if (!row.TrySettings(context, out var zoned, out failure))
+        {
+            return false;
+        }
+
+        settings = zoned;
+
+        return true;
+    }
+
     /// <summary>Resolves a local time of the file zone to UTC, applying the gap and overlap rules.</summary>
     protected static bool TryResolveLocal(
         DateTime local,

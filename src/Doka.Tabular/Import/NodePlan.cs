@@ -21,6 +21,8 @@ internal sealed class NodePlan
         Members = members;
         Models = models;
         Creator = creator;
+        TimeZoneSources = TimeZoneSourcesOf(members);
+        ReadOrder = ReadOrderOf(TimeZoneSources, members.Length);
 
         // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
         // ReSharper disable once UseCollectionExpression
@@ -49,6 +51,17 @@ internal sealed class NodePlan
 
     public RecordCreator? Creator { get; }
 
+    /// <summary>
+    /// Gets the position of the zone column of every member, -1 for members without one; <see langword="null" /> when
+    /// no member takes its time zone from a column.
+    /// </summary>
+    public int[]? TimeZoneSources { get; }
+
+    /// <summary>
+    /// Gets the member positions in read order: the zone columns first, then the others in member order.
+    /// </summary>
+    public int[] ReadOrder { get; }
+
     /// <summary>Gets the member slots in member order.</summary>
     public ValueSlot[] Slots { get; }
 
@@ -59,6 +72,73 @@ internal sealed class NodePlan
 
     /// <summary>Gets each rule with the member positions it reads; a rule with an unmapped member is never run.</summary>
     public (CrossRule Rule, int[]? Positions, ValueSlot[] Inputs)[] Rules { get; }
+
+    /// <summary>
+    /// Gives every column with a zone column the slot of that column and returns the zone column positions.
+    /// </summary>
+    private static int[]? TimeZoneSourcesOf(
+        MemberPlan[] members
+    )
+    {
+        int[]? sources = null;
+        for (var index = 0; index < members.Length; index++)
+        {
+            if (members[index] is not
+                {
+                    Reader: { } reader,
+                    Member: ColumnMember { Settings.ConvertedTimeZoneColumn: { } zoneKey },
+                })
+            {
+                continue;
+            }
+
+            // WHY: Build() checked that the zone column is a string column of the same map that is imported wherever
+            // the time column is, so the plan of this node always holds it.
+            var zoneIndex = Array.FindIndex(members, plan => plan.Member is ColumnMember zone && zone.Key == zoneKey);
+            if (zoneIndex < 0
+                || members[zoneIndex] is not { Reader: not null, Member: ColumnMember zoneColumn })
+            {
+                throw new UnreachableException($"The time zone column {zoneKey} is not read with its time column.");
+            }
+
+            reader.ReadTimeZoneFrom((ValueSlot<string>)members[zoneIndex].Slot, zoneColumn.Settings);
+            if (sources is null)
+            {
+                sources = new int[members.Length];
+                Array.Fill(sources, -1);
+            }
+
+            sources[index] = zoneIndex;
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// The read order of the members: a time column reads its zone column in the same row, whatever the order of the
+    /// columns in the map or the file.
+    /// </summary>
+    private static int[] ReadOrderOf(
+        int[]? zoneSources,
+        int count
+    )
+    {
+        var order = new int[count];
+        var next = 0;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            for (var index = 0; index < count; index++)
+            {
+                var isZone = zoneSources is not null && Array.IndexOf(zoneSources, index) >= 0;
+                if (isZone == (pass == 0))
+                {
+                    order[next++] = index;
+                }
+            }
+        }
+
+        return order;
+    }
 
     /// <summary>The slot position of every member ordinal of the model, -1 for members without a slot in this plan.</summary>
     private static int[] Positions(

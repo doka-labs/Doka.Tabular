@@ -1,7 +1,7 @@
 ---
 id: D-010
 status: implemented
-date: 2026-11-21
+date: 2026-12-10
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -64,7 +64,7 @@ programming errors.
 
 - Good, because every error has `Code`, `Kind`, `Message`, `Location`,
   `RelatedLocations`, and an optional released `SourceValue`.
-- Good, because the 32 library codes are listed in `TabularErrorCodes.All`.
+- Good, because the 33 library codes are listed in `TabularErrorCodes.All`.
 - Bad, because applications translate codes themselves.
 
 ### Exception hierarchy for every problem
@@ -89,6 +89,8 @@ kinds are Configuration, Data, and Technical.
 - 2026-11-17: Decision recorded with status proposed.
 - 2026-11-21: Status changed from proposed to accepted.
 - 2026-11-21: Status changed from accepted to implemented.
+- 2026-12-10: Number of library codes updated to 33 with
+  `tabular.conversion.unknownTimeZone`.
 
 ### Implementation References
 

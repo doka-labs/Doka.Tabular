@@ -12,3 +12,12 @@ Doka.Tabular.TabularRejectedRecord
 Doka.Tabular.TabularRejectedRecord.RecordNumber.get -> long
 Doka.Tabular.TabularRejectedRecord.RowNumber.get -> long?
 Doka.Tabular.TabularRejectedRecord.TabularRejectedRecord() -> void
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularErrorCodes.Conversion.UnknownTimeZone.get -> Doka.Tabular.TabularErrorCode!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!

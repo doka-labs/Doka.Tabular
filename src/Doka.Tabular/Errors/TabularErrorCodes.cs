@@ -31,6 +31,7 @@ public static class TabularErrorCodes
         Conversion.PrecisionLoss,
         Conversion.UnsupportedValue,
         Conversion.MissingRepresentation,
+        Conversion.UnknownTimeZone,
         Translation.Missing,
         Validation.Failed,
         Key.Incomplete,
@@ -206,6 +207,18 @@ public static class TabularErrorCodes
         /// </remarks>
         public static TabularErrorCode MissingRepresentation { get; } =
             TabularErrorCode.Create("tabular.conversion.missingRepresentation");
+
+        /// <summary>
+        /// Gets <c>tabular.conversion.unknownTimeZone</c>: the time zone of a row is not known on this system.
+        /// </summary>
+        /// <remarks>
+        /// Kind <see cref="TabularErrorKind.Data" />. The zone column of a field with <c>FileTimeZoneFrom</c> holds an
+        /// ID that this system resolves neither as an IANA nor as a Windows time zone ID; the ID is the source value
+        /// when the zone column includes source values. Ask for a known ID; resolving the other ID form needs ICU,
+        /// which the globalization-invariant mode lacks.
+        /// </remarks>
+        public static TabularErrorCode UnknownTimeZone { get; } =
+            TabularErrorCode.Create("tabular.conversion.unknownTimeZone");
     }
 
     /// <summary>Codes starting with <c>tabular.translation.</c>.</summary>

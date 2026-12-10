@@ -14,9 +14,7 @@ internal abstract class FieldReader
         FileHeader = fileHeader;
 
         // WHY: The trim setting of the column wins; without one, the base type of a custom conversion decides.
-        TrimSettings = field.Settings.Trim is null
-            ? field.Settings.Conversion?.BaseSettings ?? field.Settings
-            : field.Settings;
+        TrimSettings = field.Settings.TrimRuleSettings;
     }
 
     protected FlatField Field { get; }
@@ -28,6 +26,17 @@ internal abstract class FieldReader
     public int ColumnIndex { get; }
 
     private string? FileHeader { get; }
+
+    /// <summary>
+    /// Takes the time zone of each row from the slot of the zone column of the same record, which the record reads
+    /// before this field.
+    /// </summary>
+    /// <param name="zoneSlot">The slot of the zone column.</param>
+    /// <param name="zoneSettings">The settings of the zone column.</param>
+    public abstract void ReadTimeZoneFrom(
+        ValueSlot<string> zoneSlot,
+        FieldSettings zoneSettings
+    );
 
     /// <summary>Reads the field into the slot; <see langword="false" /> when an error for the field was recorded.</summary>
     public abstract bool Read(

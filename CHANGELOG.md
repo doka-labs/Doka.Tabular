@@ -11,6 +11,11 @@ All notable changes to this project are documented in this file. The format foll
   because of its own data errors in `ImportReport<T>.RejectedRecordLocations`,
   also when `MaxErrorDetails` limits the error details. The list holds
   coordinates only and stays empty by default.
+- `FileTimeZoneFrom(ColumnKey)` on `DateTime`, `DateTime?`, `DateTimeOffset`,
+  and `DateTimeOffset?` columns takes the time zone of each row from a string
+  column of the same map, as an IANA or Windows ID, on import and export; an
+  empty zone falls back to `FileTimeZone`, and an ID the system does not know
+  is the new error code `tabular.conversion.unknownTimeZone`.
 - `Doka.Tabular` and `Doka.Tabular.EntityFrameworkCore` carry a package icon:
   the table in the Doka orbit, with a code badge for the EF Core package.
 

@@ -13,6 +13,7 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
     private readonly Func<TValue, TBase>? _custom;
     private readonly FieldValidator<TValue>[] _exportRules;
     private readonly FieldSettings _writeSettings;
+    private RowTimeZone? _timeZone;
 
     public FieldFormatter(
         FlatField field,
@@ -42,6 +43,11 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
     }
 
     public override bool HasExportRules => _exportRules.Length > 0;
+
+    public override void ReadTimeZoneFrom(
+        ValueSlot<string> zoneSlot,
+        FieldSettings zoneSettings
+    ) => _timeZone = new RowTimeZone(_writeSettings, zoneSlot, zoneSettings);
 
     public override bool TryFormat(
         ValueSlot slot,
@@ -91,9 +97,17 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
         }
 
         var core = FieldCodec<TCore, TBase, TValue>.Unlift(value);
-        var written = context.Format == TabularFormatKind.Excel && !settings.ExcelAsText
-            ? _converter.TryWriteExcel(core, _writeSettings, context, output, out cell, out failure)
-            : _converter.TryWriteCell(core, _writeSettings, context, output, out cell, out failure);
+        var native = context.Format == TabularFormatKind.Excel && !settings.ExcelAsText;
+        if (!TryRecordSettings(native, context, out var writeSettings, out failure))
+        {
+            cell = OutputCell.Empty;
+
+            return false;
+        }
+
+        var written = native
+            ? _converter.TryWriteExcel(core, writeSettings, context, output, out cell, out failure)
+            : _converter.TryWriteCell(core, writeSettings, context, output, out cell, out failure);
 
         // WHY: The reader trims with the setting of the column, otherwise with that of the base type, before it compares
         // the null markers; the export compares the same way.
@@ -103,6 +117,30 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
             && TryFinish(settings, context, trim, output, ref cell, out failure)
             && (ReferenceEquals(_writeSettings, settings)
                 || TryFinish(_writeSettings, context, trim, output, ref cell, out failure));
+    }
+
+    /// <summary>
+    /// The conversion settings of the current record: with the zone of the record as file time zone for a field with a
+    /// zone column.
+    /// </summary>
+    private bool TryRecordSettings(
+        bool native,
+        ConversionContext context,
+        out FieldSettings settings,
+        out ConversionFailure failure
+    )
+    {
+        // WHY: A UTC Excel column writes native UTC cells without a zone, as the import reads them.
+        if (_timeZone is null
+            || (native && typeof(TCore) == typeof(DateTime) && _writeSettings.ExcelAsUtc))
+        {
+            settings = _writeSettings;
+            failure = default;
+
+            return true;
+        }
+
+        return _timeZone.TrySettings(context, out settings, out failure);
     }
 
     /// <summary>The settings whose null marker is written: the column's, otherwise the base type's.</summary>

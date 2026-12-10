@@ -35,6 +35,14 @@ internal sealed class DateTimeConverter : TimestampConverterBase<DateTime>
             timestamp = new LocalTimestamp(local, null, default);
         }
 
+        if (timestamp.Offset is null
+            && !TryZoned(ref settings, context, out failure))
+        {
+            value = default;
+
+            return ReadStatus.Failed;
+        }
+
         return ResolveAndRound(timestamp.Local, timestamp.Offset, timestamp.Excess, settings, out value, out failure);
     }
 
@@ -58,6 +66,13 @@ internal sealed class DateTimeConverter : TimestampConverterBase<DateTime>
                 ConversionFailure.InvalidFormat("An unformatted number is not a date for this field."),
                 out value,
                 out failure);
+        }
+
+        // WHY: A UTC column reads the cell as UTC and needs no zone; any other cell is a local time.
+        if (!settings.ExcelAsUtc
+            && !TryZoned(ref settings, context, out failure))
+        {
+            return Fail(failure, out value, out failure);
         }
 
         // WHY: A local time of a file zone is an instant; it is rounded once on the UTC axis after the zone is

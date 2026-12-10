@@ -8,6 +8,7 @@ internal sealed class ConversionContext
 {
     private readonly Dictionary<CultureInfo, CultureInfo> _fieldCultures = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(NumberFormatInfo, NumberTextStyle), NumberSymbols> _symbols = [];
+    private readonly Dictionary<string, TimeZoneInfo?> _timeZones = new(StringComparer.Ordinal);
 
     public ConversionContext(
         TabularFormatKind format,
@@ -107,6 +108,34 @@ internal sealed class ConversionContext
     public bool TrimFor(
         FieldSettings settings
     ) => settings.Trim ?? TrimFields;
+
+    /// <summary>
+    /// Resolves an IANA or a Windows time zone ID as the system does, once per ID text and call; an unknown ID is
+    /// remembered as well.
+    /// </summary>
+    /// <remarks>
+    /// WHY: The lookup by span finds a repeated ID without creating its string, and a remembered miss spares the system
+    /// search; <see cref="TimeZoneInfo.TryFindSystemTimeZoneById" /> also avoids an exception per unknown row.
+    /// </remarks>
+    public bool TryFindTimeZone(
+        ReadOnlySpan<char> id,
+        [NotNullWhen(true)] out TimeZoneInfo? zone
+    )
+    {
+        var lookup = _timeZones.GetAlternateLookup<ReadOnlySpan<char>>();
+        if (!lookup.TryGetValue(id, out zone))
+        {
+            var text = id.ToString();
+            if (!TimeZoneInfo.TryFindSystemTimeZoneById(text, out zone))
+            {
+                zone = null;
+            }
+
+            _timeZones.Add(text, zone);
+        }
+
+        return zone is not null;
+    }
 
     /// <summary>
     /// The separators of a culture for one style, read once per call.

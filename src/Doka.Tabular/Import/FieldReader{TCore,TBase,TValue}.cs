@@ -13,6 +13,8 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
     private readonly Func<TBase, TValue>? _custom;
     private readonly FieldSettings _readSettings;
     private readonly FieldValidator<TValue>[] _validators;
+    private FieldSettings _convertSettings;
+    private RowTimeZone? _timeZone;
 
     public FieldReader(
         FlatField field,
@@ -27,6 +29,7 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
 
         // WHY: The converter sees the trim rule the reader applies to the text, the column's before the base type's.
         _readSettings = field.Settings.CheckedConversionSettings();
+        _convertSettings = _readSettings;
 
         // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
         // ReSharper disable once UseCollectionExpression
@@ -44,6 +47,18 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
                 .Validators
                 .OfType<FieldValidator<TBase>>()
                 .ToArray();
+    }
+
+    public override void ReadTimeZoneFrom(
+        ValueSlot<string> zoneSlot,
+        FieldSettings zoneSettings
+    )
+    {
+        // WHY: The converter resolves the zone of the row only where a local time needs it, as with a fixed file
+        // zone; a copy of the settings owned by this reader carries the zone, the shared settings of the map do not.
+        _timeZone = new RowTimeZone(_readSettings, zoneSlot, zoneSettings);
+        _convertSettings = _readSettings.Clone();
+        _convertSettings.RowZone = _timeZone;
     }
 
     public override bool Read(
@@ -78,7 +93,14 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
             case CellRead.Empty:
                 return Empty(isNull: false, row, owner, sourceValue, (ValueSlot<TValue>)slot);
             case CellRead.Failed:
-                AddError(row, failure.Code, failure.Message, sourceValue);
+                // WHY: An unknown zone is a value of the zone column; it is released as that column releases it.
+                AddError(
+                    row,
+                    failure.Code,
+                    failure.Message,
+                    failure.Code == TabularErrorCodes.Conversion.UnknownTimeZone
+                        ? _timeZone?.ReleasedZoneText
+                        : sourceValue);
 
                 return false;
             case CellRead.Value:
@@ -117,7 +139,7 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
         }
         else if (cell.Kind is CellKind.Number or CellKind.Boolean)
         {
-            status = _converter.TryReadNative(cell, _readSettings, context, out value, out failure);
+            status = _converter.TryReadNative(cell, _convertSettings, context, out value, out failure);
         }
         else
         {
@@ -141,7 +163,7 @@ internal sealed class FieldReader<TCore, TBase, TValue> : FieldReader
                 return CellRead.Blank;
             }
 
-            status = _converter.TryReadText(text, _readSettings, context, out value, out failure);
+            status = _converter.TryReadText(text, _convertSettings, context, out value, out failure);
         }
 
         return status switch

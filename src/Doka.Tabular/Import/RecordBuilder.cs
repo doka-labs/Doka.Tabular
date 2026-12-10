@@ -31,11 +31,21 @@ internal static class RecordBuilder
     )
     {
         var members = plan.Members;
-        for (var index = 0; index < members.Length; index++)
+        var zoneSources = plan.TimeZoneSources;
+        foreach (var index in plan.ReadOrder)
         {
             if (row.Fatal is not null)
             {
                 return false;
+            }
+
+            // WHY: A time column whose zone column failed has no zone in this row; the zone column reported the error.
+            if (zoneSources is not null
+                && zoneSources[index] >= 0
+                && plan.Failed[zoneSources[index]])
+            {
+                plan.Failed[index] = true;
+                continue;
             }
 
             var member = members[index];

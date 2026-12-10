@@ -127,6 +127,45 @@ and must match it exactly. Local times without offset need `FileTimeZone` for
 system; numbers without a date format need `AllowExcelSerialNumbers()`. More
 than seven fraction digits need `Rounding` unless the further digits are zeros.
 
+A `DateTime` or `DateTimeOffset` column can take the zone of each row from a
+`string` column of the same map with `FileTimeZoneFrom`:
+
+```csharp
+.Column(x => x.Start, index: 1, configure: c => c
+    .FileTimeZoneFrom(ColumnKey.Create("TimeZoneId"))
+    .FileTimeZone(TimeZoneInfo.Utc))
+.Column(x => x.TimeZoneId, index: 2)
+```
+
+- The zone column holds an IANA ID such as `Europe/Berlin` or a Windows ID
+  such as `W. Europe Standard Time`, resolved as
+  [`TimeZoneInfo.FindSystemTimeZoneById`](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid)
+  resolves it. .NET converts the other ID form through ICU
+  ([.NET 6 time zone enhancements](https://devblogs.microsoft.com/dotnet/date-time-and-time-zone-enhancements-in-net-6/)),
+  so IANA IDs on Windows need ICU and fail with NLS or in the
+  globalization-invariant mode.
+- An empty zone, after the trim rule of the zone column, uses the
+  `FileTimeZone` of the time column; without one the time cell is
+  `tabular.conversion.invalidFormat`. An ID the system does not know is
+  `tabular.conversion.unknownTimeZone` of the time column; its source value is
+  the ID when the zone column has `IncludeSourceValue()`. A text with an offset
+  needs no zone, so it reads even when the zone is empty or unknown.
+- The import reads the zone column first, wherever it stands in the map or
+  the file. A zone cell that fails its own conversion reports only its own
+  error.
+- The export writes the local time in the zone of each record and the zone
+  column as its normal value; an empty zone uses `FileTimeZone`, otherwise the
+  record fails with the same codes. Import and export use the same rules, so
+  the written file reads back to the same instants. A column selection that
+  writes the time column without its zone column is a configuration error.
+- Gaps, overlaps, rounding, offsets in the text, and `ExcelAsUtc` apply as
+  with `FileTimeZone`; native cells of an `ExcelAsUtc` column need no zone.
+- The zone column is another column of the same map that is imported and
+  exported wherever the time column is. `Build()` rejects a missing key, a
+  column that does not map `string`, the time column itself, parts of
+  composed values, and columns of other maps; a nested map keeps its own
+  pairs under any key prefix.
+
 ## Translation
 
 Maps carry keys and fixed texts; each call passes a dictionary:

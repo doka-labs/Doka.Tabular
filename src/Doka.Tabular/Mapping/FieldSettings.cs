@@ -73,6 +73,30 @@ internal sealed class FieldSettings
 
     public TimeZoneInfo? FileTimeZone { get; set; }
 
+    /// <summary>
+    /// Gets or sets the key of the string column of the same map that names the time zone of each row.
+    /// </summary>
+    public ColumnKey? FileTimeZoneColumn { get; set; }
+
+    /// <summary>
+    /// Gets the zone column of the converted value: that of the base type of a custom conversion, if any.
+    /// </summary>
+    public ColumnKey? ConvertedTimeZoneColumn => (Conversion?.BaseSettings ?? this).FileTimeZoneColumn;
+
+    /// <summary>
+    /// Gets or sets the zone of the current row; set only on the copy of the settings that one reader of one call
+    /// converts with, so a converter resolves the zone only where a local time needs it.
+    /// </summary>
+    public RowTimeZone? RowZone { get; set; }
+
+    /// <summary>
+    /// Gets the settings whose trim rule applies to the text of the field: these, or without an own trim setting those
+    /// of the base type of a custom conversion.
+    /// </summary>
+    public FieldSettings TrimRuleSettings => Trim is null
+        ? Conversion?.BaseSettings ?? this
+        : this;
+
     public AmbiguousTimeResolution? AmbiguousTimeResolution { get; set; }
 
     public bool ShiftInvalidTime { get; set; }
@@ -140,6 +164,7 @@ internal sealed class FieldSettings
             (AllowNonFiniteValues, "NonFiniteValues"),
             (TimeFormat is not null, "Format"),
             (FileTimeZone is not null, nameof(FileTimeZone)),
+            (FileTimeZoneColumn is not null, "FileTimeZoneFrom"),
             (AmbiguousTimeResolution is not null, "ResolveAmbiguousTime"),
             (ShiftInvalidTime, nameof(ShiftInvalidTime)),
             (ExcelAsUtc, nameof(ExcelAsUtc)),

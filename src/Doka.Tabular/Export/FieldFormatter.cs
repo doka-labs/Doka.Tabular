@@ -28,6 +28,16 @@ internal abstract class FieldFormatter
         out ConversionFailure failure
     );
 
+    /// <summary>
+    /// Takes the time zone of each record from the slot of the zone column, which the export reads before this field.
+    /// </summary>
+    /// <param name="zoneSlot">The slot of the zone column.</param>
+    /// <param name="zoneSettings">The settings of the zone column.</param>
+    public abstract void ReadTimeZoneFrom(
+        ValueSlot<string> zoneSlot,
+        FieldSettings zoneSettings
+    );
+
     /// <summary>Runs the rules that also apply on export; returns the violated rule, or throws its exception.</summary>
     public abstract FieldValidator? FirstViolated(
         ValueSlot slot

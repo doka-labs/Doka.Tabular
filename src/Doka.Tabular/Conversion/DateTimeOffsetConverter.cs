@@ -35,6 +35,14 @@ internal sealed class DateTimeOffsetConverter : TimestampConverterBase<DateTimeO
             timestamp = new LocalTimestamp(local, null, default);
         }
 
+        if (timestamp.Offset is null
+            && !TryZoned(ref settings, context, out failure))
+        {
+            value = default;
+
+            return ReadStatus.Failed;
+        }
+
         return TryInstantOf(timestamp, settings, out var instant, out failure)
             && TryRoundOnUtcAxis(
                 instant,

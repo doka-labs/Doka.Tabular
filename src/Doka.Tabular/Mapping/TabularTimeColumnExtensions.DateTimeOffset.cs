@@ -52,6 +52,24 @@ public static partial class TabularTimeColumnExtensions
             return builder.This;
         }
 
+        /// <summary>
+        /// Takes the time zone of local times in each row from a string column of the same map, used in both
+        /// directions. The column holds an IANA or a Windows time zone ID; an empty zone uses the
+        /// <c>FileTimeZone</c> of this field, if it has one.
+        /// </summary>
+        /// <param name="zoneColumn">The key of the column that holds the time zone ID.</param>
+        /// <returns>The field builder.</returns>
+        public TBuilder FileTimeZoneFrom(
+            ColumnKey zoneColumn
+        )
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(zoneColumn);
+            builder.Settings.FileTimeZoneColumn = zoneColumn;
+
+            return builder.This;
+        }
+
         /// <summary>Resolves a local time that occurs twice in the file time zone.</summary>
         /// <param name="resolution">Earlier or later occurrence.</param>
         /// <returns>The field builder.</returns>
@@ -122,6 +140,24 @@ public static partial class TabularTimeColumnExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(timeZone);
             builder.Settings.FileTimeZone = timeZone;
+
+            return builder.This;
+        }
+
+        /// <summary>
+        /// Takes the time zone of local times in each row from a string column of the same map, used in both
+        /// directions. The column holds an IANA or a Windows time zone ID; an empty zone uses the
+        /// <c>FileTimeZone</c> of this field, if it has one.
+        /// </summary>
+        /// <param name="zoneColumn">The key of the column that holds the time zone ID.</param>
+        /// <returns>The field builder.</returns>
+        public TBuilder FileTimeZoneFrom(
+            ColumnKey zoneColumn
+        )
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(zoneColumn);
+            builder.Settings.FileTimeZoneColumn = zoneColumn;
 
             return builder.This;
         }

@@ -20,6 +20,7 @@ internal sealed partial class ExportPlan<TSource>
     private readonly ValueSlot?[] _slots;
     private readonly ColumnSource?[] _sources;
     private readonly TextBuffer _text = new();
+    private readonly int[]? _timeZonePositions;
 
     private ExportPlan(
         ConversionContext context,
@@ -28,10 +29,12 @@ internal sealed partial class ExportPlan<TSource>
         ColumnSource?[] sources,
         ValueSlot?[] slots,
         ComposeGroup[] composes,
-        ExportRule[] rules
+        ExportRule[] rules,
+        int[]? timeZonePositions
     )
     {
         Context = context;
+        _timeZonePositions = timeZonePositions;
         Columns = columns;
         _roles = roles;
         _sources = sources;
@@ -61,6 +64,7 @@ internal sealed partial class ExportPlan<TSource>
         var access = new Dictionary<FlatField, FieldPath>();
         List<RoleRule> rules = [];
         List<(FlatField Field, ExportRole Role)> allFields = [];
+        var zones = new Dictionary<FlatField, FlatField>();
 
         // WHY: Indexed access reads the list without an enumerator through the interface.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -74,6 +78,7 @@ internal sealed partial class ExportPlan<TSource>
 
             var root = MapFlattening.Flatten(role.Model, null, embedding, fields);
             Collect(root, [], access, rules, role);
+            CollectTimeZones(root, zones);
             allFields.AddRange(fields.Select(field => (field, role)));
         }
 
@@ -106,12 +111,13 @@ internal sealed partial class ExportPlan<TSource>
                 .Select(column => (column.Field!, column.Header)),
             errors);
 
+        var zonePositions = TimeZonePositions(columns, zones, errors);
         if (errors.Count > 0)
         {
             return null;
         }
 
-        var plan = Create(context, columns, [.. shape.Roles], access, rules);
+        var plan = Create(context, columns, [.. shape.Roles], access, rules, zonePositions);
         plan.ExportKeys = allFields
             .Where(entry => entry.Field.IsExported)
             .Select(entry => entry.Field.Key)
@@ -126,7 +132,8 @@ internal sealed partial class ExportPlan<TSource>
         List<ExportColumn> columns,
         ExportRole[] roles,
         Dictionary<FlatField, FieldPath> access,
-        List<RoleRule> rules
+        List<RoleRule> rules,
+        int[]? zonePositions
     )
     {
         var sources = new ColumnSource?[columns.Count];
@@ -177,6 +184,8 @@ internal sealed partial class ExportPlan<TSource>
                 .Parts[path.PartIndex];
         }
 
+        ReadTimeZones(columns, slots, zonePositions);
+
         return new ExportPlan<TSource>(
             context,
             columns,
@@ -184,7 +193,8 @@ internal sealed partial class ExportPlan<TSource>
             sources,
             slots,
             [.. composes],
-            ExportRules(columns, roles, rules));
+            ExportRules(columns, roles, rules),
+            zonePositions);
     }
 
     /// <summary>The columns in the order of the selected keys.</summary>

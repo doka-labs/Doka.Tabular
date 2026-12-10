@@ -43,6 +43,10 @@
     <Compile Update="TimeTests.*.cs">
       <DependentUpon>TimeTests.cs</DependentUpon>
     </Compile>
+
+    <Compile Update="TimeZoneColumnTests.*.cs">
+      <DependentUpon>TimeZoneColumnTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>
