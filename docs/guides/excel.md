@@ -19,6 +19,10 @@ XLS, XLSB, and encrypted workbooks are `tabular.schema.unsupportedFormat`.
   values; a missing result or an error value is a field error, and
   `RejectFormulas()` rejects every formula in a column.
 
+`IncludeRejectedRecordLocations` in the Excel and workbook import options lists
+the worksheet row of every rejected record; see
+[Errors and reports](errors-and-reports.md#rejected-records).
+
 ## Writing
 
 Numbers, dates, and times are native cells with the number format of the map.

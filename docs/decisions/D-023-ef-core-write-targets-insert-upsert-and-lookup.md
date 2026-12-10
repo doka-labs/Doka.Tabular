@@ -101,7 +101,7 @@ in file order.
 
 - [TabularDatabase.cs](../../src/Doka.Tabular.EntityFrameworkCore/TabularDatabase.cs)
 - [TabularMatch.cs](../../src/Doka.Tabular.EntityFrameworkCore/Matching/TabularMatch.cs)
-- [TabularDestinationBuilder.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularDestinationBuilder.cs), [TabularWriteTarget.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularWriteTarget.cs), and [TabularLookupTarget.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularLookupTarget.cs)
+- [TabularDestinationBuilder.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularDestinationBuilder.cs), [TabularWriteTarget{TDto}.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularWriteTarget%7BTDto%7D.cs), [TabularWriteTarget{TDto,TEntity}.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularWriteTarget%7BTDto%2CTEntity%7D.cs), and [TabularLookupTarget{TDto}.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularLookupTarget%7BTDto%7D.cs), [TabularLookupTarget{TDto,TEntity}.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TabularLookupTarget%7BTDto%2CTEntity%7D.cs)
 - [TargetDefinition.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TargetDefinition.cs)
 - [MultiTargetSpecification.cs](../../tests/Doka.Tabular.EntityFrameworkCore.Specification/Cases/MultiTargetSpecification.cs)
 

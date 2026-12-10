@@ -14,6 +14,14 @@ All notable changes to this project are documented in this file. The format foll
 - `Doka.Tabular` and `Doka.Tabular.EntityFrameworkCore` carry a package icon:
   the table in the Doka orbit, with a code badge for the EF Core package.
 
+### Changed
+
+- The dependency floors rise to the December 2026 servicing release:
+  `Doka.Tabular` needs `Microsoft.Extensions.Logging.Abstractions` 10.0.16
+  instead of 10.0.15, and `Doka.Tabular.EntityFrameworkCore` needs
+  `Microsoft.EntityFrameworkCore.Relational` 10.0.16 instead of 10.0.15.
+- The repository builds with the .NET SDK 10.0.405.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
@@ -38,5 +46,5 @@ All notable changes to this project are documented in this file. The format foll
 - `Doka.Tabular.EntityFrameworkCore`: import journals that detect a file imported twice and recover uncertain imports from their commit evidence, and export journals for stored files with retention.
 
 [Unreleased]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/doka-labs/Doka.Tabular/releases/tag/v1.0.0
+[1.0.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/doka-labs/Doka.Tabular/releases/tag/v1.0.0-rc.1

@@ -90,8 +90,8 @@ uses the prefix `DokaTabular_`.
 
 ### Implementation References
 
-- [ExportJournal.cs](../../src/Doka.Tabular.EntityFrameworkCore/Journals/ExportJournal.cs)
-- [FileStore.cs](../../src/Doka.Tabular/Storage/FileStore.cs)
+- [TabularFileTargetExtensions.cs](../../src/Doka.Tabular.EntityFrameworkCore/Journals/TabularFileTargetExtensions.cs), [ExportJournalHook.cs](../../src/Doka.Tabular.EntityFrameworkCore/Journals/ExportJournalHook.cs)
+- [ITabularFileStore.cs](../../src/Doka.Tabular/Storage/ITabularFileStore.cs), [TabularFileWriteRequest.cs](../../src/Doka.Tabular/Storage/TabularFileWriteRequest.cs), [TabularStoredFile.cs](../../src/Doka.Tabular/Storage/TabularStoredFile.cs), [IExportJournalHook.cs](../../src/Doka.Tabular/Storage/IExportJournalHook.cs), [ExportJournalStart.cs](../../src/Doka.Tabular/Storage/ExportJournalStart.cs), [ExportJournalSession.cs](../../src/Doka.Tabular/Storage/ExportJournalSession.cs), [TabularFileTarget.cs](../../src/Doka.Tabular/Storage/TabularFileTarget.cs)
 - [JournalsSample.cs](../../samples/Doka.Tabular.Samples.Journals/JournalsSample.cs)
 
 ### Sources

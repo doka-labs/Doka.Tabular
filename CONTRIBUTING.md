@@ -5,7 +5,7 @@ This file adds what applies to Doka.Tabular only.
 
 ## Prerequisites
 
-- The .NET SDK that `global.json` pins (10.0.404, without roll-forward).
+- The .NET SDK that `global.json` pins (10.0.405, without roll-forward).
 - Docker, for the database tests, the EF Core samples and the checks that run
   as containers. Testcontainers starts and removes the servers itself.
 
@@ -27,8 +27,8 @@ Each test project runs in its own process:
 dotnet test --project tests/Doka.Tabular.Tests --configuration Release
 ```
 
-The MySQL tests run once per engine stage of
-`docker/database-images.Dockerfile`, selected with
+The MySQL tests run once per engine service of
+`docker/compose.yml`, selected with
 `DOKA_TABULAR_MYSQL_TARGET`:
 
 ```sh

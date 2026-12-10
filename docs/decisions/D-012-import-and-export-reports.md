@@ -1,7 +1,7 @@
 ---
 id: D-012
 status: implemented
-date: 2026-11-21
+date: 2026-12-10
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -45,6 +45,9 @@ because it shows every outcome, including partial ones, in one place.
   decision.
 - Good, because `ExportReport` states `PathOutput` or `StreamOutput` and the
   stored `FileId`.
+- Good, because `ImportReport<T>.RejectedRecordLocations` lists the record and
+  row number of every record rejected for its own data errors when the call
+  sets `IncludeRejectedRecordLocations`, also beyond `MaxErrorDetails`.
 - Bad, because applications check the status instead of catching exceptions.
 
 ### Confirmation
@@ -52,6 +55,10 @@ because it shows every outcome, including partial ones, in one place.
 - Performed 2026-11-17: the behavior, stream, EF, and journal tests check
   statuses, counters, error limits, fatal errors, cancellation without errors,
   and output states.
+- Performed 2026-12-10: `RejectedRecordLocationTests` and
+  `ExcelRejectedRecordTests` check the rejected-record coordinates of CSV,
+  Excel, and workbook imports with and without the option, and the CSV smoke
+  tests check the start line of records that span several lines.
 
 ## Pros and Cons of the Options
 
@@ -82,12 +89,15 @@ never turned into Canceled afterwards.
 - 2026-11-17: Decision recorded with status proposed.
 - 2026-11-21: Status changed from proposed to accepted.
 - 2026-11-21: Status changed from accepted to implemented.
+- 2026-12-10: Consequences and confirmation extended with the opt-in list of
+  rejected-record coordinates in import reports.
 
 ### Implementation References
 
 - [ImportReport.cs](../../src/Doka.Tabular/Reports/ImportReport.cs)
 - [ExportReport.cs](../../src/Doka.Tabular/Reports/ExportReport.cs)
-- [ReportTypes.cs](../../src/Doka.Tabular/Reports/ReportTypes.cs)
+- [TabularRejectedRecord.cs](../../src/Doka.Tabular/Reports/TabularRejectedRecord.cs)
+- [ReportStatus.cs](../../src/Doka.Tabular/Reports/ReportStatus.cs), [PathOutputState.cs](../../src/Doka.Tabular/Reports/PathOutputState.cs), [StreamOutputState.cs](../../src/Doka.Tabular/Reports/StreamOutputState.cs), [TabularReportDiagnostics.cs](../../src/Doka.Tabular/Reports/TabularReportDiagnostics.cs), [ImportJournalDecision.cs](../../src/Doka.Tabular/Reports/ImportJournalDecision.cs), [ImportJournalResult.cs](../../src/Doka.Tabular/Reports/ImportJournalResult.cs)
 
 ### Sources
 

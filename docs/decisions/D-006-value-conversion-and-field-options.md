@@ -94,7 +94,7 @@ at `.Build()`.
 ### Implementation References
 
 - [NumberRules.cs](../../src/Doka.Tabular/Conversion/NumberRules.cs), [IntegerConverter.cs](../../src/Doka.Tabular/Conversion/IntegerConverter.cs), [BigIntegerConverter.cs](../../src/Doka.Tabular/Conversion/BigIntegerConverter.cs), [DecimalConverter.cs](../../src/Doka.Tabular/Conversion/DecimalConverter.cs), and [FloatingConverter.cs](../../src/Doka.Tabular/Conversion/FloatingConverter.cs)
-- [BasicConverters.cs](../../src/Doka.Tabular/Conversion/BasicConverters.cs)
+- [StringConverter.cs](../../src/Doka.Tabular/Conversion/StringConverter.cs), [CharConverter.cs](../../src/Doka.Tabular/Conversion/CharConverter.cs), [RuneConverter.cs](../../src/Doka.Tabular/Conversion/RuneConverter.cs), [GuidConverter.cs](../../src/Doka.Tabular/Conversion/GuidConverter.cs), [BooleanConverter.cs](../../src/Doka.Tabular/Conversion/BooleanConverter.cs)
 - The column settings per value kind in `src/Doka.Tabular/Mapping/Tabular*ColumnExtensions*.cs`, for example [TabularNumberColumnExtensions.cs](../../src/Doka.Tabular/Mapping/TabularNumberColumnExtensions.cs) and [TabularTimeColumnExtensions.cs](../../src/Doka.Tabular/Mapping/TabularTimeColumnExtensions.cs)
 - [ConversionTests.cs](../../tests/Doka.Tabular.Tests/ConversionTests.cs)
 

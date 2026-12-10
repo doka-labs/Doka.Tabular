@@ -91,7 +91,7 @@ on the next line.
 ### Implementation References
 
 - [CsvRecordSource.cs](../../src/Doka.Tabular/Csv/CsvRecordSource.cs) and [CharReader.cs](../../src/Doka.Tabular/Csv/CharReader.cs)
-- [CsvWriter.cs](../../src/Doka.Tabular/Csv/CsvWriter.cs)
+- [CsvWriteSettings.cs](../../src/Doka.Tabular/Csv/CsvWriteSettings.cs), [CsvTableWriter.cs](../../src/Doka.Tabular/Csv/CsvTableWriter.cs)
 - [CsvSyntaxTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvSyntaxTests.cs)
 
 ### Sources

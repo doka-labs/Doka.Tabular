@@ -2,6 +2,8 @@
 
 This roadmap describes intent, not a commitment. Items can change or be dropped; commitments are made only in [Support and qualification](docs/support-and-qualification.md).
 
+Last reviewed on 2026-12-10. The direction and the non-goals cover at least the twelve months after that date.
+
 ## Direction
 
 `1.0.0` is the first stable version. No further item is planned yet; a planned item gets its own section here, with its goal
@@ -32,4 +34,3 @@ and the version before which it is expected.
 - A new major version of .NET or of EF Core.
 - A request for one of the non-goals with a use case the current packages
   cannot serve.
-- The release of `1.0.0`.

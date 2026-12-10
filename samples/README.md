@@ -5,7 +5,7 @@
 - The .NET SDK that `global.json` pins.
 - Docker for the samples that need a database. They start MariaDB 12.3 with
   Testcontainers and remove it at the end, or connect to a server of
-  `docker/compose.yml` when `DOKA_TABULAR_SAMPLE_SERVER` names its stage, as
+  `docker/compose.yml` when `DOKA_TABULAR_SAMPLE_SERVER` names its service, as
   [Database images](../docker/README.md#run-a-database-locally) describes.
 
 Each sample is a console program; Ctrl+C cancels it through its token.

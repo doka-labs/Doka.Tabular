@@ -184,7 +184,7 @@ setting that prohibits DTD processing and has no resolver; a DTD ends the read
 with an error before any entity is expanded.
 
 **Evidence.** [ExcelXml.cs](../../src/Doka.Tabular/Excel/ExcelXml.cs) defines
-the settings; `Dtd_InPackageXml_IsRejected` in
+the settings; `ImportAsync_DtdInPackageXml_IsRejected` in
 [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs)
 reads a package with a DTD.
 
@@ -201,7 +201,7 @@ exceeded, before the bytes are processed further.
 
 **Evidence.** [ExpansionBudget.cs](../../src/Doka.Tabular/Excel/ExpansionBudget.cs)
 and [ExpansionCountingStream.cs](../../src/Doka.Tabular/Excel/ExpansionCountingStream.cs);
-`ExpandedBytes_AreLimitedWhileUnpacking` in
+`ImportAsync_ExpandedBytes_AreLimitedWhileUnpacking` in
 [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs).
 
 **Assumptions.** The application keeps the default or sets a limit that its
@@ -215,7 +215,7 @@ process can afford.
 only; text is always written as a string cell.
 
 **Evidence.** [ExcelSheetWriter.cs](../../src/Doka.Tabular/Excel/ExcelSheetWriter.cs);
-`TextCells_StayTextAlsoWhenTheyLookLikeFormulas` in
+`ExportAsync_TextCells_StayTextAlsoWhenTheyLookLikeFormulas` in
 [ExcelExportTests.Limits.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelExportTests.Limits.cs).
 
 **Assumptions.** None.
@@ -230,9 +230,9 @@ text is copied into an error only when its column was released with
 `IncludeSourceValue()`, and log events carry identifiers, counters and status
 only.
 
-**Evidence.** `SourceValue_AppearsOnlyForReleasedColumns` in
+**Evidence.** `ImportAsync_SourceValue_AppearsOnlyForReleasedColumns` in
 [BehaviorTests.Errors.cs](../../tests/Doka.Tabular.Tests/BehaviorTests.Errors.cs);
-`Logging_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues` in
+`ImportAsync_WithALogger_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues` in
 [BehaviorTests.Diagnostics.cs](../../tests/Doka.Tabular.Tests/BehaviorTests.Diagnostics.cs).
 
 **Assumptions.** Functions of the application do not put source values into

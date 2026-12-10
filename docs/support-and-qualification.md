@@ -7,9 +7,9 @@ dependencies, with the lowest version NuGet resolves and no upper bound:
 
 | Package | Dependency | Version range |
 | --- | --- | --- |
-| `Doka.Tabular` | `Microsoft.Extensions.Logging.Abstractions` | `>= 10.0.15` |
+| `Doka.Tabular` | `Microsoft.Extensions.Logging.Abstractions` | `>= 10.0.16` |
 | `Doka.Tabular.EntityFrameworkCore` | `Doka.Tabular` | exactly the version of the same release |
-| `Doka.Tabular.EntityFrameworkCore` | `Microsoft.EntityFrameworkCore.Relational` | `>= 10.0.15` |
+| `Doka.Tabular.EntityFrameworkCore` | `Microsoft.EntityFrameworkCore.Relational` | `>= 10.0.16` |
 
 ## Framework release lines
 
@@ -23,12 +23,12 @@ dependencies, with the lowest version NuGet resolves and no upper bound:
 
 | Component | Supported | Tested in CI |
 | --- | --- | --- |
-| .NET 10 | yes | yes, SDK 10.0.404 on Linux (`ubuntu-26.04`) |
+| .NET 10 | yes | yes, SDK 10.0.405 on Linux (`ubuntu-26.04`) |
 | Operating systems that .NET 10 supports | yes | Linux only |
-| EF Core 10 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 10.0.15) | yes | yes |
+| EF Core 10 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 10.0.16) | yes | yes |
 | EF Core 10 on PostgreSQL 18.7 (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4) | yes | yes |
-| EF Core 10 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 10.7.0) | yes | yes, each engine |
-| EF Core 10 on MySQL 8.4 and 9.7 (`Doka.EntityFrameworkCore.MySql` 10.7.0) | yes | yes, each engine |
+| EF Core 10 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
+| EF Core 10 on MySQL 8.4 and 9.7 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
 | CSV after RFC 4180, read and write | yes | yes |
 | XLSX Transitional, read and write | yes | yes |
 | XLSX Strict and XLSM, read | yes | yes |
@@ -36,7 +36,7 @@ dependencies, with the lowest version NuGet resolves and no upper bound:
 | Native AOT | no | no |
 
 The exact images of the database engines are pinned in
-`docker/database-images.Dockerfile`.
+`docker/compose.yml`.
 
 ## Maintenance
 
@@ -66,8 +66,11 @@ and the removal of temporary files; the EF Core targets, transactions and
 journals on every engine of the platform matrix; and the log events and
 activities.
 
-`.github/coverage-policy.json` sets the thresholds that the coverage gate of
-every pull request enforces:
+`.github/coverage-policy.json` sets these thresholds for the merged reports of
+all test jobs of a run. The coverage gate of every pull request enforces them,
+and for a release `coverage / Gate`, the job `coverage` of
+`.github/workflows/release-candidate.yml`, checks them for the candidate; the
+qualification requires that gate and binds its evidence to the release:
 
 | Assembly | Minimum line coverage | Minimum branch coverage |
 | --- | --- | --- |
@@ -108,10 +111,9 @@ returns the expected records and errors.
 ## Adding or updating support
 
 1. Change the version in `Directory.Packages.props`, or the image tag and
-   index digest in `docker/database-images.Dockerfile`.
-2. For a new database engine, add its stage to
-   `docker/database-images.Dockerfile`, `docker/compose.yml` and the matrix of
-   `.github/workflows/tests.yml`.
+   index digest in `docker/compose.yml`.
+2. For a new database engine, add its service to `docker/compose.yml` and the
+   matrix of `.github/workflows/tests.yml`.
 3. Restore with `dotnet restore Doka.Tabular.slnx` to update the lock files,
    and run the tests of the affected projects.
 4. Update the platform matrix of this document and, for a change of the

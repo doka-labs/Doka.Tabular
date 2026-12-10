@@ -16,6 +16,40 @@ The [contributing guide](../../CONTRIBUTING.md) lists the product rules, the
 each contract, and the security design names the threats a change must keep
 in mind.
 
+## Input validation
+
+| Untrusted input | Where it is checked | Evidence |
+| --- | --- | --- |
+| Size of any input file | `MaxInputBytes` and `MaxFieldCharacters` of the format options bound the bytes read and the characters of every field, also of unmapped fields; a reached limit ends the call with `tabular.resource.limitExceeded` ([ResourceLimits.cs](../../src/Doka.Tabular/Resources/ResourceLimits.cs)) | `ImportAsync_MaxInputBytesOneByteBelowTheInput_IsALimitError` and `ImportAsync_MaxFieldCharacters_AppliesToUnmappedFieldsAsWell` in [CsvStreamAndResourceTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvStreamAndResourceTests.cs) |
+| CSV text: container check | the first bytes must not be a ZIP or CFB signature; otherwise `tabular.schema.formatMismatch` before the first record ([ContentSignatures.cs](../../src/Doka.Tabular/Resources/ContentSignatures.cs), [CsvImportFormat.cs](../../src/Doka.Tabular/Csv/CsvImportFormat.cs)) | `ImportAsync_ContainerSignature_IsAFormatMismatchBeforeTheFirstRecord` in [CsvEncodingTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvEncodingTests.cs) |
+| CSV text: encoding and structure | invalid bytes of the chosen encoding are errors; the reader accepts the RFC 4180 grammar with the configured dialect, and an unclosed quote, a single LF under `RequireCrLf` or a record shorter than the highest mapped index is rejected ([Csv](../../src/Doka.Tabular/Csv/)) | `ImportAsync_Windows1252Bytes_FailUnderUtf8` in [CsvEncodingTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvEncodingTests.cs); `ImportAsync_SingleLfWithCrLfRequired_IsAParserError`, `ImportAsync_UnclosedQuoteWithLineBreaksAllowed_AbortsAndKeepsNothingFromThePartialFile` and `ImportAsync_MinimumWidthBelowTheHighestMappedIndex_IsAMissingColumn` in [CsvSyntaxTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvSyntaxTests.cs) |
+| XLSX and XLSM packages: container and type | a CFB container (XLS or an encrypted workbook) is `tabular.schema.unsupportedFormat`, other content without a ZIP signature `tabular.schema.formatMismatch`; only the content types of an XLSX or XLSM workbook part are accepted, XLSB and every other type are rejected; `ExpectedVariant` narrows the accepted variant ([ExcelPackage.cs](../../src/Doka.Tabular/Excel/ExcelPackage.cs)) | `ImportAsync_CsvContentAsExcel_IsAFormatMismatch`, `ImportAsync_ZipWithoutWorkbook_IsAnUnsupportedFormat`, `ImportAsync_DamagedZip_IsASyntaxErrorBeforeTheFirstRecord` and `ImportAsync_ExpectedVariantXlsmForAnXlsx_IsAFormatMismatch` in [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs); `ImportAsync_UnsupportedFormats_AreRejectedFromAPath` in [ReferenceFileTests.cs](../../tests/Doka.Tabular.Excel.Tests/ReferenceFileTests.cs) |
+| XLSX and XLSM packages: expansion | every part is counted while it is unpacked against `MaxExpandedBytes`, 1 GiB by default, with one budget per call ([ExpansionBudget.cs](../../src/Doka.Tabular/Excel/ExpansionBudget.cs), [ExpansionCountingStream.cs](../../src/Doka.Tabular/Excel/ExpansionCountingStream.cs)) | `ImportAsync_ExpandedBytes_AreLimitedWhileUnpacking` and `ExcelFormatOptions_Default_LimitsExpandedBytesToOneGibibyte` in [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs) |
+| XLSX and XLSM packages: XML | every XML reader prohibits DTD processing and has no resolver for external references ([ExcelXml.cs](../../src/Doka.Tabular/Excel/ExcelXml.cs)); a shared string is judged by its decoded length against `MaxFieldCharacters` | `ImportAsync_DtdInPackageXml_IsRejected` in [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs); `OpenAsync_SharedStringBeyondTheLimitAfterDecoding_IsNotHeld` in [ExcelSharedStringTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelSharedStringTests.cs) |
+| Field values of both formats | each value is converted exactly to the type of its column; a value outside the range or format of the type, an empty required value or a value that fails a rule of the map is a field error of its record ([Conversion](../../src/Doka.Tabular/Conversion/)) | `ImportAsync_IntegerOneBeyondItsRange_IsOutOfRange` and `ImportAsync_DecimalInvalidGrouping_IsAFormatError` in [ConversionTests.cs](../../tests/Doka.Tabular.Tests/ConversionTests.cs) |
+
+Each check accepts what is valid and rejects the rest; none is a list of
+forbidden values. Macros and formulas of a read workbook are never run; a
+stored formula result is read as the value the workbook claims, and
+`RejectFormulas()` rejects the formula cells of a column.
+
+## Hardening
+
+| Mechanism | Where it is turned on |
+| --- | --- |
+| Nullable reference types, analyzers at `latest-Recommended`, code style in the build and warnings as errors | `Directory.Build.props` |
+| Public API files, so that every change of the public API is visible | `Microsoft.CodeAnalysis.PublicApiAnalyzers` in `src/Directory.Build.props` |
+| No `unsafe` code in the packages | no project sets `AllowUnsafeBlocks` |
+| Trim and AOT analyzers, so that every entry point that compiles accessors at run time is marked with `RequiresDynamicCode` and `RequiresUnreferencedCode` | `IsAotCompatible` in `src/Directory.Build.props` |
+| No external resources when reading a workbook | [assurance case](security-design.md#no-external-resources-when-reading-a-workbook) |
+| Bounded expansion of a workbook | [assurance case](security-design.md#bounded-expansion-of-a-workbook) |
+| No formulas in exported workbooks | [assurance case](security-design.md#no-formulas-in-exported-workbooks) |
+| No source values in messages and logs | [assurance case](security-design.md#no-source-values-in-messages-and-logs) |
+| Own temporary files are removed on success, failure and cancellation; an export into a path replaces the target only by an atomic rename | [resources and limits guide](../guides/resources-and-limits.md#streams-and-paths) |
+
+The analyzers mark the entry points; the packages make no Native AOT promise
+([D-029](../decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md)).
+
 ## Static analysis and dependency review
 
 | Check | Where it runs | What it blocks |
