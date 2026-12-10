@@ -254,7 +254,7 @@ flowchart LR
 | Area | Decisions |
 | --- | --- |
 | `(root)` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-017](decisions/D-017-cancellation-tokens-and-optional-parameters.md) |
-| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
+| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
 | `Csv` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-018](decisions/D-018-csv-dialect-and-content.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
 | `Diagnostics` | [D-027](decisions/D-027-logging-and-tracing.md) |
 | `Errors` | [D-010](decisions/D-010-error-model-and-error-codes.md) |

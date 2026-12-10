@@ -18,6 +18,8 @@ XLS, XLSB, and encrypted workbooks are `tabular.schema.unsupportedFormat`.
 - Rows with only formatting are skipped. Stored formula results are read like
   values; a missing result or an error value is a field error, and
   `RejectFormulas()` rejects every formula in a column.
+- A text field reads a number cell as its number text and a Boolean cell as
+  `TRUE` or `FALSE`; see [Maps and values](maps-and-values.md#conversion).
 
 `IncludeRejectedRecordLocations` in the Excel and workbook import options lists
 the worksheet row of every rejected record; see

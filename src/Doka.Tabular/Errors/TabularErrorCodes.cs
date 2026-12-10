@@ -226,9 +226,10 @@ public static class TabularErrorCodes
     {
         /// <summary>Gets <c>tabular.translation.missing</c>: a needed translation is missing.</summary>
         /// <remarks>
-        /// Kind <see cref="TabularErrorKind.Configuration" />. Translations are passed, but a key the call needs has
-        /// no entry and no allowed fallback: header keys are checked before the first write, value keys per record.
-        /// Add the missing key to the translations.
+        /// Kind <see cref="TabularErrorKind.Configuration" />. A key the call needs has no entry in the translations,
+        /// or the call passes none, and no allowed fallback: header keys are checked before the first write, value keys
+        /// per record. Add the missing key to the translations, or allow the fixed texts with
+        /// <see cref="MissingTranslationBehavior.UseFixedText" />.
         /// </remarks>
         public static TabularErrorCode Missing { get; } = TabularErrorCode.Create("tabular.translation.missing");
     }

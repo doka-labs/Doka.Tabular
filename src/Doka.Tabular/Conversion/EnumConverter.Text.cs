@@ -208,23 +208,14 @@ internal sealed partial class EnumConverter
         var fixedText = _fixedTexts.GetValueOrDefault(raw);
         if (settings.EnumTranslationKey is not null)
         {
-            if (Translations.Resolve(_keys[raw], fixedText, context, out var text, out failure))
+            if (!Translations.Resolve(_keys[raw], fixedText, context, out var text, out failure))
             {
-                output.Append(text);
-
-                return true;
+                return false;
             }
 
-            if (failure.Code == TabularErrorCodes.Translation.Missing
-                && fixedText is null
-                && context.Translations is null)
-            {
-                failure = new ConversionFailure(
-                    TabularErrorCodes.Conversion.MissingRepresentation,
-                    "The value 0 has no member and no translation.");
-            }
+            output.Append(text);
 
-            return false;
+            return true;
         }
 
         if (fixedText is null || isZeroWithoutMember)

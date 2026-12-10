@@ -111,14 +111,22 @@ public sealed partial class StructureTests
             source,
             export,
             type,
-            new TabularExportOptions { WriteHeader = true },
+            new TabularExportOptions
+            {
+                WriteHeader = true,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
+            },
             Token);
 
         var reimport = await Import.ImportAsync(
             file!,
             type,
             map,
-            new TabularImportOptions { Binding = ColumnBinding.ByHeaderName },
+            new TabularImportOptions
+            {
+                Binding = ColumnBinding.ByHeaderName,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
+            },
             Token);
 
         // Assert

@@ -70,6 +70,7 @@ public sealed partial class StructureTests
             {
                 WriteHeader = true,
                 Delimiter = ';',
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
             },
             Token);
 
@@ -94,6 +95,7 @@ public sealed partial class StructureTests
             {
                 Binding = ColumnBinding.ByHeaderName,
                 Delimiter = ';',
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
             },
             Token);
 

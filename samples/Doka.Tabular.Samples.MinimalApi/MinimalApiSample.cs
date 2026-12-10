@@ -225,10 +225,19 @@ public static class MinimalApiSample
 
     private static TabularExportOptions Options(
         ContactExportRequest request
-    ) => new()
+    )
     {
-        ColumnKeys = [.. request.Columns.Select(ColumnKey.Create)],
-        Translations = ContactCatalog.Headers(request.Language),
-        WriteHeader = true,
-    };
+        var headers = ContactCatalog.Headers(request.Language);
+
+        // A language without texts writes the fixed column codes; a language with texts must have all of them.
+        return new TabularExportOptions
+        {
+            ColumnKeys = [.. request.Columns.Select(ColumnKey.Create)],
+            Translations = headers,
+            MissingTranslation = headers is null
+                ? MissingTranslationBehavior.UseFixedText
+                : MissingTranslationBehavior.Error,
+            WriteHeader = true,
+        };
+    }
 }

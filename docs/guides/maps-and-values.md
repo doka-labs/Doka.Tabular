@@ -105,7 +105,11 @@ types convert through a built-in base type:
 ```
 
 Text fields keep their content; `PadLeft(5, '0')` restores leading zeros of
-postal codes read from number cells. An empty text field is the empty string;
+postal codes read from number cells. An Excel Boolean cell in a text field is
+the text `TRUE` or `FALSE` in every culture; an error cell is
+`tabular.conversion.unsupportedValue`. Number and Boolean cells have no file
+text, so `PadLeft` applies to them, but they never match `NullText` or the
+translation of `EmptyTranslationKey`. An empty text field is the empty string;
 `EmptyStringAsNull()` makes it null for `string?` fields.
 
 ## Enums and flags
@@ -180,6 +184,26 @@ var options = new TabularExportOptions
 ```
 
 With the default `MissingTranslationBehavior.Error`, a needed key that is
-missing is `tabular.translation.missing` before the first write. A call takes
-the dictionary at its start: a change during a running export does not affect
-it, the next call uses the changed texts.
+missing is `tabular.translation.missing`: header keys before the first write,
+value keys at the first record that needs them. `UseFixedText` writes the
+fixed text instead: the header, the enum member name, attribute text, or
+`ExportAlias`, `true`/`false` or `TrueText`/`FalseText`, and `NullText`; a value
+without a fixed text, such as 0 of a flags enum without a zero member, stays
+an error.
+
+A call without `Translations` misses every key of the map, exactly like a
+dictionary without the key: it follows `MissingTranslation` too. A call that
+wants the fixed texts without a dictionary sets `UseFixedText`:
+
+```csharp
+var options = new TabularExportOptions
+{
+    WriteHeader = true,
+    MissingTranslation = MissingTranslationBehavior.UseFixedText
+};
+```
+
+The header-name import resolves header keys the same way. Value imports accept
+the fixed texts and the translations the call has, so a missing value key is
+no import error. A call takes the dictionary at its start: a change during a
+running export does not affect it, the next call uses the changed texts.

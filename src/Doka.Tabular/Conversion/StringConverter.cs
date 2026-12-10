@@ -40,6 +40,20 @@ internal sealed class StringConverter : ValueConverter<string>
         out ConversionFailure failure
     )
     {
+        // WHY: A Boolean cell stores 1 or 0; a text field reads it as the invariant TRUE or FALSE, the texts its source
+        // value already uses, as it reads a number cell as its invariant number text and not as the display text.
+        if (cell.Kind == CellKind.Boolean)
+        {
+            return Read(
+                Pad(
+                    cell.Boolean
+                        ? "TRUE"
+                        : "FALSE",
+                    settings),
+                out value,
+                out failure);
+        }
+
         if (cell.Kind != CellKind.Number
             || !double.IsFinite(cell.Number))
         {

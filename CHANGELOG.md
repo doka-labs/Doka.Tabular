@@ -26,6 +26,18 @@ All notable changes to this project are documented in this file. The format foll
   instead of 10.0.15, and `Doka.Tabular.EntityFrameworkCore` needs
   `Microsoft.EntityFrameworkCore.Relational` 10.0.16 instead of 10.0.15.
 - The repository builds with the .NET SDK 10.0.405.
+- A call without `Translations` treats every translation key of the map like a
+  key missing from a passed dictionary and follows `MissingTranslation`:
+  header keys, header prefix keys, enum and flags keys, Boolean keys, and
+  `EmptyTranslationKey` are `tabular.translation.missing` by default, and
+  `MissingTranslationBehavior.UseFixedText` writes the fixed texts. Before,
+  such a call wrote the fixed texts silently, also a native Boolean cell in
+  Excel, and 0 of a flags enum without a zero member was
+  `tabular.conversion.missingRepresentation`. Calls that relied on the fixed
+  texts without a dictionary set `UseFixedText`.
+- A text field reads an Excel Boolean cell as the text `TRUE` or `FALSE`, in
+  every culture, like the text of a number cell, instead of rejecting it with
+  `tabular.conversion.unsupportedValue`.
 
 ### Fixed
 

@@ -199,7 +199,7 @@ internal sealed class BooleanConverter : ValueConverter<bool>
     {
         var custom = settings.TrueText is not null
             || settings.FalseText is not null
-            || (settings.TrueTranslationKey is not null && context.Translations is not null);
+            || settings.TrueTranslationKey is not null;
 
         if (custom)
         {

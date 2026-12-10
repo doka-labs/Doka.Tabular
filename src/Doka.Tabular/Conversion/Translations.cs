@@ -2,7 +2,10 @@ namespace Doka.Tabular;
 
 internal static class Translations
 {
-    /// <summary>Resolves a text by the export order: translation, otherwise fixed text, following <c>MissingTranslation</c>.</summary>
+    /// <summary>
+    /// Resolves a text by the export order: translation, otherwise fixed text, following <c>MissingTranslation</c>. A
+    /// call without translations misses every key, like a dictionary without the key.
+    /// </summary>
     public static bool Resolve(
         string? key,
         string? fixedText,
@@ -12,8 +15,7 @@ internal static class Translations
     )
     {
         failure = default;
-        if (key is null
-            || context.Translations is null)
+        if (key is null)
         {
             text = fixedText ?? string.Empty;
             if (fixedText is not null)
@@ -28,7 +30,8 @@ internal static class Translations
             return false;
         }
 
-        if (context.Translations.TryGetValue(key, out var translated))
+        if (context.Translations is { } translations
+            && translations.TryGetValue(key, out var translated))
         {
             if (translated.Length > 0)
             {

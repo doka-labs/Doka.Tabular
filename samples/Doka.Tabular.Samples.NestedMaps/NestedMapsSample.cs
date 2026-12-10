@@ -203,6 +203,11 @@ public static class NestedMapsSample
         CancellationToken cancellationToken
     )
     {
+        // Without translations the call chooses the fixed texts; by default every key would have to be translated.
+        var missingTranslation = translations is null
+            ? MissingTranslationBehavior.UseFixedText
+            : MissingTranslationBehavior.Error;
+
         var (report, file) = await export.ExportAsync(
             Orders,
             s_map,
@@ -211,6 +216,7 @@ public static class NestedMapsSample
             {
                 WriteHeader = true,
                 Translations = translations,
+                MissingTranslation = missingTranslation,
             },
             cancellationToken);
 
@@ -233,6 +239,7 @@ public static class NestedMapsSample
                 {
                     Binding = ColumnBinding.ByHeaderName,
                     Translations = translations,
+                    MissingTranslation = missingTranslation,
                 },
                 cancellationToken);
 
@@ -260,6 +267,7 @@ public static class NestedMapsSample
                     ColumnKey.Create("currency"),
                 ],
                 WriteHeader = true,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
             },
             cancellationToken);
 

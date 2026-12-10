@@ -128,7 +128,31 @@ public sealed partial class BehaviorTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ExportAsync_NoTranslations_WriteTheFixedTexts(
+    public async Task ExportAsync_NoTranslations_FailBeforeWriting(
+        TabularType type
+    )
+    {
+        // Arrange
+        var target = new MemoryStream();
+
+        // Act
+        var report = await Export.ExportAsync(
+            [new Place("Berlin", Status.Active)],
+            s_places,
+            target,
+            type,
+            new TabularExportOptions { WriteHeader = true },
+            Token);
+
+        // Assert
+        var error = report.FatalError ?? report.Errors[0];
+        Assert.Equal((TabularErrorCodes.Translation.Missing, TabularErrorKind.Configuration), (error.Code, error.Kind));
+        Assert.Equal(0, target.Length);
+    }
+
+    [Theory]
+    [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
+    public async Task ExportAsync_NoTranslationsWithFixedTextFallback_WriteTheFixedTexts(
         TabularType type
     )
     {
@@ -137,11 +161,16 @@ public sealed partial class BehaviorTests
             [new Place("Berlin", Status.Active)],
             s_places,
             type,
-            new TabularExportOptions { WriteHeader = true },
+            new TabularExportOptions
+            {
+                WriteHeader = true,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
+            },
             Token);
 
         // Assert
         Assert.Equal(["Ort", "Status"], Cells(type, report.File!)[0]);
+        Assert.Equal(["Berlin", "Active"], Cells(type, report.File!)[1]);
     }
 
     private static Dictionary<string, string> WithoutKey(
