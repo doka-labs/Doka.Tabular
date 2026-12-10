@@ -29,4 +29,19 @@ internal sealed class ImportSettings
     public IEnumerable<TabularSourceKey> AllKeys => SourceKey is null
         ? TargetKeys
         : TargetKeys.Prepend(SourceKey);
+
+    /// <summary>Gets the configuration errors of enum settings that are not declared members.</summary>
+    public IEnumerable<TabularError> EnumProblems()
+    {
+        string?[] problems =
+        [
+            DefinedEnum.Problem(Strategy, nameof(Strategy)),
+            DefinedEnum.Problem(Binding, nameof(Binding)),
+            DefinedEnum.Problem(MissingTranslation, nameof(MissingTranslation)),
+        ];
+
+        return problems
+            .OfType<string>()
+            .Select(problem => TabularError.Configuration(problem));
+    }
 }

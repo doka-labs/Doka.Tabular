@@ -27,6 +27,36 @@ All notable changes to this project are documented in this file. The format foll
   `Microsoft.EntityFrameworkCore.Relational` 10.0.16 instead of 10.0.15.
 - The repository builds with the .NET SDK 10.0.405.
 
+### Fixed
+
+- `Doka.Tabular.EntityFrameworkCore`: a context is reserved for one import
+  call at a time as an instance. A second call on a context that a running
+  call uses now fails with `tabular.configuration.invalid` before writing,
+  also through another `TabularDatabase.ForContext` description of the same
+  context or a factory that hands out that context; before, it could join the
+  running transaction and have its rows committed by the other call.
+- `new TabularConfigurationException(errors)` with an empty list throws
+  `ArgumentException` for `errors`, as documented, instead of
+  `ArgumentOutOfRangeException`.
+- Enum values outside the declared members are rejected instead of acting as
+  some member: the `MidpointRounding` of `Rounding` and
+  `SignificantDigitsRounding`, `ResolveAmbiguousTime`, `TextStyle`, and
+  `ExcelDuration` throw `ArgumentOutOfRangeException` for the argument; before,
+  `Rounding(1, (MidpointRounding)99)` rounded 1.25 to 1.2. An undefined
+  `Strategy`, `Binding`, `MissingTranslation`, `ExpectedVariant`, Excel layout
+  setting (`Mode`, `TableStyle`, `Filter`, `FreezeHeader`, alignments),
+  import log `DuplicateBehavior`, or write `IsolationLevel` fails the call with
+  `tabular.configuration.invalid` before the first read or write; before, it
+  was ignored, reported as a format mismatch, or wrote an invalid workbook.
+- An ISO 8601 date cell (`t="d"`) without a zone before the first date of the
+  workbook's date system is the row error `tabular.conversion.outOfRange`,
+  like the same instant with a zone, instead of failing the whole import with
+  `tabular.parsing.invalidSyntax`.
+- A workbook sheet with an `EndRow` after the last worksheet row (1048576) is
+  a configuration error of the sheet, like `EndRow` of a single-sheet import.
+  A `StartRow` after the last worksheet row is now a configuration error in
+  both, also without `EndRow`.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

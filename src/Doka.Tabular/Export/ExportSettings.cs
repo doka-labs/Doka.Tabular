@@ -12,4 +12,13 @@ internal sealed class ExportSettings
     public required MissingTranslationBehavior MissingTranslation { get; init; }
 
     public required IReadOnlyList<ColumnKey>? ColumnKeys { get; init; }
+
+    /// <summary>Gets the configuration errors of enum settings that are not declared members.</summary>
+    public IEnumerable<TabularError> EnumProblems()
+    {
+        if (DefinedEnum.Problem(MissingTranslation, nameof(MissingTranslation)) is { } problem)
+        {
+            yield return TabularError.Configuration(problem);
+        }
+    }
 }

@@ -7,7 +7,10 @@ A database description creates targets; preparing does not touch the database.
 `IDbContextFactory<TContext>` or a function
 `Func<CancellationToken, Task<TContext>>`; every call creates its own contexts
 with it and disposes them. `ForContext` uses the passed context and never
-disposes it.
+disposes it. A context instance serves one import call at a time: while a call
+uses it, another call on the same instance fails with a configuration error
+before writing, also through a second description or a factory that hands out
+the same instance.
 
 ```csharp
 var database = TabularDatabase.ForFactory(contextFactory); // or TabularDatabase.ForContext(context)

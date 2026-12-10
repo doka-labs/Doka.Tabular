@@ -308,6 +308,12 @@ public sealed partial class ExcelFormat
         }
 
         CheckWorkbookExport(definition, target, configuration);
+        var missingTranslation = workbook.MissingTranslation ?? defaults.MissingTranslation;
+        if (DefinedEnum.Problem(missingTranslation, nameof(workbook.MissingTranslation)) is { } translationProblem)
+        {
+            configuration.Add(TabularError.Configuration(translationProblem));
+        }
+
         var tables = new ExcelTableNames();
         var sheets = definition
             .Sheets

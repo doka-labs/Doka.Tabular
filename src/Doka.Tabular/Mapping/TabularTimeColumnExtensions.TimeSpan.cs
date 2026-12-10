@@ -26,6 +26,10 @@ public static partial class TabularTimeColumnExtensions
         /// <param name="step">The rounding step.</param>
         /// <param name="mode">Midpoint rule; the default is <see cref="MidpointRounding.ToEven" />.</param>
         /// <returns>The field builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="step" /> is not positive, or
+        /// <paramref name="mode" /> is not a member of <see cref="MidpointRounding" />.
+        /// </exception>
         public TBuilder Rounding(
             TimeSpan step,
             MidpointRounding mode = MidpointRounding.ToEven
@@ -33,6 +37,7 @@ public static partial class TabularTimeColumnExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(step, TimeSpan.Zero);
+            DefinedEnum.ThrowIfUndefined(mode);
             builder.Settings.TimeRounding = new TimeRounding(step, mode);
 
             return builder.This;
@@ -41,11 +46,15 @@ public static partial class TabularTimeColumnExtensions
         /// <summary>Sets the unit of the native Excel number; the default is days.</summary>
         /// <param name="unit">The unit.</param>
         /// <returns>The field builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="unit" /> is not a member of <see cref="ExcelDurationUnit" />.
+        /// </exception>
         public TBuilder ExcelDuration(
             ExcelDurationUnit unit
         )
         {
             ArgumentNullException.ThrowIfNull(builder);
+            DefinedEnum.ThrowIfUndefined(unit);
             builder.Settings.ExcelDurationUnit = unit;
 
             return builder.This;
@@ -76,6 +85,10 @@ public static partial class TabularTimeColumnExtensions
         /// <param name="step">The rounding step.</param>
         /// <param name="mode">Midpoint rule; the default is <see cref="MidpointRounding.ToEven" />.</param>
         /// <returns>The field builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="step" /> is not positive, or
+        /// <paramref name="mode" /> is not a member of <see cref="MidpointRounding" />.
+        /// </exception>
         public TBuilder Rounding(
             TimeSpan step,
             MidpointRounding mode = MidpointRounding.ToEven
@@ -83,6 +96,7 @@ public static partial class TabularTimeColumnExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(step, TimeSpan.Zero);
+            DefinedEnum.ThrowIfUndefined(mode);
             builder.Settings.TimeRounding = new TimeRounding(step, mode);
 
             return builder.This;
@@ -91,11 +105,15 @@ public static partial class TabularTimeColumnExtensions
         /// <summary>Sets the unit of the native Excel number; the default is days.</summary>
         /// <param name="unit">The unit.</param>
         /// <returns>The field builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="unit" /> is not a member of <see cref="ExcelDurationUnit" />.
+        /// </exception>
         public TBuilder ExcelDuration(
             ExcelDurationUnit unit
         )
         {
             ArgumentNullException.ThrowIfNull(builder);
+            DefinedEnum.ThrowIfUndefined(unit);
             builder.Settings.ExcelDurationUnit = unit;
 
             return builder.This;

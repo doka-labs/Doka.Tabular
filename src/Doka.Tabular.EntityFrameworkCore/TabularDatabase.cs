@@ -6,7 +6,10 @@ public static class TabularDatabase
 {
     /// <summary>Describes a database through a context of the application; the context is used, never disposed.</summary>
     /// <typeparam name="TContext">The context type.</typeparam>
-    /// <param name="context">The context; it is reserved for the import during a call.</param>
+    /// <param name="context">
+    /// The context; during a call it is reserved for that import, so another call on the same context instance fails
+    /// with a configuration error, through whichever description it is passed.
+    /// </param>
     /// <returns>The description.</returns>
     public static TabularDatabase<TContext> ForContext<TContext>(
         TContext context

@@ -60,6 +60,7 @@ public sealed partial class CsvFormat
         var delimiter = call.Delimiter ?? ',';
         CheckDelimiter(delimiter, problems);
         var settings = ImportSettingsOf(call, destination?.SourceKeys);
+        problems.AddRange(settings.EnumProblems());
         if (ErrorCollector.LimitProblem(settings.MaxErrorDetails) is { } limitProblem)
         {
             problems.Add(limitProblem);
@@ -183,6 +184,7 @@ public sealed partial class CsvFormat
         }
 
         var settings = ExportSettingsOf(call);
+        configuration.AddRange(settings.EnumProblems());
         var context = new ConversionContext(
             TabularFormatKind.Csv,
             settings.Culture,

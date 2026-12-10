@@ -11,7 +11,6 @@ public sealed class TabularDatabase<TContext> : IContextSource
 {
     private readonly TContext? _context;
     private readonly Func<CancellationToken, Task<TContext>>? _factory;
-    private int _reserved;
 
     internal TabularDatabase(
         TContext? context,
@@ -35,16 +34,6 @@ public sealed class TabularDatabase<TContext> : IContextSource
 
         return (await _factory!(cancellationToken)
             .ConfigureAwait(false), true);
-    }
-
-    bool IContextSource.TryReserve() => _context is null || Interlocked.CompareExchange(ref _reserved, 1, 0) == 0;
-
-    void IContextSource.Release()
-    {
-        if (_context is not null)
-        {
-            Volatile.Write(ref _reserved, 0);
-        }
     }
 
     /// <summary>Prepares a pure insert target; with <paramref name="match" /> existing records are skipped and counted.</summary>
@@ -196,9 +185,7 @@ public sealed class TabularDatabase<TContext> : IContextSource
             null,
             new TabularWriteErrors());
 
-        return new TabularLookupTarget<TDto, TEntity>(
-            new TargetView(definition, new TabularWriteOptions(), null),
-            match.SourceKey);
+        return new TabularLookupTarget<TDto, TEntity>(new TargetView(definition, new TabularWriteOptions(), null));
     }
 
     private TabularWriteTarget<TDto, TEntity> Write<TDto, TEntity>(

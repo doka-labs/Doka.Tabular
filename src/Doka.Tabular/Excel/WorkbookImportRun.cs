@@ -144,6 +144,22 @@ internal sealed partial class WorkbookImportRun
 
     private void CheckDefinition()
     {
+        string?[] enumProblems =
+        [
+            DefinedEnum.Problem(_strategy, nameof(_workbook.Strategy)),
+            DefinedEnum.Problem(
+                _workbook.MissingTranslation ?? _defaults.MissingTranslation,
+                nameof(_workbook.MissingTranslation)),
+            DefinedEnum.Problem(
+                _workbook.ExpectedVariant ?? _defaults.ExpectedVariant,
+                nameof(_workbook.ExpectedVariant)),
+        ];
+
+        _configuration.AddRange(
+            enumProblems
+                .OfType<string>()
+                .Select(problem => TabularError.Configuration(problem)));
+
         if (_definition.Sheets.Count == 0)
         {
             _configuration.Add(TabularError.Configuration("A multi-sheet import needs at least one sheet."));

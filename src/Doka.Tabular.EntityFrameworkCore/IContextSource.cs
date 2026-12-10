@@ -8,8 +8,4 @@ internal interface IContextSource
     Task<(DbContext Context, bool Owned)> AcquireAsync(
         CancellationToken cancellationToken
     );
-
-    bool TryReserve();
-
-    void Release();
 }

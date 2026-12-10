@@ -87,6 +87,11 @@ internal static class ExcelLayoutValidation
     {
         string?[] problems =
         [
+            DefinedEnum.Problem(layout.Mode, nameof(layout.Mode)),
+            DefinedEnum.Problem(layout.TableStyle, nameof(layout.TableStyle)),
+            DefinedEnum.Problem(layout.Filter, nameof(layout.Filter)),
+            DefinedEnum.Problem(layout.FreezeHeader, nameof(layout.FreezeHeader)),
+            DefinedEnum.Problem(layout.HeaderVerticalAlignment, nameof(layout.HeaderVerticalAlignment)),
             layout is { Mode: ExcelLayoutMode.Range }
             && (layout.TableName is not null || layout.TableStyle is not null || layout.BandedRows is not null)
                 ? "TableName, TableStyle, and BandedRows are allowed in table mode only."
@@ -142,6 +147,11 @@ internal static class ExcelLayoutValidation
                 && (!double.IsFinite(width) || width <= 0 || width > 255))
             {
                 errors.Add(TabularError.Configuration("A column width must be positive and at most 255.", location));
+            }
+
+            if (DefinedEnum.Problem(column.HorizontalAlignment, nameof(column.HorizontalAlignment)) is { } problem)
+            {
+                errors.Add(TabularError.Configuration(problem, location));
             }
         }
     }

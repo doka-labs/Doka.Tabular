@@ -97,13 +97,13 @@ internal static partial class ExcelDateText
         // WHY: Only a zoneless cell on 1899-12-30 is a time of day; a stated zone makes every cell an instant.
         var zone = date.Groups["zone"];
         var timeOnly = !zone.Success && day == s_timeOnlyDate;
-        var days = 0;
-        if (!zone.Success
-            && !timeOnly
-            && !TryDayNumber(day, is1904, out days))
-        {
-            return false;
-        }
+
+        // WHY: A zoneless date before the first date of the date system keeps its negative serial day, like an
+        // instant before it, so the column reports the range for the row instead of the cell syntax failing the
+        // import; 24:00 on the day before the first date is the first date.
+        var days = zone.Success || timeOnly
+            ? 0
+            : SerialDay(day, is1904);
 
         var time = 0m;
         var hasTime = date.Groups["time"].Success;
@@ -190,20 +190,27 @@ internal static partial class ExcelDateText
         out int days
     )
     {
-        if (is1904)
-        {
-            days = day.DayNumber - s_base1904.DayNumber;
-        }
-        else
-        {
-            // WHY: Serial number 60 is the fictitious 1900-02-29 that Excel keeps for Lotus compatibility; every
-            // later date is one serial number further from the base.
-            days = day >= s_firstAfterLeapBug
-                ? day.DayNumber - s_base1900.DayNumber + 1
-                : day.DayNumber - s_base1900.DayNumber;
-        }
+        days = SerialDay(day, is1904);
 
         return days >= 0;
+    }
+
+    /// <summary>The serial day of a calendar date; negative before the first day of the date system.</summary>
+    private static int SerialDay(
+        DateOnly day,
+        bool is1904
+    )
+    {
+        if (is1904)
+        {
+            return day.DayNumber - s_base1904.DayNumber;
+        }
+
+        // WHY: Serial number 60 is the fictitious 1900-02-29 that Excel keeps for Lotus compatibility; every later
+        // date is one serial number further from the base.
+        return day >= s_firstAfterLeapBug
+            ? day.DayNumber - s_base1900.DayNumber + 1
+            : day.DayNumber - s_base1900.DayNumber;
     }
 
     private static bool TrySeconds(

@@ -118,9 +118,7 @@ public sealed partial class ExcelFormat
         List<TabularError> problems
     )
     {
-        if (startRow < 1
-            || call.EndRow < startRow
-            || call.EndRow > ExcelWorkbookWriter.MaxRows)
+        if (!ExcelReadSettings.IsWithinSheet(startRow, call.EndRow))
         {
             problems.Add(
                 TabularError.Configuration(
@@ -130,6 +128,12 @@ public sealed partial class ExcelFormat
         if (ErrorCollector.LimitProblem(settings.MaxErrorDetails) is { } limitProblem)
         {
             problems.Add(limitProblem);
+        }
+
+        problems.AddRange(settings.EnumProblems());
+        if (DefinedEnum.Problem(call.ExpectedVariant, nameof(call.ExpectedVariant)) is { } variantProblem)
+        {
+            problems.Add(TabularError.Configuration(variantProblem));
         }
     }
 
@@ -169,6 +173,7 @@ public sealed partial class ExcelFormat
 
         CheckTarget(target, configuration);
         var settings = ExportSettingsOf(call);
+        configuration.AddRange(settings.EnumProblems());
         var plan = ExportPlan<TSource>.Prepare(shape, settings, ExportContext(settings), configuration);
         var sheetName = call.SheetName ?? TabularSheetName.Create("Export");
         var sheetPlan = plan is null

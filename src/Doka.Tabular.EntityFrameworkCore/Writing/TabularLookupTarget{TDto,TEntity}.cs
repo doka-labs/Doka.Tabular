@@ -8,14 +8,8 @@ public sealed class TabularLookupTarget<TDto, TEntity> : TabularLookupTarget<TDt
     where TEntity : class
 {
     internal TabularLookupTarget(
-        TargetView view,
-        TabularSourceKey<TDto> sourceKey
-    ) : base(view)
-    {
-        LookupKey = sourceKey;
-    }
-
-    private TabularSourceKey<TDto> LookupKey { get; }
+        TargetView view
+    ) : base(view) { }
 
     /// <summary>Describes the value of an entity property of the found record in the same row.</summary>
     /// <typeparam name="TValue">The value type.</typeparam>
@@ -29,5 +23,5 @@ public sealed class TabularLookupTarget<TDto, TEntity> : TabularLookupTarget<TDt
 
     private protected override TabularLookupTarget<TDto> With(
         TargetView view
-    ) => new TabularLookupTarget<TDto, TEntity>(view, LookupKey);
+    ) => new TabularLookupTarget<TDto, TEntity>(view);
 }

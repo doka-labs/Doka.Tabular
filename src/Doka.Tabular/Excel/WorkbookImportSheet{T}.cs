@@ -43,9 +43,13 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
             TargetKeys = _destination?.SourceKeys ?? [],
         };
 
+        if (DefinedEnum.Problem(settings.Binding, nameof(settings.Binding)) is { } bindingProblem)
+        {
+            errors.Add(TabularError.Configuration(bindingProblem, new TabularErrorLocation { SheetName = Name }));
+        }
+
         var startRow = Options.StartRow ?? 1;
-        if (startRow < 1
-            || Options.EndRow < startRow)
+        if (!ExcelReadSettings.IsWithinSheet(startRow, Options.EndRow))
         {
             errors.Add(
                 TabularError.Configuration(
