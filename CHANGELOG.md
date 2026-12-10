@@ -11,6 +11,8 @@ All notable changes to this project are documented in this file. The format foll
   because of its own data errors in `ImportReport<T>.RejectedRecordLocations`,
   also when `MaxErrorDetails` limits the error details. The list holds
   coordinates only and stays empty by default.
+- `Doka.Tabular` and `Doka.Tabular.EntityFrameworkCore` carry a package icon:
+  the table in the Doka orbit, with a code badge for the EF Core package.
 
 ## [1.0.0] - 2026-11-28
 
