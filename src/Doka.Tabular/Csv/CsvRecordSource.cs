@@ -42,8 +42,12 @@ internal sealed partial class CsvRecordSource : IRecordSource
     {
         try
         {
-            return await ReadRecordAsync(cancellationToken)
+            var result = await ReadRecordAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            return result.Kind == RecordReadKind.BrokenRecord
+                ? result with { BrokenRecordStart = _recordLine }
+                : result;
         }
         catch (DecoderFallbackException)
         {

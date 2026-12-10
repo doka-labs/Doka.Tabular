@@ -135,7 +135,10 @@ internal sealed partial class ImportRun<TItem>
         _errors.OmittedCount,
         _errors.Fatal,
         _scope.Diagnostics,
-        _journal);
+        _journal)
+    {
+        RejectedRecordLocations = _outcome.RejectedRecordLocations,
+    };
 
     /// <summary>Lets the sink finish; errors of its completion function are added to the report.</summary>
     private async Task<ImportReportData> CompleteSinkAsync(

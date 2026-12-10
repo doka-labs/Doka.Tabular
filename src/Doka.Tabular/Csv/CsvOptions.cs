@@ -33,6 +33,12 @@ public sealed record CsvImportOptions
     /// <summary>Gets the limit of error details; <see langword="null" /> means no limit.</summary>
     public int? MaxErrorDetails { get; init; }
 
+    /// <summary>
+    /// Gets whether the report lists the coordinates of every record rejected because of its own data errors, also
+    /// beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
+    /// </summary>
+    public bool? IncludeRejectedRecordLocations { get; init; }
+
     /// <summary>Gets the source key for duplicate detection without a write target.</summary>
     public TabularSourceKey? SourceKey { get; init; }
 

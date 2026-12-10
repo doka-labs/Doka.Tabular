@@ -48,3 +48,34 @@ the application; without `JsonStringEnumConverter` they are numbers.
 | Output | `Items`, `Journal` | `PathOutput`, `StreamOutput`, `FileId` |
 
 Cancellation through the token is the status `Canceled` without an error.
+
+## Rejected records
+
+`MaxErrorDetails` limits the error details, so a report can count more
+rejected records than it describes. Set `IncludeRejectedRecordLocations` to
+`true` in the CSV, Excel, workbook, or common import options to list every
+record rejected because of its own data errors in
+`report.RejectedRecordLocations`, also when `MaxErrorDetails` is zero:
+
+```csharp
+var report = await csv.ImportAsync(
+    stream,
+    map,
+    new CsvImportOptions { MaxErrorDetails = 0, IncludeRejectedRecordLocations = true },
+    cancellationToken);
+var lines = report.RejectedRecordLocations.Select(record => record.RowNumber);
+```
+
+- `RecordNumber` counts the data records from one, without the header.
+- `RowNumber` is the line where a CSV record starts and the worksheet row of
+  an Excel record.
+- The entries hold coordinates only, no values.
+- Duplicate detection rejects records after the table is read, so the list
+  is not in source order; sort by `RecordNumber` where the order matters.
+- Rejections by the write target and the `FatalError` that ended a run are not
+  listed.
+- In a workbook import, each sheet result from `report.Get(sheet)` lists the
+  records of its sheet.
+
+The default leaves the list empty; when enabled, it needs memory in
+proportion to the number of rejected records.

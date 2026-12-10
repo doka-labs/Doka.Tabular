@@ -15,6 +15,7 @@ public sealed class ImportReport<T>
         RowsRead = data.RowsRead;
         RowsImported = data.RowsImported;
         RowsRejected = data.RowsRejected;
+        RejectedRecordLocations = data.RejectedRecordLocations;
         RowsSkipped = data.RowsSkipped;
         RowsPendingCommit = data.RowsPendingCommit;
         RowsUncertain = data.RowsUncertain;
@@ -48,6 +49,12 @@ public sealed class ImportReport<T>
 
     /// <summary>Gets the rows rejected because of their own data errors.</summary>
     public long RowsRejected { get; }
+
+    /// <summary>
+    /// Gets the coordinates of the records rejected because of their own data errors when the call requested them;
+    /// rejections by the write target and an error that ended the run are not listed.
+    /// </summary>
+    public IReadOnlyList<TabularRejectedRecord> RejectedRecordLocations { get; }
 
     /// <summary>Gets existing records skipped by an insert rule; not an error.</summary>
     public long RowsSkipped { get; }
@@ -98,4 +105,7 @@ internal sealed record ImportReportData(
     TabularError? FatalError,
     TabularReportDiagnostics Diagnostics,
     ImportJournalResult? Journal
-);
+)
+{
+    public IReadOnlyList<TabularRejectedRecord> RejectedRecordLocations { get; init; } = [];
+}

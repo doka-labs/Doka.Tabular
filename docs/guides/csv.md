@@ -36,6 +36,13 @@ allowed. A short record is `tabular.schema.missingColumn` for that record. An
 unclosed quote with line breaks allowed ends the run with a parser error; with
 `AllowLineBreaksInFields = false` only that record is rejected.
 
+## Rejected records
+
+With `IncludeRejectedRecordLocations`, the `RowNumber` of a listed record is
+the line where the record starts. A record that spans several lines keeps
+this start line, while the error of one of its fields can name a later line;
+see [Errors and reports](errors-and-reports.md#rejected-records).
+
 ## Format check
 
 A CSV import whose first bytes are a ZIP or CFB container signature ends with

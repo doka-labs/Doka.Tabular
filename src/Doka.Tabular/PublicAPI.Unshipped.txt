@@ -1,1 +1,14 @@
 #nullable enable
+Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.ImportReport<T>.RejectedRecordLocations.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularRejectedRecord>!
+Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.TabularRejectedRecord
+Doka.Tabular.TabularRejectedRecord.RecordNumber.get -> long
+Doka.Tabular.TabularRejectedRecord.RowNumber.get -> long?
+Doka.Tabular.TabularRejectedRecord.TabularRejectedRecord() -> void

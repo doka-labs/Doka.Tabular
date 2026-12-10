@@ -21,6 +21,8 @@ internal sealed class ImportSettings
 
     public required int? MaxErrorDetails { get; init; }
 
+    public required bool IncludeRejectedRecordLocations { get; init; }
+
     public required TabularSourceKey? SourceKey { get; init; }
 
     /// <summary>Gets the source keys of the write targets; applied together with <see cref="SourceKey" />.</summary>

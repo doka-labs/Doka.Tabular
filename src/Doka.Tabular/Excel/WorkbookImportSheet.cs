@@ -69,6 +69,8 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
                 workbook.MissingTranslation ?? defaults.MissingTranslation ?? MissingTranslationBehavior.Error,
             NormalizeHeader = workbook.NormalizeHeader ?? defaults.NormalizeHeader,
             MaxErrorDetails = workbook.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            IncludeRejectedRecordLocations =
+                workbook.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations ?? false,
             SourceKey = Options.SourceKey,
             TargetKeys = _destination?.SourceKeys ?? [],
         };
@@ -108,7 +110,7 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
                     })
                 : error));
 
-        return new Prepared(plan, _destination?.CreateSink(call))
+        return new Prepared(plan, _destination?.CreateSink(call), settings.IncludeRejectedRecordLocations)
         {
             Name = Name,
             ReadSettings = new ExcelReadSettings(
@@ -122,15 +124,18 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
 
     private sealed class Prepared : PreparedImportSheet
     {
+        private readonly bool _includeRejectedRecordLocations;
         private readonly ImportPlan<T> _plan;
         private readonly SinkHandle? _sink;
 
         public Prepared(
             ImportPlan<T> plan,
-            IImportSink<T>? sink
+            IImportSink<T>? sink,
+            bool includeRejectedRecordLocations
         )
         {
             _plan = plan;
+            _includeRejectedRecordLocations = includeRejectedRecordLocations;
             _sink = sink is null
                 ? null
                 : new SinkHandle(sink);
@@ -150,7 +155,7 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
         {
             Context.Uses1904DateSystem = package.Uses1904DateSystem;
             await using var source = new ExcelSheetSource(package, sheet, ReadSettings);
-            var outcome = new TableOutcome<T>();
+            var outcome = new TableOutcome<T>(_includeRejectedRecordLocations);
             try
             {
                 await ImportEngine
@@ -305,7 +310,10 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
                     0,
                     null,
                     diagnostics,
-                    null);
+                    null)
+                {
+                    RejectedRecordLocations = _outcome.RejectedRecordLocations,
+                };
 
                 return new ImportReport<T>(data, items);
             }

@@ -131,8 +131,16 @@ internal static partial class ImportEngine
         }
 
         outcome.HadDataErrors = true;
-        outcome.RowsRejected += rejected.Count;
-        outcome.Valid.RemoveAll(rejected.Contains);
+        outcome.Valid.RemoveAll(row =>
+        {
+            if (!rejected.Contains(row))
+            {
+                return false;
+            }
+
+            outcome.Reject(row.RecordNumber, row.RowNumber);
+            return true;
+        });
     }
 
     /// <summary>Reads and binds the header; <see langword="false" /> when no data row is to be read.</summary>
@@ -231,7 +239,7 @@ internal static partial class ImportEngine
                     recordNumber++;
                     outcome.RowsRead++;
                     errors.Add(WithRecordNumber(read.Error!, recordNumber));
-                    outcome.RowsRejected++;
+                    outcome.Reject(recordNumber, read.BrokenRecordStart);
                     outcome.HadDataErrors = true;
                     break;
                 case RecordReadKind.Record:
@@ -309,7 +317,7 @@ internal static partial class ImportEngine
 
         if (row.Errors.Count > 0)
         {
-            outcome.RowsRejected++;
+            outcome.Reject(row.RecordNumber, record.RowNumber);
             outcome.HadDataErrors = true;
         }
 

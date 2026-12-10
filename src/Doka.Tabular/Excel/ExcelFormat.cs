@@ -106,6 +106,7 @@ public sealed partial class ExcelFormat
         MissingTranslation = call.MissingTranslation ?? MissingTranslationBehavior.Error,
         NormalizeHeader = call.NormalizeHeader,
         MaxErrorDetails = call.MaxErrorDetails,
+        IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
     };
@@ -264,6 +265,8 @@ public sealed partial class ExcelFormat
             MissingTranslation = call.MissingTranslation ?? defaults.MissingTranslation,
             NormalizeHeader = call.NormalizeHeader ?? defaults.NormalizeHeader,
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            IncludeRejectedRecordLocations =
+                call.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations,
             SourceKey = call.SourceKey ?? defaults.SourceKey,
             SheetName = call.SheetName ?? defaults.SheetName,
             StartRow = call.StartRow ?? defaults.StartRow,

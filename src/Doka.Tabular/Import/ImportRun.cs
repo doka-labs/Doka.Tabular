@@ -14,7 +14,7 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
     private readonly IImportFormat _format;
     private readonly ImportInput _input;
     private readonly ResourceLimits _limits;
-    private readonly TableOutcome<TItem> _outcome = new();
+    private readonly TableOutcome<TItem> _outcome;
     private readonly IReadOnlyList<TabularError> _preconditions;
     private readonly OperationScope _scope;
     private readonly ImportSettings _settings;
@@ -46,6 +46,7 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         _format = format;
         _shape = shape;
         _settings = settings;
+        _outcome = new TableOutcome<TItem>(settings.IncludeRejectedRecordLocations);
         _context = context;
         _sink = sink;
         _limits = limits;

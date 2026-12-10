@@ -70,6 +70,8 @@ internal readonly record struct RecordReadResult(
     TabularError? Error
 )
 {
+    public long? BrokenRecordStart { get; init; }
+
     public static RecordReadResult EndOfData { get; } = new(RecordReadKind.End, null, null);
 
     public static RecordReadResult Of(

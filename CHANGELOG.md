@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `IncludeRejectedRecordLocations` in the CSV, Excel, workbook, and common
+  import options lists the record and row number of every record rejected
+  because of its own data errors in `ImportReport<T>.RejectedRecordLocations`,
+  also when `MaxErrorDetails` limits the error details. The list holds
+  coordinates only and stays empty by default.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
