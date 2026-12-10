@@ -28,6 +28,10 @@
       <DependentUpon>MapConstructionTests.cs</DependentUpon>
     </Compile>
 
+    <Compile Update="NullableSettingTests.*.cs">
+      <DependentUpon>NullableSettingTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="PipelineTests.*.cs">
       <DependentUpon>PipelineTests.cs</DependentUpon>
     </Compile>
