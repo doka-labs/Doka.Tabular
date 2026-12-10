@@ -55,24 +55,20 @@ public sealed class SqliteProvider : ITestDatabaseProvider
 
 public sealed class SqliteImportTests : ImportSpecification
 {
-    public SqliteImportTests()
-        : base(new SqliteProvider()) { }
+    public SqliteImportTests() : base(new SqliteProvider()) { }
 }
 
 public sealed class SqliteMultiTargetTests : MultiTargetSpecification
 {
-    public SqliteMultiTargetTests()
-        : base(new SqliteProvider()) { }
+    public SqliteMultiTargetTests() : base(new SqliteProvider()) { }
 }
 
 public sealed class SqliteJournalTests : JournalSpecification
 {
-    public SqliteJournalTests()
-        : base(new SqliteProvider()) { }
+    public SqliteJournalTests() : base(new SqliteProvider()) { }
 }
 
 public sealed class SqliteExportTests : ExportSpecification
 {
-    public SqliteExportTests()
-        : base(new SqliteProvider()) { }
+    public SqliteExportTests() : base(new SqliteProvider()) { }
 }

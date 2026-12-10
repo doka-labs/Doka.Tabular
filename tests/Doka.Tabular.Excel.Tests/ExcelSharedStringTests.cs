@@ -9,7 +9,7 @@ public sealed class ExcelSharedStringTests
     [InlineData(50, false)]
     [InlineData(11, false)]
     [InlineData(10, true)]
-    public async Task SharedStringBeyondTheLimitAfterDecoding_IsNotHeld(
+    public async Task OpenAsync_SharedStringBeyondTheLimitAfterDecoding_IsNotHeld(
         int length,
         bool held
     )
@@ -30,7 +30,7 @@ public sealed class ExcelSharedStringTests
     [Theory]
     [InlineData(10, true)]
     [InlineData(11, false)]
-    public async Task SharedStringWithEscapes_IsJudgedByItsDecodedLength(
+    public async Task OpenAsync_SharedStringWithEscapes_IsJudgedByItsDecodedLength(
         int characters,
         bool held
     )
@@ -54,7 +54,7 @@ public sealed class ExcelSharedStringTests
     }
 
     [Fact]
-    public async Task RichTextSharedString_IsJudgedByTheLengthOfAllRuns()
+    public async Task OpenAsync_RichTextSharedString_IsJudgedByTheLengthOfAllRuns()
     {
         // Arrange
         var file = RawWorkbook.Create(

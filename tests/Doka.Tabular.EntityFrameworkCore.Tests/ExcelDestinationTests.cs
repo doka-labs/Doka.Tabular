@@ -10,12 +10,11 @@ public sealed class ExcelDestinationTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ImportIntoATarget_StoresTheRecordsThatTheImportWithoutATargetReturns()
+    public async Task ImportAsync_IntoATarget_StoresTheRecordsThatTheImportWithoutATargetReturns()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
-        var options = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(database.Connection)
+        var options = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(database.Connection)
             .Options;
 
         await using var context = new TabularTestContext(options);

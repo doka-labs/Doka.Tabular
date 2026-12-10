@@ -5,7 +5,7 @@ public sealed class LargeStreamingExportTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Large), MemberType = typeof(ProfileRuns))]
-    public async Task LargeExportFromAContinuouslyGeneratingAsyncSource_ReadsBackInCountOrderAndValues(
+    public async Task ExportStreamingAsync_LargeContinuouslyGeneratingAsyncSource_ReadsBackInCountOrderAndValues(
         string id
     )
     {

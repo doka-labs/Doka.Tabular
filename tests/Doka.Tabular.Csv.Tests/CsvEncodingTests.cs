@@ -13,14 +13,17 @@ public sealed class CsvEncodingTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Import_Windows1252Bytes_ReadAsTextWithTheChosenEncoding()
+    public async Task ImportAsync_Windows1252Bytes_ReadAsTextWithTheChosenEncoding()
     {
         // Arrange
         var bytes = TestInput.Bytes(0x4D, 0xFC, 0x6C, 0x6C, 0x65, 0x72);
 
         // Act
-        var report =
-            await s_format.ImportAsync(bytes, s_one, new CsvImportOptions { Encoding = Encoding.Latin1 }, Token);
+        var report = await s_format.ImportAsync(
+            bytes,
+            s_one,
+            new CsvImportOptions { Encoding = Encoding.Latin1 },
+            Token);
 
         // Assert
         Assert.Equal(
@@ -30,7 +33,7 @@ public sealed class CsvEncodingTests
     }
 
     [Fact]
-    public async Task Import_Windows1252Bytes_FailUnderUtf8()
+    public async Task ImportAsync_Windows1252Bytes_FailUnderUtf8()
     {
         // Arrange
         var bytes = TestInput.Bytes(0x4D, 0xFC, 0x6C, 0x6C, 0x65, 0x72);
@@ -45,10 +48,10 @@ public sealed class CsvEncodingTests
     }
 
     [Fact]
-    public async Task Export_Utf8_WritesMultiByteSequences()
+    public async Task ExportAsync_Utf8_WritesMultiByteSequences()
     {
         // Arrange
-        var rows = new[] { new One("Müller"), new One("李") };
+        One[] rows = [new("Müller"), new("李")];
 
         // Act
         var (_, file) = await s_format.ExportAsync(rows, s_one, Token);
@@ -59,11 +62,11 @@ public sealed class CsvEncodingTests
     }
 
     [Fact]
-    public async Task Export_CharacterOutsideTheEncoding_FailsWithItsLocation()
+    public async Task ExportAsync_CharacterOutsideTheEncoding_FailsWithItsLocation()
     {
         // Act
         var report = await s_format.ExportAsync(
-            new[] { new One("李") },
+            [new One("李")],
             s_one,
             new MemoryStream(),
             new CsvExportOptions { Encoding = Encoding.Latin1 },
@@ -87,7 +90,7 @@ public sealed class CsvEncodingTests
             0x64,
             0x61,
         })]
-    public async Task Import_Utf8WithAndWithoutBom_ReadsTheSameFirstValue(
+    public async Task ImportAsync_Utf8WithAndWithoutBom_ReadsTheSameFirstValue(
         byte[] bytes
     )
     {
@@ -111,42 +114,42 @@ public sealed class CsvEncodingTests
     }
 
     [Fact]
-    public async Task Import_ScalarSplitAtAFullBuffer_KeepsEveryCharacter()
+    public async Task ImportAsync_ScalarSplitAtAFullBuffer_KeepsEveryCharacter()
     {
         // Arrange
         // The first eight bytes end inside a four-byte scalar; the following full block then decodes to one
         // character more than the character buffer holds.
-        List<byte> bytes = [.. "abcde\U0001F600"u8, .. Enumerable.Repeat((byte)'x', 32766), .. "\nBob"u8];
+        List<byte> bytes = [.. "abcde😀"u8, .. Enumerable.Repeat((byte)'x', 32766), .. "\nBob"u8];
 
         // Act
         var report = await s_format.ImportAsync(new MemoryStream(bytes.ToArray()), s_one, Token);
 
         // Assert
         Assert.Equal(ReportStatus.Succeeded, report.Status);
-        Assert.Equal(["abcde\U0001F600" + new string('x', 32766), "Bob"], report.Items!.Select(x => x.Value));
+        Assert.Equal(["abcde😀" + new string('x', 32766), "Bob"], report.Items!.Select(x => x.Value));
     }
 
     [Fact]
-    public async Task Import_LaterByteOrderMark_StaysFieldContent()
+    public async Task ImportAsync_LaterByteOrderMark_StaysFieldContent()
     {
         // Act
-        var report = await s_format.ImportAsync(TestInput.Utf8("Ada\n﻿Bob"), s_one, Token);
+        var report = await s_format.ImportAsync(TestInput.Utf8("Ada\n" + (char)0xFEFF + "Bob"), s_one, Token);
 
         // Assert
-        Assert.Equal("﻿Bob", report.Items![1].Value);
+        Assert.Equal((char)0xFEFF + "Bob", report.Items![1].Value);
     }
 
     [Theory]
     [InlineData(false, "41")]
     [InlineData(true, "EF-BB-BF-41")]
-    public async Task Export_WritesTheBomOnlyWhenRequested(
+    public async Task ExportAsync_ByteOrderMark_IsWrittenOnlyWhenRequested(
         bool bom,
         string prefix
     )
     {
         // Act
         var (_, file) = await s_format.ExportAsync(
-            new[] { new One("Ada") },
+            [new One("Ada")],
             s_one,
             new CsvExportOptions { WriteBom = bom },
             Token);
@@ -173,7 +176,7 @@ public sealed class CsvEncodingTests
 
     [Theory]
     [MemberData(nameof(ContainerSignatures))]
-    public async Task Import_ContainerSignature_IsAFormatMismatchBeforeTheFirstRecord(
+    public async Task ImportAsync_ContainerSignature_IsAFormatMismatchBeforeTheFirstRecord(
         string signature,
         string encoding,
         bool forwardOnly

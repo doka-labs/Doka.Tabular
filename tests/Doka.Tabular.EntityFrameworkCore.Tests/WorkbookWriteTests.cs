@@ -14,7 +14,7 @@ public sealed class WorkbookWriteTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task JoinedPartialWorkbook_LaterFatalSheet_LeavesNoStalePendingRows()
+    public async Task ImportAsync_JoinedPartialWorkbookLaterFatalSheet_LeavesNoStalePendingRows()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -31,8 +31,7 @@ public sealed class WorkbookWriteTests
         await using var check = new TabularTestContext(Options(sqlite));
         Assert.Equal(
             (ReportStatus.Failed, 0L, 0),
-            (report.Status, report.RowsPendingCommit,
-                await check.Users.CountAsync(Token)));
+            (report.Status, report.RowsPendingCommit, await check.Users.CountAsync(Token)));
 
         Assert.Equal(
             (ReportStatus.Failed, false, 0L),
@@ -48,7 +47,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task PartialWorkbook_CancellationWhileWritingTheLastSheet_IsCanceled()
+    public async Task ImportAsync_PartialWorkbookCancellationWhileWritingTheLastSheet_IsCanceled()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -84,7 +83,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task PartialWorkbook_TechnicalWriteFailureOfASheet_FailsThatSheet()
+    public async Task ImportAsync_PartialWorkbookTechnicalWriteFailureOfASheet_FailsThatSheet()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -112,7 +111,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task PartialSheet_TechnicalFailureAfterAnEarlierGroupCommit_FailsTheSheet()
+    public async Task ImportAsync_PartialSheetTechnicalFailureAfterAnEarlierGroupCommit_FailsTheSheet()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -153,7 +152,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task JoinedPartialWorkbook_CancellationWhileReadingALaterSheet_RollsBackTheImport()
+    public async Task ImportAsync_JoinedPartialWorkbookCancellationWhileReadingALaterSheet_RollsBackTheImport()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -199,7 +198,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task JoinedPartialWorkbook_ThrownAbortWhileReadingALaterSheet_RollsBackTheImport()
+    public async Task ImportAsync_JoinedPartialWorkbookThrownAbortWhileReadingALaterSheet_RollsBackTheImport()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -230,7 +229,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task JoinedPartialWorkbook_FailedRollbackOfTheImport_LeavesTheRowsUncertain()
+    public async Task ImportAsync_JoinedPartialWorkbookFailedRollbackOfTheImport_LeavesTheRowsUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -271,7 +270,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task CancellationOfTheCallInCreate_IsACanceledReport()
+    public async Task ImportAsync_CancellationOfTheCallInCreate_IsACanceledReport()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -301,7 +300,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task SeveralSourceKeys_AreCheckedIndependently()
+    public async Task ImportAsync_SeveralSourceKeys_AreCheckedIndependently()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -328,7 +327,7 @@ public sealed class WorkbookWriteTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task StopOfASecondSourceKey_KeepsTheRejectionsOfTheFirst(
+    public async Task ImportAsync_StopOfASecondSourceKey_KeepsTheRejectionsOfTheFirst(
         bool cancel
     )
     {
@@ -376,7 +375,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task JoinedImport_FailedRollbackOfTheOpenRows_LeavesThemUncertain()
+    public async Task ImportAsync_JoinedImportFailedRollbackOfTheOpenRows_LeavesThemUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -420,7 +419,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task JoinedWorkbook_FailedRollbackOfALaterSheet_LeavesThePendingRowsOfTheEarlierOneUncertain()
+    public async Task ImportAsync_JoinedWorkbookFailedRollbackOfALaterSheet_LeavesEarlierPendingRowsUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -461,7 +460,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task StrictJoinedWorkbook_FailedRollback_LeavesThePendingRowsOfTheEarlierSheetUncertain()
+    public async Task ImportAsync_StrictJoinedWorkbookFailedRollback_LeavesThePendingRowsOfTheEarlierSheetUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -517,7 +516,7 @@ public sealed class WorkbookWriteTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    public async Task RowDestinationOfAnotherRowMap_IsAConfigurationErrorBeforeReading(
+    public async Task ImportAsync_RowDestinationOfAnotherRowMap_IsAConfigurationErrorBeforeReading(
         int form
     )
     {
@@ -566,7 +565,7 @@ public sealed class WorkbookWriteTests
         var csv = TestMaps.Csv("1,a@example.org,A,Berlin");
         var excel = new MemoryStream();
         await new ExcelFormat(new ExcelFormatOptions()).ExportAsync(
-            new[] { new Line(1, "a@example.org", "A", "Berlin") },
+            [new Line(1, "a@example.org", "A", "Berlin")],
             TabularMap
                 .For<Line>()
                 .Column(x => x.Number, index: 0)
@@ -599,10 +598,8 @@ public sealed class WorkbookWriteTests
             default:
                 var sheets = ExcelImport.Create();
                 sheets.Add(TabularSheetName.Create("Sheet1"), swappedMap, destination);
-                errors = (await new ExcelFormat(new ExcelFormatOptions()).ImportAsync(
-                    excel,
-                    sheets.Build(),
-                    Token)).Errors;
+                errors = (await new ExcelFormat(new ExcelFormatOptions()).ImportAsync(excel, sheets.Build(), Token))
+                    .Errors;
 
                 break;
         }
@@ -620,7 +617,7 @@ public sealed class WorkbookWriteTests
     [Theory]
     [InlineData("Fail", "Berlin", "billing.rejected")]
     [InlineData("Berlin", "Fail", "shipping.rejected")]
-    public async Task DatabaseErrorOfOneOfTwoTargetsOfTheSameEntityType_UsesTheMappingOfThatTarget(
+    public async Task ImportAsync_DatabaseErrorOfOneOfTwoTargetsOfTheSameEntityType_UsesTheMappingOfThatTarget(
         string billingCity,
         string shippingCity,
         string expected
@@ -689,7 +686,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task RowWithSeveralTargets_SavedInPartAndNotReset_IsUncertain()
+    public async Task ImportAsync_RowWithSeveralTargetsSavedInPartAndNotReset_IsUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -719,23 +716,22 @@ public sealed class WorkbookWriteTests
         var users = TestMaps.Upsert(database);
 
         var userId = users.Value(userRole, user => user.Id);
-        var addresses = database
-            .PrepareUpsert(
-                set: c => c.Addresses,
-                match: TabularMatch
-                    .For<AddressDto, Address>(addressMap)
-                    .Part(dto => dto.PersonnelNumber, address => address.UserId, valueFrom: userId)
-                    .UseUniqueKey()
-                    .Build(),
-                create: (_, _) =>
-                {
-                    // WHY: The user of the row is saved for its generated identifier; the address then fails.
-                    failing.Armed = true;
-                    failingTransaction.Armed = true;
+        var addresses = database.PrepareUpsert(
+            set: c => c.Addresses,
+            match: TabularMatch
+                .For<AddressDto, Address>(addressMap)
+                .Part(dto => dto.PersonnelNumber, address => address.UserId, valueFrom: userId)
+                .UseUniqueKey()
+                .Build(),
+            create: (_, _) =>
+            {
+                // WHY: The user of the row is saved for its generated identifier; the address then fails.
+                failing.Armed = true;
+                failingTransaction.Armed = true;
 
-                    throw new IOException("The address cannot be created.");
-                },
-                update: (address, dto) => address.SetCity(dto.City));
+                throw new IOException("The address cannot be created.");
+            },
+            update: (address, dto) => address.SetCity(dto.City));
 
         var destination = TabularDestination
             .For(rowMap)
@@ -756,7 +752,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task CancellationRightAfterASavedRow_WithAFailedRollback_LeavesTheRowUncertain()
+    public async Task ImportAsync_CancellationRightAfterASavedRowWithAFailedRollback_LeavesTheRowUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -788,7 +784,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task StrictWorkbook_FailedRollbackOfTheSharedTransaction_LeavesTheEarlierSheetUncertain()
+    public async Task ImportAsync_StrictWorkbookFailedRollbackOfTheSharedTransaction_LeavesTheEarlierSheetUncertain()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -834,7 +830,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task PartialSheet_FailingStartOfTheNextTransactionAfterACommit_FailsTheSheet()
+    public async Task ImportAsync_PartialSheetFailingStartOfTheNextTransactionAfterACommit_FailsTheSheet()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -879,7 +875,7 @@ public sealed class WorkbookWriteTests
     }
 
     [Fact]
-    public async Task FurtherJoinedTargetWithAnExplicitGroupSize_IsAConfigurationError()
+    public async Task ImportAsync_FurtherJoinedTargetWithAnExplicitGroupSize_IsAConfigurationError()
     {
         // Arrange
         await using var sqlite = await OpenAsync();
@@ -918,9 +914,7 @@ public sealed class WorkbookWriteTests
             Token);
 
         // Assert
-        Assert.Equal(
-            (ReportStatus.Failed, TabularErrorKind.Configuration),
-            (report.Status, report.Errors[0].Kind));
+        Assert.Equal((ReportStatus.Failed, TabularErrorKind.Configuration), (report.Status, report.Errors[0].Kind));
     }
 
     /// <summary>A map of the second sheet whose rule runs <paramref name="reached" /> while the sheet is read.</summary>
@@ -995,8 +989,7 @@ public sealed class WorkbookWriteTests
 
     private static DbContextOptions<TabularTestContext> Options(
         SqliteFile sqlite
-    ) => new DbContextOptionsBuilder<TabularTestContext>()
-        .UseSqlite(sqlite.Connection)
+    ) => new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(sqlite.Connection)
         .Options;
 
     /// <summary>Fails the start of every transaction after the first commit.</summary>
@@ -1127,9 +1120,7 @@ public sealed class WorkbookWriteTests
     }
 
     [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-    private sealed record CityDto(
-        string City
-    );
+    private sealed record CityDto(string City);
 
     /// <summary>Rejects the save of an added address with the given city, naming only that address.</summary>
     private sealed class RejectCity : SaveChangesInterceptor

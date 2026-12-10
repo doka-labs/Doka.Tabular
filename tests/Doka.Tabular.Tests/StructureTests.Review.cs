@@ -6,7 +6,7 @@ namespace Doka.Tabular.Tests;
 public sealed partial class StructureTests
 {
     [Fact]
-    public async Task ExportOnlySubstructure_DoesNotBlockTheImport()
+    public async Task ImportAsync_ExportOnlySubstructure_DoesNotBlockTheImport()
     {
         // Arrange
         var address = TabularMap
@@ -39,7 +39,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public void EmptyTranslationKeyWithEmptyStringAsNull_IsAConfigurationError()
+    public void Build_EmptyTranslationKeyWithEmptyStringAsNull_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => TabularMap

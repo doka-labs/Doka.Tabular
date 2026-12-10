@@ -21,7 +21,7 @@ public sealed class ExcelReadTests
     private static ExcelImportOptions Partial => new() { Strategy = ImportStrategy.Partial };
 
     [Fact]
-    public async Task CsvContent_AsExcel_IsAFormatMismatch()
+    public async Task ImportAsync_CsvContentAsExcel_IsAFormatMismatch()
     {
         // Act
         var report = await ExcelInstance.ImportAsync(TestInput.Utf8("1,a"), s_rows, Partial, Token);
@@ -34,7 +34,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public void EmptyZip_StartsWithTheEndOfTheCentralDirectory()
+    public void Zip_EmptyArchive_StartsWithTheEndOfTheCentralDirectory()
     {
         // Act
         // WHY: An archive without entries starts with the end of the central directory, PK 05 06.
@@ -45,7 +45,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EmptyZip_IsAZipWithoutWorkbookForOneSheet()
+    public async Task ImportAsync_EmptyZip_IsAZipWithoutWorkbookForOneSheet()
     {
         // Act
         var report = await ExcelInstance.ImportAsync(
@@ -62,7 +62,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EmptyZip_IsAZipWithoutWorkbookForSeveralSheets()
+    public async Task ImportAsync_EmptyZip_IsAZipWithoutWorkbookForSeveralSheets()
     {
         // Arrange
         var sheets = ExcelImport.Create();
@@ -82,7 +82,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EmptyZip_IsAContainerForCsv()
+    public async Task ImportAsync_EmptyZip_IsAContainerForCsv()
     {
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ImportAsync(
@@ -97,7 +97,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task ZipWithoutWorkbook_IsAnUnsupportedFormat()
+    public async Task ImportAsync_ZipWithoutWorkbook_IsAnUnsupportedFormat()
     {
         // Arrange
         var plainZip = RawWorkbook.Zip(new Dictionary<string, string> { ["readme.txt"] = "no workbook" });
@@ -113,7 +113,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task DamagedZip_IsASyntaxErrorBeforeTheFirstRecord()
+    public async Task ImportAsync_DamagedZip_IsASyntaxErrorBeforeTheFirstRecord()
     {
         // Arrange
         var damaged = new MemoryStream(
@@ -132,7 +132,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task ExpectedVariantXlsm_ForAnXlsx_IsAFormatMismatch()
+    public async Task ImportAsync_ExpectedVariantXlsmForAnXlsx_IsAFormatMismatch()
     {
         // Act
         var report = await ExcelInstance.ImportAsync(
@@ -149,7 +149,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task SheetSelection_ChoosesTheOnlySheet()
+    public async Task ImportAsync_SheetSelection_ChoosesTheOnlySheet()
     {
         // Arrange
         var single = Workbook(("Benutzer", [[1, "Ada"]]));
@@ -162,7 +162,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task SheetSelection_OfSeveralSheetsWithoutName_IsAmbiguousAndNamesTheSheets()
+    public async Task ImportAsync_SheetSelectionOfSeveralSheetsWithoutName_IsAmbiguousAndNamesTheSheets()
     {
         // Arrange
         var two = Workbook(("Hinweise", [["Text"]]), ("Benutzer", [[1, "Ada"]]));
@@ -177,7 +177,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task SheetSelection_OfSeveralSheetsByName_ReadsTheNamedSheet()
+    public async Task ImportAsync_SheetSelectionOfSeveralSheetsByName_ReadsTheNamedSheet()
     {
         // Arrange
         var two = Workbook(("Hinweise", [["Text"]]), ("Benutzer", [[1, "Ada"]]));
@@ -196,7 +196,7 @@ public sealed class ExcelReadTests
     [Theory]
     [InlineData(ColumnBinding.ByHeaderName)]
     [InlineData(ColumnBinding.ByIndexWithHeader)]
-    public async Task StartAndEndRow_SelectTheTableAndKeepSheetRowNumbers(
+    public async Task ImportAsync_StartAndEndRow_SelectTheTableAndKeepSheetRowNumbers(
         ColumnBinding binding
     )
     {
@@ -219,7 +219,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task StartRowWithoutEndRow_ReadsToTheLastRow()
+    public async Task ImportAsync_StartRowWithoutEndRow_ReadsToTheLastRow()
     {
         // Act
         var report = await ExcelInstance.ImportAsync(
@@ -237,7 +237,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task StartAndEndRow_WithoutHeader_StartAtTheFirstDataRow()
+    public async Task ImportAsync_StartAndEndRowWithoutHeader_StartAtTheFirstDataRow()
     {
         // Act
         var report = await ExcelInstance.ImportAsync(
@@ -255,7 +255,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EmptyAndMissingCells_AreNullForANullableField()
+    public async Task ImportAsync_EmptyAndMissingCells_AreNullForANullableField()
     {
         // Arrange
         var map = TabularMap
@@ -272,7 +272,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EmptyAndMissingCells_ViolateARequiredField()
+    public async Task ImportAsync_EmptyAndMissingCells_ViolateARequiredField()
     {
         // Arrange
         var required = TabularMap
@@ -291,7 +291,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task FormattedOnlyRow_IsSkippedAndAFormulaWithEmptyResultIsARecord()
+    public async Task ImportAsync_FormattedOnlyRow_IsSkippedAndAFormulaWithEmptyResultIsARecord()
     {
         // Arrange
         const string sheet = """
@@ -318,7 +318,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task Formulas_UseStoredResultsAndRejectMissingResultsAndErrors()
+    public async Task ImportAsync_Formulas_UseStoredResultsAndRejectMissingResultsAndErrors()
     {
         // Arrange
         const string sheet = """
@@ -347,7 +347,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task Formulas_InAFieldThatRejectsThem_AreRejectedInEveryRow()
+    public async Task ImportAsync_FormulasInAFieldThatRejectsThem_AreRejectedInEveryRow()
     {
         // Arrange
         const string sheet = """
@@ -370,7 +370,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task HiddenRows_AreReadByDefault()
+    public async Task ImportAsync_HiddenRows_AreReadByDefault()
     {
         // Arrange
         const string sheet = """
@@ -387,7 +387,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task HiddenRows_AreSkippedForVisibleRowsOnly()
+    public async Task ImportAsync_HiddenRows_AreSkippedForVisibleRowsOnly()
     {
         // Arrange
         const string sheet = """
@@ -409,7 +409,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EscapedStrings_AreWrittenWithEscapes()
+    public async Task ExportAsync_EscapedStrings_AreWrittenWithEscapes()
     {
         // Act
         var (_, file) = await ExcelInstance.ExportAsync(EscapedRows(), s_rows, Token);
@@ -422,7 +422,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task EscapedStrings_ReadBackUnchanged()
+    public async Task ExportAsync_EscapedStrings_ReadBackUnchanged()
     {
         // Arrange
         var rows = EscapedRows();
@@ -437,7 +437,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task ForeignEscapesPhoneticRunsAndRichText_AreDecoded()
+    public async Task ImportAsync_ForeignEscapesPhoneticRunsAndRichText_AreDecoded()
     {
         // Arrange
         const string foreign = """
@@ -465,11 +465,11 @@ public sealed class ExcelReadTests
 
     private static Row[] EscapedRows() =>
     [
-        new(0, "Ada\u0001Lovelace"), new(1, "Zeile1\r\nZeile2"), new(2, "Ada\tLovelace"), new(3, "_x0041_"),
+        new(0, "Ada" + (char)0x01 + "Lovelace"), new(1, "Zeile1\r\nZeile2"), new(2, "Ada\tLovelace"), new(3, "_x0041_"),
     ];
 
     [Fact]
-    public async Task CellTexts_StayCorrectAcrossRowsRunsAndBufferGrowth()
+    public async Task ImportAsync_CellTexts_StayCorrectAcrossRowsRunsAndBufferGrowth()
     {
         // Arrange
         var map = TabularMap
@@ -500,7 +500,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task Dtd_InPackageXml_IsRejected()
+    public async Task ImportAsync_DtdInPackageXml_IsRejected()
     {
         // Arrange
         var withDtd = RawWorkbook.Create(
@@ -516,7 +516,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public async Task ExpandedBytes_AreLimitedWhileUnpacking()
+    public async Task ImportAsync_ExpandedBytes_AreLimitedWhileUnpacking()
     {
         // Arrange
         var format = new ExcelFormat(new ExcelFormatOptions { MaxExpandedBytes = 1024 * 1024 });
@@ -529,7 +529,7 @@ public sealed class ExcelReadTests
     }
 
     [Fact]
-    public void ExpandedBytes_DefaultIsOneGibibyte()
+    public void ExcelFormatOptions_Default_LimitsExpandedBytesToOneGibibyte()
     {
         // Act
         var options = new ExcelFormatOptions();
@@ -541,7 +541,7 @@ public sealed class ExcelReadTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SeekableAndForwardOnlyInput_GiveTheSameResult(
+    public async Task ImportAsync_SeekableAndForwardOnlyInput_GiveTheSameResult(
         bool forwardOnly
     )
     {

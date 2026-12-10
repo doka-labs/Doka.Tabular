@@ -31,7 +31,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Compose_ReadsItsParts(
+    public async Task ImportAsync_Compose_ReadsItsParts(
         TabularType type
     )
     {
@@ -51,7 +51,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Compose_WritesItsParts(
+    public async Task ExportAsync_Compose_WritesItsParts(
         TabularType type
     )
     {
@@ -64,7 +64,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Compose_WritesASingleSelectedPart(
+    public async Task ExportAsync_Compose_WritesASingleSelectedPart(
         TabularType type
     )
     {
@@ -85,7 +85,7 @@ public sealed partial class StructureTests
             .Build();
 
     [Fact]
-    public async Task Compose_SkipsReadWhenAPartFailsAndReportsOnlyFieldErrors()
+    public async Task ImportAsync_ComposeWithAFailingPart_SkipsReadAndReportsOnlyFieldErrors()
     {
         // Arrange
         var calls = 0;
@@ -111,7 +111,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_AssignedReadExceptionNamesThePropertyWithoutColumn()
+    public async Task ImportAsync_ComposeAssignedReadException_NamesThePropertyWithoutColumn()
     {
         // Arrange
         var map = PaymentBuilder((minor, currency) => currency == "XYZ"
@@ -160,8 +160,9 @@ public sealed partial class StructureTests
     )
     {
         // Arrange
-        Func<TabularComposeFields, TabularComposeField<long>> minor = c
-            => c.Field<long>(index: 1, key: ColumnKey.Create("minor"));
+        Func<TabularComposeFields, TabularComposeField<long>> minor = c => c.Field<long>(
+            index: 1,
+            key: ColumnKey.Create("minor"));
 
         Func<TabularComposeFields, TabularComposeField<long>> missing = null!;
 
@@ -197,8 +198,9 @@ public sealed partial class StructureTests
     public void Compose_PartDeclarationReturningNull_IsAnArgumentError()
     {
         // Arrange
-        Func<TabularComposeFields, TabularComposeField<long>> minor = c
-            => c.Field<long>(index: 1, key: ColumnKey.Create("minor"));
+        Func<TabularComposeFields, TabularComposeField<long>> minor = c => c.Field<long>(
+            index: 1,
+            key: ColumnKey.Create("minor"));
 
         Func<TabularComposeFields, TabularComposeField<long>> empty = _ => null!;
 
@@ -215,7 +217,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_WriteExceptionEndsTheExport()
+    public async Task ExportAsync_ComposeWriteException_EndsTheExport()
     {
         // Arrange
         var map = TabularMap
@@ -242,7 +244,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_ExportRuleRunsBeforeTheWrite()
+    public async Task ExportAsync_ComposeExportRule_RunsBeforeTheWrite()
     {
         // Arrange
         var validated = TabularMap
@@ -272,7 +274,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_NullForAPropertyThatIsNotNullable_IsAnInvalidResult()
+    public async Task ImportAsync_ComposeNullForAPropertyThatIsNotNullable_IsAnInvalidResult()
     {
         // Arrange
         var map = PaymentBuilder((_, _) => null!)
@@ -296,7 +298,7 @@ public sealed partial class StructureTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ComposeErrorBehindAMultilineValue_NamesThePhysicalLineOfThePart(
+    public async Task ExportAsync_ComposeErrorBehindAMultilineValue_NamesThePhysicalLineOfThePart(
         bool throwingWrite
     )
     {
@@ -319,7 +321,7 @@ public sealed partial class StructureTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Payment("a\nb", new Money(-1, "EUR")) },
+            [new Payment("a\nb", new Money(-1, "EUR"))],
             map,
             new MemoryStream(),
             Token);
@@ -329,7 +331,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_NullableResult_IsNullForEmptyParts()
+    public async Task ImportAsync_ComposeNullableResult_IsNullForEmptyParts()
     {
         // Arrange
         var optional = TabularMap
@@ -357,7 +359,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_ReadsThePartsInTheirDeclarationOrder()
+    public async Task ImportAsync_Compose_ReadsThePartsInTheirDeclarationOrder()
     {
         // Act
         var report = await CsvInstance.ImportAsync(TestInput.Utf8("x,100,x,19"), s_taxed, Token);
@@ -370,10 +372,10 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task Compose_WritesThePartsInTheirDeclarationOrder()
+    public async Task ExportAsync_Compose_WritesThePartsInTheirDeclarationOrder()
     {
         // Act
-        var (_, file) = await CsvInstance.ExportAsync(new[] { new Taxed(new Money(119m, "EUR")) }, s_taxed, Token);
+        var (_, file) = await CsvInstance.ExportAsync([new Taxed(new Money(119m, "EUR"))], s_taxed, Token);
 
         // Assert
         Assert.Equal(["", "100", "", "19"], Cells(TabularType.Csv, file!)[0]);

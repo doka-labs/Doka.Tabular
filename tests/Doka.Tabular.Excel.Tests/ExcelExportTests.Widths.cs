@@ -13,7 +13,7 @@ public sealed partial class ExcelExportTests
         .Build();
 
     [Fact]
-    public async Task RowBeyondThePreviewBudget_IsWrittenWithoutWideningTheColumns()
+    public async Task ExportAsync_RowBeyondThePreviewBudget_IsWrittenWithoutWideningTheColumns()
     {
         // Arrange
         var rows = PreviewRows();
@@ -32,13 +32,12 @@ public sealed partial class ExcelExportTests
         Assert.Equal(
             (60d, 24d),
             (columns.Single(column => column.Min!.Value == 1)
-                    .Width!.Value,
-                columns.Single(column => column.Min!.Value == 2)
-                    .Width!.Value));
+                .Width!.Value, columns.Single(column => column.Min!.Value == 2)
+                .Width!.Value));
     }
 
     [Fact]
-    public async Task RowBeyondThePreviewBudget_ReadsBack()
+    public async Task ExportAsync_RowBeyondThePreviewBudget_ReadsBack()
     {
         // Arrange
         var rows = PreviewRows();

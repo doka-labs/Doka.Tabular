@@ -18,34 +18,37 @@ internal sealed partial class ExcelPackage
             return result;
         }
 
-        await using var stream = new ExpansionCountingStream(
+        var stream = new ExpansionCountingStream(
             await entry
                 .OpenAsync(cancellationToken)
                 .ConfigureAwait(false),
             budget);
 
-        using var reader = XmlReader.Create(stream, ExcelXml.ReaderSettings);
-        while (await reader
-            .ReadAsync()
-            .ConfigureAwait(false))
+        await using (stream.ConfigureAwait(false))
         {
-            // WHY: One guarded branch; a switch statement would add a case scope without a readability gain.
-            // ReSharper disable once ConvertIfStatementToSwitchStatement
-            if (reader is { NodeType: XmlNodeType.Element, LocalName: "Override" }
-                && reader.GetAttribute("PartName") is { } part
-                && reader.GetAttribute("ContentType") is { } type)
+            using var reader = XmlReader.Create(stream, ExcelXml.ReaderSettings);
+            while (await reader
+                .ReadAsync()
+                .ConfigureAwait(false))
             {
-                result[part.TrimStart('/')] = type;
+                // WHY: One guarded branch; a switch statement would add a case scope without a readability gain.
+                // ReSharper disable once ConvertIfStatementToSwitchStatement
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "Override" }
+                    && reader.GetAttribute("PartName") is { } part
+                    && reader.GetAttribute("ContentType") is { } type)
+                {
+                    result[part.TrimStart('/')] = type;
+                }
+                else if (reader is { NodeType: XmlNodeType.Element, LocalName: "Default" }
+                    && reader.GetAttribute("Extension") is { } extension
+                    && reader.GetAttribute("ContentType") is { } defaultType)
+                {
+                    result[DefaultKey + extension] = defaultType;
+                }
             }
-            else if (reader is { NodeType: XmlNodeType.Element, LocalName: "Default" }
-                && reader.GetAttribute("Extension") is { } extension
-                && reader.GetAttribute("ContentType") is { } defaultType)
-            {
-                result[DefaultKey + extension] = defaultType;
-            }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     /// <summary>
@@ -78,8 +81,9 @@ internal sealed partial class ExcelPackage
         var relationships = await ReadRelationshipsAsync(archive, budget, "_rels/.rels", cancellationToken)
             .ConfigureAwait(false);
 
-        return relationships.Values.FirstOrDefault(relation
-            => relation.Type.EndsWith("/officeDocument", StringComparison.Ordinal)) is { } document
+        return relationships.Values.FirstOrDefault(relation => relation.Type.EndsWith(
+            "/officeDocument",
+            StringComparison.Ordinal)) is { } document
             ? Resolve(string.Empty, document.Target)
             : null;
     }
@@ -98,28 +102,31 @@ internal sealed partial class ExcelPackage
             return result;
         }
 
-        await using var stream = new ExpansionCountingStream(
+        var stream = new ExpansionCountingStream(
             await entry
                 .OpenAsync(cancellationToken)
                 .ConfigureAwait(false),
             budget);
 
-        using var reader = XmlReader.Create(stream, ExcelXml.ReaderSettings);
-        while (await reader
-            .ReadAsync()
-            .ConfigureAwait(false))
+        await using (stream.ConfigureAwait(false))
         {
-            if (reader is { NodeType: XmlNodeType.Element, LocalName: "Relationship" }
-                && reader.GetAttribute("Id") is { } id
-                && reader.GetAttribute("Type") is { } type
-                && reader.GetAttribute("Target") is { } target
-                && reader.GetAttribute("TargetMode") is not "External")
+            using var reader = XmlReader.Create(stream, ExcelXml.ReaderSettings);
+            while (await reader
+                .ReadAsync()
+                .ConfigureAwait(false))
             {
-                result[id] = new Relationship(type, target);
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "Relationship" }
+                    && reader.GetAttribute("Id") is { } id
+                    && reader.GetAttribute("Type") is { } type
+                    && reader.GetAttribute("Target") is { } target
+                    && reader.GetAttribute("TargetMode") is not "External")
+                {
+                    result[id] = new Relationship(type, target);
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     private static string RelationshipsOf(

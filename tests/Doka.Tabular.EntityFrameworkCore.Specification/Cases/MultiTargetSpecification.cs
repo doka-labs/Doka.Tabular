@@ -29,7 +29,7 @@ public abstract class MultiTargetSpecification
     [Theory]
     [InlineData(ImportStrategy.Strict)]
     [InlineData(ImportStrategy.Partial)]
-    public async Task UserAndAddress_GeneratedUserId_ReachesTheAddressOfTheSameRow(
+    public async Task ImportAsync_UserAndAddressGeneratedUserId_ReachesTheAddressOfTheSameRow(
         ImportStrategy strategy
     )
     {
@@ -66,7 +66,7 @@ public abstract class MultiTargetSpecification
     }
 
     [Fact]
-    public async Task UserAndAddress_InvalidAddressInPartialImport_RejectsTheUserOfThatRow()
+    public async Task ImportAsync_UserAndAddressInvalidAddressInPartialImport_RejectsTheUserOfThatRow()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -92,19 +92,18 @@ public abstract class MultiTargetSpecification
     }
 
     [Fact]
-    public async Task UserAndAddress_InvalidAddressInStrictImport_KeepsTheInitialState()
+    public async Task ImportAsync_UserAndAddressInvalidAddressInStrictImport_KeepsTheInitialState()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
         var (rowMap, destination) = UserWithAddress(database);
 
         // Act
-        var report =
-            await s_csv.ImportAsync(
-                TestMaps.Csv("1,a@example.org,A,Berlin", $"2,b@example.org,B,{new string('x', 41)}"),
-                rowMap,
-                destination,
-                Token);
+        var report = await s_csv.ImportAsync(
+            TestMaps.Csv("1,a@example.org,A,Berlin", $"2,b@example.org,B,{new string('x', 41)}"),
+            rowMap,
+            destination,
+            Token);
 
         // Assert
         Assert.Equal(ReportStatus.Failed, report.Status);
@@ -112,7 +111,7 @@ public abstract class MultiTargetSpecification
     }
 
     [Fact]
-    public async Task Lookup_MissingAlias_IsARowErrorAndTheOtherRowsAreStored()
+    public async Task ImportAsync_LookupMissingAlias_IsARowErrorAndTheOtherRowsAreStored()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);

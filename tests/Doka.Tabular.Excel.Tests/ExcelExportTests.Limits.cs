@@ -15,7 +15,7 @@ public sealed partial class ExcelExportTests
     [InlineData(".xls")]
     [InlineData(".xlsm")]
     [InlineData(".XLSB")]
-    public async Task TargetPath_WithUnsupportedExtension_IsRejectedBeforeWriting(
+    public async Task ExportAsync_TargetPathWithUnsupportedExtension_IsRejectedBeforeWriting(
         string extension
     )
     {
@@ -35,7 +35,7 @@ public sealed partial class ExcelExportTests
     [InlineData(1_048_577, 1, true)]
     [InlineData(1, 16_385, false)]
     [InlineData(1, 16_385, true)]
-    public async Task StartCellOutsideTheSheet_IsAConfigurationErrorAlsoForAnEmptySourceOrSelection(
+    public async Task ExportAsync_StartCellOutsideTheSheet_IsAConfigurationErrorAlsoForAnEmptySourceOrSelection(
         int startRow,
         int startColumn,
         bool emptySelection
@@ -74,7 +74,7 @@ public sealed partial class ExcelExportTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task ForwardOnlyImportWithoutSpill_AtTheBufferSucceeds_OneByteBeyondIsALimitError(
+    public async Task ImportAsync_ForwardOnlyWithoutSpillAtTheBuffer_SucceedsAndOneByteBeyondIsALimitError(
         int bufferOffset,
         bool succeeds
     )
@@ -112,7 +112,7 @@ public sealed partial class ExcelExportTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task SpilledForwardOnlyImport_AtTheTemporaryLimitSucceeds_OneByteBeyondIsALimitError(
+    public async Task ImportAsync_SpilledForwardOnlyAtTheTemporaryLimit_SucceedsAndOneByteBeyondIsALimitError(
         int limitOffset,
         bool succeeds
     )
@@ -168,7 +168,7 @@ public sealed partial class ExcelExportTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task EveryEntry_IsAtTheDosEpoch(
+    public async Task ExportAsync_EveryEntry_IsAtTheDosEpoch(
         bool workbook
     )
     {
@@ -185,7 +185,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task EqualData_GiveEqualBytes()
+    public async Task ExportAsync_EqualData_GiveEqualBytes()
     {
         // Arrange
         var first = new MemoryStream();
@@ -201,7 +201,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task StartCellInTheLastRowAndColumn_IsValid()
+    public async Task ExportAsync_StartCellInTheLastRowAndColumn_IsValid()
     {
         // Arrange
         var map = TabularMap
@@ -211,7 +211,7 @@ public sealed partial class ExcelExportTests
 
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Order(1, 0) },
+            [new Order(1, 0)],
             map,
             new MemoryStream(),
             new ExcelExportOptions
@@ -229,10 +229,10 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task TextCells_StayTextAlsoWhenTheyLookLikeFormulas()
+    public async Task ExportAsync_TextCells_StayTextAlsoWhenTheyLookLikeFormulas()
     {
         // Act
-        var (_, file) = await ExcelInstance.ExportAsync(new[] { new Customer(1, "=1+1") }, s_customers, Token);
+        var (_, file) = await ExcelInstance.ExportAsync([new Customer(1, "=1+1")], s_customers, Token);
 
         // Assert
         using var document = OpenWorkbook(file!);
@@ -244,7 +244,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task RowLimit_AllowsTheLastSheetRow()
+    public async Task ExportAsync_RowLimit_AllowsTheLastSheetRow()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
@@ -259,7 +259,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task RowLimit_RejectsTheRowAfterTheLastSheetRowWithoutPublishing()
+    public async Task ExportAsync_RowLimit_RejectsTheRowAfterTheLastSheetRowWithoutPublishing()
     {
         // Arrange
         var path = Path.Combine(_directory, "large.xlsx");
@@ -279,11 +279,11 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task CellTextLimit_IsADataErrorAtTheRow()
+    public async Task ExportAsync_CellTextLimit_IsADataErrorAtTheRow()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Customer(1, "a"), new Customer(2, new string('x', 32_768)) },
+            [new Customer(1, "a"), new Customer(2, new string('x', 32_768))],
             s_customers,
             new MemoryStream(),
             Token);
@@ -295,7 +295,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task AsyncOnlyTarget_ReceivesBytesWhileTheSourceStillDelivers()
+    public async Task ExportAsync_AsyncOnlyTarget_ReceivesBytesWhileTheSourceStillDelivers()
     {
         // Arrange
         var target = new AsyncOnlyStream();
@@ -336,7 +336,7 @@ public sealed partial class ExcelExportTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task WorkbookPathExport_CountsAllSheetsAgainstTheTemporaryBudget(
+    public async Task ExportAsync_WorkbookPathExport_CountsAllSheetsAgainstTheTemporaryBudget(
         int limitOffset,
         bool succeeds
     )
@@ -391,18 +391,16 @@ public sealed partial class ExcelExportTests
     {
         if (!workbook)
         {
-            await ExcelInstance.ExportAsync(new[] { new Order(1, 0) }, s_numbers, file, Token);
+            await ExcelInstance.ExportAsync([new Order(1, 0)], s_numbers, file, Token);
 
             return;
         }
 
         var sheets = ExcelExport.Create();
-        sheets.Add(TabularSheetName.Create("A"), new[] { new Order(1, 0) }, s_numbers);
-        sheets.Add(TabularSheetName.Create("B"), new[] { new Order(2, 0) }, s_numbers);
+        sheets.Add(TabularSheetName.Create("A"), [new Order(1, 0)], s_numbers);
+        sheets.Add(TabularSheetName.Create("B"), [new Order(2, 0)], s_numbers);
         await ExcelInstance.ExportAsync(sheets.Build(), file, Token);
     }
 
-    private sealed record Counted(
-        int Number
-    );
+    private sealed record Counted(int Number);
 }

@@ -7,3 +7,4 @@ global using System.Threading.Tasks;
 global using BenchmarkDotNet.Attributes;
 global using Doka.Tabular.Csv;
 global using Doka.Tabular.Excel;
+global using JetBrains.Annotations;

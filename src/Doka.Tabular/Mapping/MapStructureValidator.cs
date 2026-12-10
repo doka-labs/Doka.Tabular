@@ -8,8 +8,8 @@ internal static class MapStructureValidator
         MapModel model
     )
     {
-        var errors = new List<TabularError>();
-        var fields = new List<FlatField>();
+        List<TabularError> errors = [];
+        List<FlatField> fields = [];
         MapFlattening.Flatten(model, null, EmbeddingContext.Root, fields);
         ValidateMembers(model, null, errors);
 
@@ -112,7 +112,7 @@ internal static class MapStructureValidator
         List<TabularError> errors
     )
     {
-        var fields = new List<FlatField>();
+        List<FlatField> fields = [];
         MapFlattening.Flatten(map, null, EmbeddingContext.Root, fields);
         var known = fields
             .Select(field => field.Path.Value)

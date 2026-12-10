@@ -93,11 +93,14 @@ public sealed partial class ExcelExportTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     [Fact]
-    public async Task Range_WritesNativeValuesFormatsFilterAndFrozenHeader()
+    public async Task ExportAsync_Range_WritesNativeValuesFormatsFilterAndFrozenHeader()
     {
         // Act
-        var (report, file) =
-            await ExcelInstance.ExportAsync(s_rows, s_bookings, new ExcelExportOptions { WriteHeader = true }, Token);
+        var (report, file) = await ExcelInstance.ExportAsync(
+            s_rows,
+            s_bookings,
+            new ExcelExportOptions { WriteHeader = true },
+            Token);
 
         // Assert
         Assert.Equal(ReportStatus.Succeeded, report.Status);
@@ -140,7 +143,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task Table_UsesTheDefaultStyleAndAutomaticNames()
+    public async Task ExportAsync_Table_UsesTheDefaultStyleAndAutomaticNames()
     {
         // Arrange
         var workbook = ExcelExport
@@ -156,7 +159,7 @@ public sealed partial class ExcelExportTests : IDisposable
                 })
             .Add(
                 TabularSheetName.Create("Kunden"),
-                new[] { new Customer(1, "Ada") },
+                [new Customer(1, "Ada")],
                 s_customers,
                 new ExcelSheetExportOptions
                 {
@@ -193,7 +196,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task HeaderStyleAndColumnLayout_AreWrittenAsConfigured()
+    public async Task ExportAsync_HeaderStyleAndColumnLayout_AreWrittenAsConfigured()
     {
         // Arrange
         var layout = new ExcelLayoutOptions
@@ -263,11 +266,11 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task UnstyledExport_HasNoOwnCellFormatting()
+    public async Task ExportAsync_UnstyledExport_HasNoOwnCellFormatting()
     {
         // Act
         var (_, file) = await ExcelInstance.ExportAsync(
-            new[] { new Customer(1, "Ada") },
+            [new Customer(1, "Ada")],
             s_customers,
             new ExcelExportOptions { WriteHeader = true },
             Token);
@@ -285,7 +288,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task StartPosition_ShiftsHeaderDataFilterAndFrozenRows()
+    public async Task ExportAsync_StartPosition_ShiftsHeaderDataFilterAndFrozenRows()
     {
         // Arrange
         var layout = new ExcelLayoutOptions
@@ -324,7 +327,7 @@ public sealed partial class ExcelExportTests : IDisposable
     [InlineData("A/B")]
     [InlineData("'Quoted")]
     [InlineData("1234567890123456789012345678901x")]
-    public void InvalidSheetNames_AreRejectedNotChanged(
+    public void Create_InvalidSheetNames_AreRejectedNotChanged(
         string name
     )
     {
@@ -337,7 +340,7 @@ public sealed partial class ExcelExportTests : IDisposable
 
     [Theory]
     [MemberData(nameof(InvalidLayouts), DisableDiscoveryEnumeration = true)]
-    public async Task InvalidLayouts_FailBeforeWriting(
+    public async Task ExportAsync_InvalidLayouts_FailBeforeWriting(
         ExcelLayoutOptions layout,
         bool writeHeader
     )
@@ -366,7 +369,7 @@ public sealed partial class ExcelExportTests : IDisposable
     [InlineData(false, ExcelLayoutMode.Table)]
     [InlineData(true, ExcelLayoutMode.Table)]
     [InlineData(false, ExcelLayoutMode.Range)]
-    public async Task DuplicateTranslatedHeaders_FailInEveryMode_AndGapsFailTheTable(
+    public async Task ExportAsync_DuplicateTranslatedHeaders_FailInEveryModeAndGapsFailTheTable(
         bool gap,
         ExcelLayoutMode mode
     )
@@ -397,15 +400,14 @@ public sealed partial class ExcelExportTests : IDisposable
         };
 
         // Act
-        var report =
-            await ExcelInstance.ExportAsync(new[] { new Customer(1, "a") }, map, new MemoryStream(), options, Token);
+        var report = await ExcelInstance.ExportAsync([new Customer(1, "a")], map, new MemoryStream(), options, Token);
 
         // Assert
         Assert.Equal(ReportStatus.Failed, report.Status);
     }
 
     [Fact]
-    public async Task EmptySource_WritesOnlyTheHeaderWithoutFilterOrTable()
+    public async Task ExportAsync_EmptySource_WritesOnlyTheHeaderWithoutFilterOrTable()
     {
         // Act
         var (report, file) = await ExcelInstance.ExportAsync(
@@ -428,7 +430,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task GuidAndEnum_AreInlineTextsThatReadBack()
+    public async Task ExportAsync_GuidAndEnum_AreInlineTextsThatReadBack()
     {
         // Arrange
         var map = TabularMap
@@ -452,7 +454,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task TextsAfterTheWidthSample_AreWrittenFromTheRowBufferAndReadBack()
+    public async Task ExportAsync_TextsAfterTheWidthSample_AreWrittenFromTheRowBufferAndReadBack()
     {
         // Arrange
         // WHY: A Guid is formatted into the row buffer of the export. The writer copies such texts of the first 200
@@ -481,7 +483,7 @@ public sealed partial class ExcelExportTests : IDisposable
     }
 
     [Fact]
-    public async Task FlagsCombination_IsOneInlineTextThatReadsBack()
+    public async Task ExportAsync_FlagsCombination_IsOneInlineTextThatReadsBack()
     {
         // Arrange
         // WHY: The names of a combination are joined in the shared output buffer, not taken from one stored name.
@@ -508,9 +510,7 @@ public sealed partial class ExcelExportTests : IDisposable
         SpreadsheetDocument document
     ) => document.WorkbookPart!.WorksheetParts.Single();
 
-    public sealed record Permitted(
-        Rights Rights
-    );
+    public sealed record Permitted(Rights Rights);
 
     public sealed record Tagged(
         Guid Id,

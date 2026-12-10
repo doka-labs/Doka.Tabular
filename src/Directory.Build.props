@@ -24,7 +24,6 @@
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon-128.png</PackageIcon>
-    <PackageTags>csv;excel;xlsx;import;export;tabular</PackageTags>
     <RepositoryUrl>https://github.com/doka-labs/Doka.Tabular</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://doka-labs.github.io/Doka.Tabular/</PackageProjectUrl>

@@ -8,7 +8,7 @@ public sealed partial class PipelineTests
     [Theory]
     [InlineData(true, ReportStatus.Canceled)]
     [InlineData(false, ReportStatus.Failed)]
-    public async Task CancellationThrownByTheCleanupOfTheSource_CountsAsTheCallsOnlyWhileItIsCanceled(
+    public async Task ExportAsync_CancellationThrownByTheCleanupOfTheSource_CountsAsTheCallsOnlyWhileItIsCanceled(
         bool canceled,
         ReportStatus expected
     )
@@ -47,7 +47,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task CancellationThrownByTheInput_ReleasesNoRowOfATableWithASourceKey()
+    public async Task ImportAsync_CancellationThrownByTheInput_ReleasesNoRowOfATableWithASourceKey()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -75,7 +75,7 @@ public sealed partial class PipelineTests
     [InlineData("rule")]
     [InlineData("read")]
     [InlineData("factory")]
-    public async Task CancellationOfTheCallInAnImportFunction_IsACanceledReport(
+    public async Task ImportAsync_CancellationOfTheCallInAnImportFunction_IsACanceledReport(
         string function
     )
     {
@@ -127,7 +127,7 @@ public sealed partial class PipelineTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task CancellationOfTheCallInAnExportFunction_IsACanceledReport(
+    public async Task ExportAsync_CancellationOfTheCallInAnExportFunction_IsACanceledReport(
         bool rule
     )
     {
@@ -136,7 +136,7 @@ public sealed partial class PipelineTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Numbered(1), new Numbered(2) },
+            [new Numbered(1), new Numbered(2)],
             ExportMap(rule, cancellation),
             new MemoryStream(),
             cancellation.Token);

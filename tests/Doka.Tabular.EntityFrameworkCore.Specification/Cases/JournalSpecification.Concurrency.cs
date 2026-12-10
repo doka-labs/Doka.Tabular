@@ -4,7 +4,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Specification;
 public abstract partial class JournalSpecification
 {
     [Fact]
-    public async Task TwoImportsOfTheSameFileAtOnce_ProcessItExactlyOnce()
+    public async Task ImportAsync_TwoImportsOfTheSameFileAtOnce_ProcessItExactlyOnce()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);

@@ -24,7 +24,7 @@ public class StorageBenchmarks
         => _database ?? throw new InvalidOperationException("The iteration is not set up.");
 
     [GlobalSetup]
-    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile);
+    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile, CancellationToken.None);
 
     [IterationSetup]
     public void CreateDatabase() => _database = ProfileDatabase.Create();
@@ -39,5 +39,6 @@ public class StorageBenchmarks
     [Benchmark]
     public Task<ProfileOutcome> ImportIntoDatabase()
         => (_run ?? throw new InvalidOperationException("The benchmark is not set up.")).ImportIntoAsync(
-            Database.Target());
+            Database.Target(),
+            CancellationToken.None);
 }

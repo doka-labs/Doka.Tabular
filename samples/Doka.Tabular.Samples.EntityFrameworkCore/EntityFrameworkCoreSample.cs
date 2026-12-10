@@ -1,116 +1,5 @@
 namespace Doka.Tabular.Samples.EntityFrameworkCore;
 
-public sealed class User
-{
-    private User() { }
-
-    public long Id { get; private init; }
-
-    public int PersonnelNumber { get; private init; }
-
-    public string Email { get; private set; } = string.Empty;
-
-    public string Name { get; private set; } = string.Empty;
-
-    public static User Create(
-        int personnelNumber,
-        string email,
-        string name
-    )
-    {
-        if (personnelNumber <= 0)
-        {
-            throw new InvalidUserException("The personnel number must be positive.");
-        }
-
-        return new User { PersonnelNumber = personnelNumber }.Change(email, name);
-    }
-
-    public User Change(
-        string email,
-        string name
-    )
-    {
-        if (name.Length is 0 or > 80)
-        {
-            throw new InvalidUserException("The name has 1 to 80 characters.");
-        }
-
-        Email = email;
-        Name = name;
-
-        return this;
-    }
-}
-
-public sealed class ImportRun
-{
-    public long Id { get; init; }
-
-    public string State { get; init; } = string.Empty;
-}
-
-public sealed class InvalidUserException : Exception
-{
-    public InvalidUserException(
-        string message
-    )
-        : base(message) { }
-}
-
-public sealed class AppDbContext : DbContext
-{
-    public AppDbContext(
-        DbContextOptions<AppDbContext> options
-    )
-        : base(options) { }
-
-    public DbSet<User> Users => Set<User>();
-
-    public DbSet<ImportRun> Runs => Set<ImportRun>();
-
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    )
-    {
-        var users = modelBuilder.Entity<User>();
-        users
-            .HasIndex(user => user.PersonnelNumber)
-            .IsUnique();
-
-        users
-            .HasIndex(user => user.Email)
-            .IsUnique()
-            .HasDatabaseName("IX_Users_Email");
-
-        users
-            .Property(user => user.Email)
-            .HasMaxLength(120);
-
-        users
-            .Property(user => user.Name)
-            .HasMaxLength(80);
-
-        modelBuilder
-            .Entity<ImportRun>()
-            .Property(run => run.State)
-            .HasMaxLength(20);
-    }
-}
-
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record UserDto(
-    int PersonnelNumber,
-    string Email,
-    string Name
-);
-
-public sealed record UserRow(
-    int PersonnelNumber,
-    string Email,
-    string Name
-);
-
 /// <summary>
 /// The user import of an application: a check without target, a strict upsert, an import inside the application's own
 /// transaction, and an export of the stored users to a local path.
@@ -143,14 +32,14 @@ public static class EntityFrameworkCoreSample
             index: 0,
             key: ColumnKey.Create("personnelNumber"),
             configure: c => c
-                .Header("Personalnummer")
+                .Header("Personnel number")
                 .HeaderTranslationKey("personnelNumber"))
         .Column(
             x => x.Email,
             index: 1,
             key: ColumnKey.Create("email"),
             configure: c => c
-                .Header("E-Mail")
+                .Header("Email")
                 .HeaderTranslationKey("email"))
         .Column(
             x => x.Name,
@@ -185,14 +74,14 @@ public static class EntityFrameworkCoreSample
         CancellationToken cancellationToken
     )
     {
-        await using var database =
-            await SampleDatabase<AppDbContext>.StartAsync(
-                options => new AppDbContext(options),
-                null,
-                cancellationToken);
+        await using var database = await SampleDatabase<AppDbContext>.StartAsync(
+            options => new AppDbContext(options),
+            null,
+            cancellationToken);
 
-        IDbContextFactory<AppDbContext> factory =
-            new SampleContextFactory<AppDbContext>(database.Options, options => new AppDbContext(options));
+        IDbContextFactory<AppDbContext> factory = new SampleContextFactory<AppDbContext>(
+            database.Options,
+            options => new AppDbContext(options));
 
         var csv = new CsvFormat(new CsvFormatOptions());
         await CheckAsync(csv, output, cancellationToken);

@@ -22,10 +22,7 @@ public sealed partial class ExcelWorkbookOverloadTests
             ExportTargetKind.Path,
             true,
             c => ExportOutcome.Of(s_format.ExportAsync(c.Sheets, c.Path, c.ExportOptions, c.Cancellation))),
-        new(
-            ExportTargetKind.Buffer,
-            false,
-            c => ExportOutcome.Of(s_format.ExportAsync(c.Sheets, c.Cancellation))),
+        new(ExportTargetKind.Buffer, false, c => ExportOutcome.Of(s_format.ExportAsync(c.Sheets, c.Cancellation))),
         new(
             ExportTargetKind.Buffer,
             true,

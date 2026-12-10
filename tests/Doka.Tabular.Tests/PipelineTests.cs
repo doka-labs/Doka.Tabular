@@ -13,7 +13,7 @@ public sealed partial class PipelineTests
         .Build();
 
     [Fact]
-    public async Task TechnicalReadAbort_KeepsTheCheckedRowsAndCounters()
+    public async Task ImportAsync_TechnicalReadAbort_KeepsTheCheckedRowsAndCounters()
     {
         // Arrange
         // WHY: The reader buffers ahead; enough rows make the input fail after rows have been checked.
@@ -37,7 +37,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task SourceThatThrowsOnRelease_StillGivesTheReportWithTheFirstError()
+    public async Task ExportAsync_SourceThatThrowsOnRelease_StillGivesTheReportWithTheFirstError()
     {
         // Arrange
         var map = TabularMap
@@ -54,7 +54,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ExportRuleOfANestedMap_Runs()
+    public async Task ExportAsync_ExportRuleOfANestedMap_Runs()
     {
         // Arrange
         var address = TabularMap
@@ -77,7 +77,7 @@ public sealed partial class PipelineTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Holder("Ada", new Address("Bonn", "53111")) },
+            [new Holder("Ada", new Address("Bonn", "53111"))],
             map,
             new MemoryStream(),
             Token);
@@ -90,7 +90,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task OverlappingImportRules_AreAllReported()
+    public async Task ImportAsync_OverlappingImportRules_AreAllReported()
     {
         // Arrange
         var first = TabularErrorCode.Create("probe.first");
@@ -116,7 +116,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task TranslationsChangedDuringAnExport_ApplyFromTheNextCall()
+    public async Task ExportAsync_TranslationsChangedDuringAnExport_ApplyFromTheNextCall()
     {
         // Arrange
         var translations = new Dictionary<string, string>
@@ -136,7 +136,7 @@ public sealed partial class PipelineTests
         // Act
         // WHY: The change takes effect only between calls, so the changing call and the next one form one action.
         var first = await CsvInstance.ExportAsync(changing, map, options, Token);
-        var second = await CsvInstance.ExportAsync(new[] { new Flag(true) }, map, options, Token);
+        var second = await CsvInstance.ExportAsync([new Flag(true)], map, options, Token);
 
         // Assert
         Assert.Equal("ja\nja", await TextOf(first));
@@ -144,7 +144,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ExportRuleOfAnUnselectedRole_DoesNotRun()
+    public async Task ExportAsync_ExportRuleOfAnUnselectedRole_DoesNotRun()
     {
         // Arrange
         var pair = TabularMap
@@ -171,7 +171,7 @@ public sealed partial class PipelineTests
 
         // Act
         var report = await Export.ExportAsync(
-            new[] { new PairRow(new Pair("ok", "x"), new Pair("invalid", "y")) },
+            [new PairRow(new Pair("ok", "x"), new Pair("invalid", "y"))],
             export,
             TabularType.Csv,
             new TabularExportOptions { ColumnKeys = [ColumnKey.Create("left.a"), ColumnKey.Create("left.b")] },
@@ -184,7 +184,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ExportRuleOfAComposedPart_Runs()
+    public async Task ExportAsync_ExportRuleOfAComposedPart_Runs()
     {
         // Arrange
         var map = TabularMap
@@ -201,18 +201,14 @@ public sealed partial class PipelineTests
             .Build();
 
         // Act
-        var report = await CsvInstance.ExportAsync(
-            new[] { new Priced(new Money(100, "EUR")) },
-            map,
-            new MemoryStream(),
-            Token);
+        var report = await CsvInstance.ExportAsync([new Priced(new Money(100, "EUR"))], map, new MemoryStream(), Token);
 
         // Assert
         Assert.Equal(s_rule, (report.FatalError ?? Assert.Single(report.Errors)).Code);
     }
 
     [Fact]
-    public async Task ComposedPartRuleOfAnAbsentOwner_DoesNotSeeThePreviousRecord()
+    public async Task ExportAsync_ComposedPartRuleOfAnAbsentOwner_DoesNotSeeThePreviousRecord()
     {
         // Arrange
         var priced = TabularMap
@@ -237,9 +233,9 @@ public sealed partial class PipelineTests
         // Act
         // WHY: An absent owner after a present one must behave like an absent owner alone, so both exports form one
         // action.
-        var first = await CsvInstance.ExportAsync(new[] { new Order(1, null) }, map, new MemoryStream(), Token);
+        var first = await CsvInstance.ExportAsync([new Order(1, null)], map, new MemoryStream(), Token);
         var second = await CsvInstance.ExportAsync(
-            new[] { new Order(1, new Priced(new Money(7, "EUR"))), new Order(2, null) },
+            [new Order(1, new Priced(new Money(7, "EUR"))), new Order(2, null)],
             map,
             new MemoryStream(),
             Token);
@@ -251,7 +247,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task BaseExportRuleOfAnAbsentOwner_Runs()
+    public async Task ExportAsync_BaseExportRuleOfAnAbsentOwner_Runs()
     {
         // Arrange
         var inner = TabularMap
@@ -272,14 +268,14 @@ public sealed partial class PipelineTests
             .Build();
 
         // Act
-        var report = await CsvInstance.ExportAsync(new[] { new Holder2(1, null) }, map, new MemoryStream(), Token);
+        var report = await CsvInstance.ExportAsync([new Holder2(1, null)], map, new MemoryStream(), Token);
 
         // Assert
         Assert.Equal(s_rule, (report.FatalError ?? Assert.Single(report.Errors)).Code);
     }
 
     [Fact]
-    public async Task FailedCleanupOfTheImport_IsTheFatalError()
+    public async Task ImportAsync_FailedCleanupOfTheImport_IsTheFatalError()
     {
         // Arrange
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows does not allow replacing a file that is still open.");
@@ -321,7 +317,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ReportItems_CannotBeChanged()
+    public async Task ImportAsync_ReportItems_CannotBeChanged()
     {
         // Act
         var report = await CsvInstance.ImportAsync(TestInput.Utf8("1"), s_numbers, Token);
@@ -331,7 +327,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task MissingFormat_HonorsTheDetailLimit()
+    public async Task ImportAsync_MissingFormat_HonorsTheDetailLimit()
     {
         // Arrange
         var import = new TabularImport(CsvInstance);
@@ -356,7 +352,7 @@ public sealed partial class PipelineTests
     [InlineData("csv export")]
     [InlineData("excel export")]
     [InlineData("workbook export")]
-    public async Task NegativeDetailLimit_ShowsItsOwnConfigurationErrorOnEveryEntryPoint(
+    public async Task ImportAsync_NegativeDetailLimit_ShowsItsOwnConfigurationErrorOnEveryEntryPoint(
         string entry
     )
     {
@@ -377,7 +373,7 @@ public sealed partial class PipelineTests
         var sheets = ExcelImport.Create();
         sheets.Add(TabularSheetName.Create("Sheet1"), s_numbers);
         var export = ExcelExport.Create();
-        export.Add(TabularSheetName.Create("Sheet1"), new[] { new Numbered(1) }, s_numbers);
+        export.Add(TabularSheetName.Create("Sheet1"), [new Numbered(1)], s_numbers);
 
         return entry switch
         {
@@ -403,13 +399,13 @@ public sealed partial class PipelineTests
                 new TabularImportOptions { MaxErrorDetails = -1 },
                 Token)).Errors,
             "csv export" => (await CsvInstance.ExportAsync(
-                new[] { new Numbered(1) },
+                [new Numbered(1)],
                 s_numbers,
                 new MemoryStream(),
                 new CsvExportOptions { MaxErrorDetails = -1 },
                 Token)).Errors,
             "excel export" => (await ExcelInstance.Format.ExportAsync(
-                new[] { new Numbered(1) },
+                [new Numbered(1)],
                 s_numbers,
                 new MemoryStream(),
                 new ExcelExportOptions { MaxErrorDetails = -1 },
@@ -427,7 +423,7 @@ public sealed partial class PipelineTests
     [InlineData("excel")]
     [InlineData("workbook")]
     [InlineData("common")]
-    public async Task UnreadableInputStream_IsAConfigurationErrorOnEveryImportEntryPoint(
+    public async Task ImportAsync_UnreadableInputStream_IsAConfigurationErrorOnEveryImportEntryPoint(
         string entry
     )
     {
@@ -452,7 +448,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task EmptyPathOfTheCommonImport_IsAConfigurationReport()
+    public async Task ImportAsync_EmptyPathOfTheCommonImport_IsAConfigurationReport()
     {
         // Act
         var report = await Import.ImportAsync("", TabularType.Csv, s_numbers, Token);
@@ -462,11 +458,11 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task EmptyPathOfTheCommonExport_IsAConfigurationReport()
+    public async Task ExportAsync_EmptyPathOfTheCommonExport_IsAConfigurationReport()
     {
         // Act
         var report = await new TabularExport(CsvInstance).ExportAsync(
-            new[] { new Numbered(1) },
+            [new Numbered(1)],
             s_numbers,
             "",
             TabularType.Csv,
@@ -481,7 +477,7 @@ public sealed partial class PipelineTests
     [InlineData(null, -1, false)]
     [InlineData(-1, null, true)]
     [InlineData(null, -1, true)]
-    public async Task MissingFormat_ReportsANegativeDetailLimitToo(
+    public async Task ExportAsync_MissingFormat_ReportsANegativeDetailLimitToo(
         int? common,
         int? inner,
         bool export
@@ -490,7 +486,7 @@ public sealed partial class PipelineTests
         // Act
         var errors = export
             ? (await new TabularExport(CsvInstance).ExportAsync(
-                new[] { new Numbered(1) },
+                [new Numbered(1)],
                 s_numbers,
                 new MemoryStream(),
                 TabularType.Excel,
@@ -517,7 +513,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task MissingFormat_HonorsTheInnerDetailLimitOfTheRequestedImportFormat()
+    public async Task ImportAsync_MissingFormat_HonorsTheInnerDetailLimitOfTheRequestedImportFormat()
     {
         // Act
         var report = await new TabularImport(CsvInstance).ImportAsync(
@@ -536,11 +532,11 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task MissingFormat_HonorsTheInnerDetailLimitOfTheRequestedExportFormat()
+    public async Task ExportAsync_MissingFormat_HonorsTheInnerDetailLimitOfTheRequestedExportFormat()
     {
         // Act
         var report = await new TabularExport(CsvInstance).ExportAsync(
-            new[] { new Numbered(1) },
+            [new Numbered(1)],
             s_numbers,
             new MemoryStream(),
             TabularType.Excel,
@@ -556,7 +552,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task CancellationDuringTheSourceKeyCheck_StopsAndReleasesNoRow()
+    public async Task ImportAsync_CancellationDuringTheSourceKeyCheck_StopsAndReleasesNoRow()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -580,7 +576,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ComparerObservingTheCanceledToken_EndsTheCallAsCanceled()
+    public async Task ImportAsync_ComparerObservingTheCanceledToken_EndsTheCallAsCanceled()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -604,7 +600,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task CancellationAtTheLastKey_StopsAndReleasesNoRow()
+    public async Task ImportAsync_CancellationAtTheLastKey_StopsAndReleasesNoRow()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -628,7 +624,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task ThrowingSourceKeyComparer_EndsTheRunWithAReport()
+    public async Task ImportAsync_ThrowingSourceKeyComparer_EndsTheRunWithAReport()
     {
         // Arrange
         var key = s_numbers.Key(x => x.Number, new ThrowingComparer());
@@ -653,7 +649,7 @@ public sealed partial class PipelineTests
     }
 
     [Fact]
-    public async Task DuplicateDetails_KeepTheirRelatedRowsWithinTheLimit()
+    public async Task ImportAsync_DuplicateDetails_KeepTheirRelatedRowsWithinTheLimit()
     {
         // Act
         var report = await CsvInstance.ImportAsync(

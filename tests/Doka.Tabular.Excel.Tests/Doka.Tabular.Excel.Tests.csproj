@@ -31,9 +31,11 @@
     <Compile Update="ExcelOverloadTests.*.cs">
       <DependentUpon>ExcelOverloadTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="ExcelWorkbookOverloadTests.*.cs">
       <DependentUpon>ExcelWorkbookOverloadTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="ReferenceFileTests.*.cs">
       <DependentUpon>ReferenceFileTests.cs</DependentUpon>
     </Compile>

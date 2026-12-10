@@ -68,13 +68,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.ResidentRows,
-                    c.RowExport,
-                    c.Stream,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.ResidentRows, c.RowExport, c.Stream, c.Type, c.Options, c.Token))),
         new(
             RowSource.Enumerable,
             ExportShape.RowExportMap,
@@ -87,13 +81,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Path,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.ResidentRows,
-                    c.RowExport,
-                    c.Path,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.ResidentRows, c.RowExport, c.Path, c.Type, c.Options, c.Token))),
         new(
             RowSource.Enumerable,
             ExportShape.RowExportMap,
@@ -118,13 +106,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.ResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.ResidentRows, c.RowExport, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.Enumerable,
             ExportShape.RowMap,
@@ -173,13 +155,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.TabularRows,
-                    c.RowMap,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.TabularRows, c.RowMap, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.TabularMap,
@@ -228,13 +204,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncRecords,
-                    c.Map,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncRecords, c.Map, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowExportMap,
@@ -247,13 +217,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.Stream,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncResidentRows, c.RowExport, c.Stream, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowExportMap,
@@ -266,13 +230,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Path,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.Path,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncResidentRows, c.RowExport, c.Path, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowExportMap,
@@ -291,25 +249,14 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             false,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Type,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncResidentRows, c.RowExport, c.FileTarget, c.Type, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowExportMap,
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncResidentRows, c.RowExport, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowMap,
@@ -322,13 +269,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncTabularRows,
-                    c.RowMap,
-                    c.Stream,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncTabularRows, c.RowMap, c.Stream, c.Type, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowMap,
@@ -366,13 +307,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.AsyncTabularRows,
-                    c.RowMap,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.AsyncTabularRows, c.RowMap, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.TabularMap,
@@ -421,13 +356,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.QueryRecords,
-                    c.Map,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.QueryRecords, c.Map, c.FileTarget, c.Type, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.RowExportMap,
@@ -440,13 +369,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.Stream,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.QueryResidentRows, c.RowExport, c.Stream, c.Type, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.RowExportMap,
@@ -459,13 +382,7 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.Path,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.Path,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.QueryResidentRows, c.RowExport, c.Path, c.Type, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.RowExportMap,
@@ -484,24 +401,13 @@ public sealed partial class TabularOverloadTests
             ExportTargetKind.FileStore,
             false,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Type,
-                    c.Token))),
+                s_export.ExportAsync(c.QueryResidentRows, c.RowExport, c.FileTarget, c.Type, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.RowExportMap,
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_export.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Type,
-                    c.Options,
-                    c.Token))),
+                s_export.ExportAsync(c.QueryResidentRows, c.RowExport, c.FileTarget, c.Type, c.Options, c.Token))),
     ];
 }

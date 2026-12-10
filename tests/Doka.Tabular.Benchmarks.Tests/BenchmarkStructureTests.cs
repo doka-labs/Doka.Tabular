@@ -18,7 +18,7 @@ public sealed class BenchmarkStructureTests
         .ToArray();
 
     [Fact]
-    public void Inventory_SeparatesFormatProcessingEfStorageAndFileStorage()
+    public void Types_BenchmarkInventory_SeparatesFormatProcessingEfStorageAndFileStorage()
     {
         // Act
         var types = Types;
@@ -34,7 +34,7 @@ public sealed class BenchmarkStructureTests
 
     [Theory]
     [MemberData(nameof(Workloads))]
-    public void Workload_HasNoCriticalValidationError(
+    public void GetValidators_EveryWorkload_HasNoCriticalValidationError(
         Type type
     )
     {

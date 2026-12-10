@@ -45,7 +45,7 @@ public sealed partial class ExcelFormat
     )
     {
         var call = Merge(options);
-        var problems = new List<TabularError>(_runtime.Problems);
+        List<TabularError> problems = [.. _runtime.Problems];
         if (destination?.MapProblem(shape.Map) is { } mapProblem)
         {
             problems.Add(mapProblem);
@@ -154,7 +154,7 @@ public sealed partial class ExcelFormat
                 ? "table"
                 : "range");
 
-        var configuration = new List<TabularError>(_runtime.Problems);
+        List<TabularError> configuration = [.. _runtime.Problems];
         if (ErrorCollector.LimitProblem(call.MaxErrorDetails) is { } limitProblem)
         {
             configuration.Add(limitProblem);
@@ -221,12 +221,7 @@ public sealed partial class ExcelFormat
 
     private static ConversionContext ExportContext(
         ExportSettings settings
-    ) => new(
-        TabularFormatKind.Excel,
-        settings.Culture,
-        false,
-        settings.Translations,
-        settings.MissingTranslation);
+    ) => new(TabularFormatKind.Excel, settings.Culture, false, settings.Translations, settings.MissingTranslation);
 
     internal static void CheckTarget(
         ExportTarget target,
@@ -327,32 +322,38 @@ public sealed partial class ExcelFormat
             CancellationToken cancellationToken
         )
         {
-            await using var workbook = new ExcelWorkbookWriter(stream);
-            TableExportOutcome outcome;
-            await using (var sheet = await workbook
-                .AddSheetAsync(SheetPlan, cancellationToken)
-                .ConfigureAwait(false))
-            {
-                outcome = await ExportEngine
-                    .WriteTableAsync(
-                        Source,
-                        Plan,
-                        WriteHeader,
-                        sheet,
-                        Errors,
-                        SheetName,
-                        cancellationToken)
-                    .ConfigureAwait(false);
-            }
+            var workbook = new ExcelWorkbookWriter(stream);
 
-            if (outcome.Success)
+            await using (workbook.ConfigureAwait(false))
             {
-                await workbook
-                    .CompleteAsync(cancellationToken)
+                TableExportOutcome outcome;
+                var sheet = await workbook
+                    .AddSheetAsync(SheetPlan, cancellationToken)
                     .ConfigureAwait(false);
-            }
 
-            return new ProduceResult(outcome.Success, outcome.Canceled, outcome.RowsRead, outcome.RowsWritten);
+                await using (sheet.ConfigureAwait(false))
+                {
+                    outcome = await ExportEngine
+                        .WriteTableAsync(
+                            Source,
+                            Plan,
+                            WriteHeader,
+                            sheet,
+                            Errors,
+                            SheetName,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                if (outcome.Success)
+                {
+                    await workbook
+                        .CompleteAsync(cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                return new ProduceResult(outcome.Success, outcome.Canceled, outcome.RowsRead, outcome.RowsWritten);
+            }
         }
     }
 }

@@ -7,8 +7,11 @@ internal sealed class EnumConverter<TEnum> : ValueConverter<TEnum>
 {
     // WHY: Signedness belongs to each enum type, so one value per closed generic type is intended.
     // ReSharper disable once StaticMemberInGenericType
-    private static readonly bool s_isSigned = Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum)))
-        is TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64;
+    private static readonly bool s_isSigned =
+        Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum))) is TypeCode.SByte
+            or TypeCode.Int16
+            or TypeCode.Int32
+            or TypeCode.Int64;
 
     private readonly EnumConverter _engine;
 

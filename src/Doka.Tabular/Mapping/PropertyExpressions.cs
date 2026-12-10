@@ -40,7 +40,7 @@ internal static class PropertyExpressions
         Expression body
     )
     {
-        var properties = new List<PropertyInfo>();
+        List<PropertyInfo> properties = [];
         var current = body is UnaryExpression { NodeType: ExpressionType.Convert } convert
             ? convert.Operand
             : body;

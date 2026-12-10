@@ -9,7 +9,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Tests;
 public sealed partial class JournalWindowTests
 {
     [Fact]
-    public async Task FailingReleaseAfterTheEndOfTheImportLog_IsReportedAndCompletesOnce()
+    public async Task ImportAsync_FailingReleaseAfterTheEndOfTheImportLog_IsReportedAndCompletesOnce()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -30,7 +30,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingReleaseAfterTheEndOfTheImportLog_IsReportedAndCompletesOnceForAWorkbook()
+    public async Task ImportAsync_FailingReleaseAfterTheEndOfTheImportLog_IsReportedAndCompletesOnceForAWorkbook()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -60,7 +60,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task WorkbookWithAnImportLogOverSeveralDatabases_IsAConfigurationErrorBeforeTheLog(
+    public async Task ImportAsync_WorkbookWithAnImportLogOverSeveralDatabases_IsAConfigurationErrorBeforeTheLog(
         bool logOnTheFirstSheet
     )
     {
@@ -110,20 +110,17 @@ public sealed partial class JournalWindowTests
         // Assert
         await using var logs = await logged.PlainContextAsync();
         await using var check = await other.PlainContextAsync();
-        Assert.Equal(
-            (ReportStatus.Failed, TabularErrorKind.Configuration),
-            (report.Status, report.Errors[0].Kind));
+        Assert.Equal((ReportStatus.Failed, TabularErrorKind.Configuration), (report.Status, report.Errors[0].Kind));
 
         Assert.Equal(
             (0L, 0, 0, 0),
             (report.RowsImported, await journal
-                    .QueryImports(logs)
-                    .CountAsync(Token), await check.Users.CountAsync(Token),
-                completions));
+                .QueryImports(logs)
+                .CountAsync(Token), await check.Users.CountAsync(Token), completions));
     }
 
     [Fact]
-    public async Task WorkbookWithAnImportLogAndASheetWithoutTarget_ImportsTheSheetWithTarget()
+    public async Task ImportAsync_WorkbookWithAnImportLogAndASheetWithoutTarget_ImportsTheSheetWithTarget()
     {
         // Arrange
         await using var logged = await FileDatabase.CreateAsync();
@@ -137,7 +134,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task WorkbookWithAnImportLogAndASheetWithoutTarget_KeepsTheFileImportedForReturnedRows()
+    public async Task ImportAsync_WorkbookWithAnImportLogAndASheetWithoutTarget_KeepsTheFileImportedForReturnedRows()
     {
         // Arrange
         await using var logged = await FileDatabase.CreateAsync();
@@ -153,9 +150,8 @@ public sealed partial class JournalWindowTests
     }
 
     private static async Task<byte[]> HalfTargetedWorkbookAsync() => (await WorkbookAsync(
-            [new UserDto(0, "a@example.org", "Ada")],
-            [new UserDto(2, "b@example.org", "Bob")]))
-        .ToArray();
+        [new UserDto(0, "a@example.org", "Ada")],
+        [new UserDto(2, "b@example.org", "Bob")])).ToArray();
 
     private static Task<ExcelWorkbookImportReport> ImportHalfTargetedAsync(
         FileDatabase logged,
@@ -182,7 +178,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task WorkbookOverSeveralDatabasesWithoutImportLog_Imports()
+    public async Task ImportAsync_WorkbookOverSeveralDatabasesWithoutImportLog_Imports()
     {
         // Arrange
         await using var first = await FileDatabase.CreateAsync();
@@ -210,7 +206,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task PartialImportWhoseRowsAllFail_ImportsNothing()
+    public async Task ImportAsync_PartialImportWhoseRowsAllFail_ImportsNothing()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -223,7 +219,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task PartialImportWhoseRowsAllFail_AllowsANewAttempt()
+    public async Task ImportAsync_PartialImportWhoseRowsAllFail_AllowsANewAttempt()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -248,7 +244,7 @@ public sealed partial class JournalWindowTests
         Token);
 
     [Fact]
-    public async Task CancellationWhileATargetIsPrepared_IsACanceledWorkbookReportAndReleasesTheOtherTargets()
+    public async Task ImportAsync_CancellationWhileATargetIsPrepared_CancelsTheWorkbookAndReleasesTheOtherTargets()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -285,7 +281,7 @@ public sealed partial class JournalWindowTests
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
-    public async Task AbortWhileTheInputIsHashed_EndsTheLogWithoutHashAndCompletesOnce(
+    public async Task ImportAsync_AbortWhileTheInputIsHashed_EndsTheLogWithoutHashAndCompletesOnce(
         bool cancel,
         bool workbook
     )
@@ -367,7 +363,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task UnrequestedCancellationOfAContextFactory_IsAFailedReportAndReleasesTheOtherTargets()
+    public async Task ImportAsync_UnrequestedCancellationOfAContextFactory_IsAFailedReportAndReleasesTheOtherTargets()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -402,7 +398,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task UnrequestedCancellationOfAContextFactory_IsAFailedReportOfASingleTarget()
+    public async Task ImportAsync_UnrequestedCancellationOfAContextFactory_IsAFailedReportOfASingleTarget()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -422,7 +418,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task UnrequestedCancellationOfTheJournalFactory_IsAFailedReport()
+    public async Task ImportAsync_UnrequestedCancellationOfTheJournalFactory_IsAFailedReport()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -442,7 +438,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingGateAfterTheStartOfTheLog_KeepsTheReferenceInTheReport()
+    public async Task ImportAsync_FailingGateAfterTheStartOfTheLog_KeepsTheReferenceInTheReport()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -464,7 +460,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingStartOfTheLog_RefersToTheStoredLog()
+    public async Task ImportAsync_FailingStartOfTheLog_RefersToTheStoredLog()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -500,7 +496,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingStartOfTheLog_WithoutAStoredLog_RefersToNoLog()
+    public async Task ImportAsync_FailingStartOfTheLogWithoutAStoredLog_RefersToNoLog()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -723,8 +719,7 @@ public sealed partial class JournalWindowTests
             DbContextOptions<StartFailureContext> options,
             bool failing,
             bool stored
-        )
-            : base(options)
+        ) : base(options)
         {
             _failing = failing;
             _stored = stored;
@@ -772,8 +767,7 @@ public sealed partial class JournalWindowTests
 
         public EndReleaseContext(
             DbContextOptions<EndReleaseContext> options
-        )
-            : base(options) { }
+        ) : base(options) { }
 
         public override async Task<int> SaveChangesAsync(
             bool acceptAllChangesOnSuccess,

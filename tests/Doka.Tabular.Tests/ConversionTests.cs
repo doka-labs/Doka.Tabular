@@ -94,7 +94,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("-128")]
     [InlineData("127")]
-    public async Task SByte_AcceptsItsRange(
+    public async Task ImportAsync_SByte_AcceptsItsRange(
         string text
     )
     {
@@ -108,7 +108,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("-9223372036854775808")]
     [InlineData("9223372036854775807")]
-    public async Task Long_AcceptsItsRange(
+    public async Task ImportAsync_Long_AcceptsItsRange(
         string text
     )
     {
@@ -122,7 +122,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("0")]
     [InlineData("18446744073709551615")]
-    public async Task ULong_AcceptsItsRange(
+    public async Task ImportAsync_ULong_AcceptsItsRange(
         string text
     )
     {
@@ -134,7 +134,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Int128_AcceptsItsMaximum()
+    public async Task ImportAsync_Int128_AcceptsItsMaximum()
     {
         // Act
         var report = await ReadAsync<Int128>(TabularType.Csv, Int128.MaxValue.ToString(CultureInfo.InvariantCulture));
@@ -144,7 +144,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BigInteger_AcceptsAValueBeyondEveryFixedSizeInteger()
+    public async Task ImportAsync_BigInteger_AcceptsAValueBeyondEveryFixedSizeInteger()
     {
         // Act
         var report = await ReadAsync<BigInteger>(TabularType.Csv, "123456789012345678901234567890");
@@ -157,7 +157,7 @@ public sealed partial class ConversionTests
     [InlineData("sbyte", "128")]
     [InlineData("long", "9223372036854775808")]
     [InlineData("ulong", "-1")]
-    public async Task Integer_OneBeyondItsRange_IsOutOfRange(
+    public async Task ImportAsync_IntegerOneBeyondItsRange_IsOutOfRange(
         string type,
         string text
     )
@@ -177,7 +177,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void NativeIntegers_WithoutConverter_FailAtBuild(
+    public void Build_NativeIntegersWithoutConverter_Fail(
         bool withoutSign
     )
     {
@@ -197,7 +197,7 @@ public sealed partial class ConversionTests
     [InlineData("", "1234.50", "1234.50")]
     [InlineData("de-DE", "1,234", "1.234")]
     [InlineData("", "1,234", "1234")]
-    public async Task Decimal_FollowsTheCulture(
+    public async Task ImportAsync_Decimal_FollowsTheCulture(
         string culture,
         string text,
         string expected
@@ -211,18 +211,20 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Decimal_InvalidGrouping_IsAFormatError()
+    public async Task ImportAsync_DecimalInvalidGrouping_IsAFormatError()
     {
         // Act
-        var report =
-            await ReadAsync<decimal>(TabularType.Csv, "1.20.0,99", culture: CultureInfo.GetCultureInfo("de-DE"));
+        var report = await ReadAsync<decimal>(
+            TabularType.Csv,
+            "1.20.0,99",
+            culture: CultureInfo.GetCultureInfo("de-DE"));
 
         // Assert
         Assert.Equal(TabularErrorCodes.Conversion.InvalidFormat, ErrorOf(report));
     }
 
     [Fact]
-    public async Task IntegerWithDecimalPoint_IsAFormatErrorByDefault()
+    public async Task ImportAsync_IntegerWithDecimalPoint_IsAFormatErrorByDefault()
     {
         // Act
         var report = await ReadAsync<int>(TabularType.Csv, "42.0");
@@ -232,7 +234,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task IntegerWithDecimalPoint_AndAZeroFraction_IsReadWhenAllowed()
+    public async Task ImportAsync_IntegerWithDecimalPointAndAZeroFraction_IsReadWhenAllowed()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "42.0", Map<int>(c => c.AllowDecimalPoint()));
@@ -242,7 +244,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task IntegerWithDecimalPoint_AndAFraction_IsRejectedAlsoWhenAllowed()
+    public async Task ImportAsync_IntegerWithDecimalPointAndAFraction_IsRejectedAlsoWhenAllowed()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "42.5", Map<int>(c => c.AllowDecimalPoint()));
@@ -252,7 +254,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Double_AcceptsAnExponent()
+    public async Task ImportAsync_Double_AcceptsAnExponent()
     {
         // Act
         var report = await ReadAsync<double>(TabularType.Csv, "1e3");
@@ -262,7 +264,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DecimalWithExponent_IsAFormatErrorByDefault()
+    public async Task ImportAsync_DecimalWithExponent_IsAFormatErrorByDefault()
     {
         // Act
         var report = await ReadAsync<decimal>(TabularType.Csv, "1e3");
@@ -272,7 +274,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DecimalWithExponent_IsReadWhenAllowed()
+    public async Task ImportAsync_DecimalWithExponent_IsReadWhenAllowed()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "1e3", Map<decimal>(c => c.AllowExponent()));
@@ -284,7 +286,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("1e400")]
     [InlineData("1e-400")]
-    public async Task Double_BeyondItsRange_IsOutOfRange(
+    public async Task ImportAsync_DoubleBeyondItsRange_IsOutOfRange(
         string text
     )
     {
@@ -296,7 +298,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NativeExcelNumber_WithDecimalDisplayIsAnInteger()
+    public async Task ImportAsync_NativeExcelNumberWithDecimalDisplay_IsAnInteger()
     {
         // Act
         var report = await ReadAsync<int>(TabularType.Excel, 42d);
@@ -306,7 +308,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Decimal_WithTrailingZerosBeyondItsPrecision_IsRead()
+    public async Task ImportAsync_DecimalWithTrailingZerosBeyondItsPrecision_IsRead()
     {
         // Act
         var report = await ReadAsync<decimal>(TabularType.Csv, "1.5000000000000000000000000000");
@@ -316,7 +318,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Decimal_WithADigitBeyondItsPrecision_IsAPrecisionLoss()
+    public async Task ImportAsync_DecimalWithADigitBeyondItsPrecision_IsAPrecisionLoss()
     {
         // Act
         var report = await ReadAsync<decimal>(TabularType.Csv, "1.00000000000000000000000000001");
@@ -326,14 +328,14 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DecimalRounding_RoundsToEven()
+    public async Task ExportAsync_DecimalRounding_RoundsToEven()
     {
         // Arrange
         var rounded = Map<decimal>(c => c.Rounding(2));
 
         // Act
         var (_, file) = await CsvInstance.ExportAsync(
-            new[] { new Value<decimal>(1.245m), new Value<decimal>(1.255m) },
+            [new Value<decimal>(1.245m), new Value<decimal>(1.255m)],
             rounded,
             Token);
 
@@ -342,11 +344,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Double_IsWrittenAsTheShortestTextThatReadsBack()
+    public async Task ExportAsync_Double_IsWrittenAsTheShortestTextThatReadsBack()
     {
         // Act
         var (_, file) = await CsvInstance.ExportAsync(
-            new[] { new Value<double>(0.1), new Value<double>(-0d) },
+            [new Value<double>(0.1), new Value<double>(-0d)],
             Map<double>(),
             Token);
 
@@ -355,11 +357,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DoubleNaN_FailsTheExportByDefault()
+    public async Task ExportAsync_DoubleNaN_FailsTheExportByDefault()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<double>(double.NaN) },
+            [new Value<double>(double.NaN)],
             Map<double>(),
             new MemoryStream(),
             Token);
@@ -369,7 +371,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DoubleNaN_IsReadWhenNonFiniteValuesAreAllowed()
+    public async Task ImportAsync_DoubleNaN_IsReadWhenNonFiniteValuesAreAllowed()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "NaN", Map<double>(c => c.NonFiniteValues()));
@@ -379,28 +381,27 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExcelDecimal_IsWrittenAsANumberCell()
+    public async Task ExportAsync_ExcelDecimal_IsWrittenAsANumberCell()
     {
         // Act
-        var (_, file) = await ExcelInstance.ExportAsync(new[] { new Value<decimal>(0.1m) }, Map<decimal>(), Token);
+        var (_, file) = await ExcelInstance.ExportAsync([new Value<decimal>(0.1m)], Map<decimal>(), Token);
 
         // Assert
         Assert.Equal(["n"], CellTypes(file!, 1));
     }
 
     [Fact]
-    public async Task ExcelDecimal_ReadsBackExactly()
+    public async Task ExportAsync_ExcelDecimal_ReadsBackExactly()
     {
         // Arrange
         var map = Map<decimal>();
 
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (_, file) =
-            await ExcelInstance.ExportAsync(
-                new[] { new Value<decimal>(0.1m), new Value<decimal>(1000000000000000m) },
-                map,
-                Token);
+        var (_, file) = await ExcelInstance.ExportAsync(
+            [new Value<decimal>(0.1m), new Value<decimal>(1000000000000000m)],
+            map,
+            Token);
 
         var report = await ExcelInstance.ImportAsync(file!, map, Token);
 
@@ -409,11 +410,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExcelDecimal_WithMoreThan15Digits_IsAPrecisionLossOfItsColumn()
+    public async Task ExportAsync_ExcelDecimalWithMoreThan15Digits_IsAPrecisionLossOfItsColumn()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<decimal>(1234567890123456m) },
+            [new Value<decimal>(1234567890123456m)],
             Map<decimal>(),
             new MemoryStream(),
             Token);
@@ -424,11 +425,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExcelDecimal_AsText_KeepsEveryDigit()
+    public async Task ExportAsync_ExcelDecimalAsText_KeepsEveryDigit()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<decimal>(1234567890123456m) },
+            [new Value<decimal>(1234567890123456m)],
             Map<decimal>(c => c.ExcelAsText()),
             Token);
 
@@ -437,11 +438,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExcelULongMaximum_AsANumberCell_FailsTheExport()
+    public async Task ExportAsync_ExcelULongMaximumAsANumberCell_FailsTheExport()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<ulong>(ulong.MaxValue) },
+            [new Value<ulong>(ulong.MaxValue)],
             Map<ulong>(),
             new MemoryStream(),
             Token);
@@ -456,7 +457,7 @@ public sealed partial class ConversionTests
     [InlineData(92991000, false, null, "92991000")]
     [InlineData(12.5, false, "de-DE", "12.5")]
     [InlineData("01234567", false, null, "01234567")]
-    public async Task ExcelCell_IntoString_UsesTheStoredValueAndOptionalPadding(
+    public async Task ImportAsync_ExcelCellIntoString_UsesTheStoredValueAndOptionalPadding(
         object cell,
         bool padded,
         string? culture,
@@ -483,7 +484,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyCell_IntoString_IsEmpty(
+    public async Task ImportAsync_EmptyCellIntoString_IsEmpty(
         TabularType type
     )
     {
@@ -496,7 +497,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyCell_IntoNullableInt_IsNull(
+    public async Task ImportAsync_EmptyCellIntoNullableInt_IsNull(
         TabularType type
     )
     {
@@ -509,7 +510,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyCell_IntoInt_IsAMissingValue(
+    public async Task ImportAsync_EmptyCellIntoInt_IsAMissingValue(
         TabularType type
     )
     {
@@ -522,7 +523,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyCell_WithEmptyStringAsNull_IsNull(
+    public async Task ImportAsync_EmptyCellWithEmptyStringAsNull_IsNull(
         TabularType type
     )
     {
@@ -534,15 +535,14 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NullText_DistinguishesNullFromEmpty()
+    public async Task ExportAsync_NullText_DistinguishesNullFromEmpty()
     {
         // Arrange
         var map = Map<string?>(c => c.NullText("NULL"));
 
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (_, file) =
-            await CsvInstance.ExportAsync(new[] { new Value<string?>(null), new Value<string?>("") }, map, Token);
+        var (_, file) = await CsvInstance.ExportAsync([new Value<string?>(null), new Value<string?>("")], map, Token);
 
         var report = await CsvInstance.ImportAsync(file!, map, Token);
 
@@ -551,11 +551,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NullText_EqualToARealValue_FailsTheExport()
+    public async Task ExportAsync_NullTextEqualToARealValue_FailsTheExport()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<string?>("NULL") },
+            [new Value<string?>("NULL")],
             Map<string?>(c => c.NullText("NULL")),
             new MemoryStream(),
             Token);
@@ -570,7 +570,7 @@ public sealed partial class ConversionTests
     [InlineData("{d93f16aa-3667-4b95-a814-d4275dbd0554}")]
     [InlineData("(d93f16aa-3667-4b95-a814-d4275dbd0554)")]
     [InlineData("{0xd93f16aa,0x3667,0x4b95,{0xa8,0x14,0xd4,0x27,0x5d,0xbd,0x05,0x54}}")]
-    public async Task Guid_AcceptsEveryStandardFormat(
+    public async Task ImportAsync_Guid_AcceptsEveryStandardFormat(
         string text
     )
     {
@@ -582,14 +582,14 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Guid_IsExportedLowercaseD()
+    public async Task ExportAsync_Guid_IsExportedLowercaseD()
     {
         // Arrange
         var value = Guid.Parse("D93F16AA36674B95A814D4275DBD0554");
 
         // Act
         var (_, file) = await CsvInstance.ExportAsync(
-            new[] { new Value<Guid>(value), new Value<Guid>(Guid.Empty) },
+            [new Value<Guid>(value), new Value<Guid>(Guid.Empty)],
             Map<Guid>(),
             Token);
 
@@ -600,7 +600,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Rune_KeepsAnEmoji()
+    public async Task ImportAsync_Rune_KeepsAnEmoji()
     {
         // Act
         var report = await ReadAsync<Rune>(TabularType.Csv, "😀");
@@ -610,7 +610,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Char_RejectsAnEmoji()
+    public async Task ImportAsync_Char_RejectsAnEmoji()
     {
         // Act
         var report = await ReadAsync<char>(TabularType.Csv, "😀");
@@ -621,7 +621,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task CustomConversion_ReadsThroughTheBaseTypeAndAssignedExceptionsRejectTheRow(
+    public async Task ImportAsync_CustomConversion_ReadsThroughTheBaseTypeAndAssignedExceptionsRejectTheRow(
         TabularType type
     )
     {
@@ -643,12 +643,12 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task CustomConversion_WritesThroughTheBaseType(
+    public async Task ExportAsync_CustomConversion_WritesThroughTheBaseType(
         TabularType type
     )
     {
         // Arrange
-        var rows = new[] { new Customer(new CustomerNumber("K-1")), new Customer(new CustomerNumber("K-3")) };
+        Customer[] rows = [new(new CustomerNumber("K-1")), new(new CustomerNumber("K-3"))];
 
         // Act
         var (_, file) = await Export.ExportAsync(rows, s_customers, type, Token);
@@ -664,7 +664,7 @@ public sealed partial class ConversionTests
     [InlineData("false", false)]
     [InlineData("False", false)]
     [InlineData("0", false)]
-    public async Task Bool_AcceptsTheStandardTexts(
+    public async Task ImportAsync_Bool_AcceptsTheStandardTexts(
         string text,
         bool expected
     )
@@ -681,7 +681,7 @@ public sealed partial class ConversionTests
     [InlineData("-1")]
     [InlineData("Ja")]
     [InlineData("")]
-    public async Task Bool_RejectsOtherTextsAndEmpty(
+    public async Task ImportAsync_Bool_RejectsOtherTextsAndEmpty(
         string text
     )
     {
@@ -695,7 +695,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(true, true)]
     [InlineData(0, false)]
-    public async Task Bool_ExcelCell_IsReadNatively(
+    public async Task ImportAsync_BoolExcelCell_IsReadNatively(
         object cell,
         bool expected
     )
@@ -708,7 +708,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NullableBool_EmptyExcelCell_IsNull()
+    public async Task ImportAsync_NullableBoolEmptyExcelCell_IsNull()
     {
         // Act
         var report = await ReadAsync<bool?>(TabularType.Excel, "");
@@ -719,7 +719,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Bool_ReadsBackWithTheStandardTexts(
+    public async Task ExportAsync_Bool_ReadsBackWithTheStandardTexts(
         TabularType type
     )
     {
@@ -734,7 +734,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Bool_ReadsBackWithOwnTexts(
+    public async Task ExportAsync_Bool_ReadsBackWithOwnTexts(
         TabularType type
     )
     {
@@ -748,7 +748,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Bool_IsWrittenAsABooleanExcelCell()
+    public async Task ExportAsync_Bool_IsWrittenAsABooleanExcelCell()
     {
         // Act
         var (_, file) = await Export.ExportAsync(s_flagRows, s_flags, TabularType.Excel, Token);
@@ -758,7 +758,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Bool_IsWrittenWithTheStandardCsvTexts()
+    public async Task ExportAsync_Bool_IsWrittenWithTheStandardCsvTexts()
     {
         // Act
         var (_, file) = await Export.ExportAsync(s_flagRows, s_flags, TabularType.Csv, Token);
@@ -768,7 +768,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Bool_IsWrittenWithOwnCsvTexts()
+    public async Task ExportAsync_Bool_IsWrittenWithOwnCsvTexts()
     {
         // Act
         var (_, file) = await Export.ExportAsync(s_flagRows, s_ownFlagTexts, TabularType.Csv, Token);
@@ -783,7 +783,7 @@ public sealed partial class ConversionTests
     [InlineData(null, "TRUE")]
     [InlineData(null, "1")]
     [InlineData("Ja", "ja")]
-    public void Bool_OwnTextEqualToATextOfTheOtherValue_IsAConfigurationError(
+    public void Build_BoolOwnTextEqualToATextOfTheOtherValue_IsAConfigurationError(
         string? trueText,
         string? falseText
     )
@@ -814,7 +814,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void Bool_TextEqualToATextOfTheOtherValueAfterTheTrimOfTheField_FailsAtBuild()
+    public void Build_BoolTextEqualToATextOfTheOtherValueAfterTheTrimOfTheField_Fails()
     {
         // Act
         var exception = Record.Exception(() => TabularMap
@@ -833,7 +833,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Bool_TextEqualToATextOfTheOtherValueAfterTheTrimOfTheCall_FailsBeforeTheFirstRow()
+    public async Task ImportAsync_BoolTextEqualToATextOfTheOtherValueAfterTheTrimOfTheCall_FailsBeforeTheFirstRow()
     {
         // Arrange
         var map = TabularMap
@@ -856,7 +856,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void Bool_ConversionCollision_AfterTheTrimOfTheField_FailsAtBuild()
+    public void Build_BoolConversionCollisionAfterTheTrimOfTheField_Fails()
     {
         // Act
         var exception = Record.Exception(() => TabularMap
@@ -875,7 +875,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void Bool_ConversionTrim_WithoutTheTrimOfTheField_Builds()
+    public void Build_BoolConversionTrimWithoutTheTrimOfTheField_Succeeds()
     {
         // Act
         var exception = Record.Exception(() => TabularMap
@@ -901,14 +901,14 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("X", "X")]
     [InlineData("false", "Nein")]
-    public async Task Bool_TranslationEqualToATextOfTheOtherValue_FailsTheExportBeforeTheFirstRow(
+    public async Task ExportAsync_BoolTranslationEqualToATextOfTheOtherValue_FailsTheExportBeforeTheFirstRow(
         string trueTranslation,
         string falseTranslation
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Flag(1, false) },
+            [new Flag(1, false)],
             s_translatedFlags,
             new MemoryStream(),
             new CsvExportOptions { Translations = FlagTranslations(trueTranslation, falseTranslation) },
@@ -923,7 +923,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("X", "X")]
     [InlineData("false", "Nein")]
-    public async Task Bool_TranslationEqualToATextOfTheOtherValue_FailsTheImportBeforeTheFirstRow(
+    public async Task ImportAsync_BoolTranslationEqualToATextOfTheOtherValue_FailsTheImportBeforeTheFirstRow(
         string trueTranslation,
         string falseTranslation
     )
@@ -964,7 +964,6 @@ public sealed partial class ConversionTests
 
     private sealed class InvalidCustomerNumberException : Exception
     {
-        public InvalidCustomerNumberException()
-            : base("invalid") { }
+        public InvalidCustomerNumberException() : base("invalid") { }
     }
 }

@@ -20,6 +20,11 @@
     <Compile Update="CsvOverloadTests.*.cs">
       <DependentUpon>CsvOverloadTests.cs</DependentUpon>
     </Compile>
+
+    <Compile Update="CsvStreamAndResourceTests.*.cs">
+      <DependentUpon>CsvStreamAndResourceTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="CsvTargetTests.*.cs">
       <DependentUpon>CsvTargetTests.cs</DependentUpon>
     </Compile>

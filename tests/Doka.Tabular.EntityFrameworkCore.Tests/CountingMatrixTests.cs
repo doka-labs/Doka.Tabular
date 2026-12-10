@@ -55,7 +55,7 @@ public sealed class CountingMatrixTests
 
     [Theory]
     [MemberData(nameof(Scenarios))]
-    public async Task Counters_MatchTheDatabase(
+    public async Task ImportAsync_Counters_MatchTheDatabase(
         bool workbook,
         ImportStrategy strategy,
         bool joined,
@@ -225,8 +225,7 @@ public sealed class CountingMatrixTests
 
     private static DbContextOptions<TabularTestContext> Options(
         SqliteConnection connection
-    ) => new DbContextOptionsBuilder<TabularTestContext>()
-        .UseSqlite(connection)
+    ) => new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
         .Options;
 
     /// <summary>The counters of a single-file or a workbook report.</summary>

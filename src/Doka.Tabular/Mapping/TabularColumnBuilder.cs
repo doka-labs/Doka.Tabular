@@ -10,8 +10,7 @@ public sealed class TabularColumnBuilder<TValue> : TabularValueBuilder<TValue, T
 {
     internal TabularColumnBuilder(
         FieldSettings settings
-    )
-        : base(settings) { }
+    ) : base(settings) { }
 
     /// <summary>Sets the fixed header text used for the header row and for header-name binding.</summary>
     /// <param name="text">The header text.</param>

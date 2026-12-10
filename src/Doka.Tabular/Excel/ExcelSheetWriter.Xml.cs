@@ -297,9 +297,7 @@ internal sealed partial class ExcelSheetWriter
     )
     {
         if (!text.IsEmpty
-            && (char.IsWhiteSpace(text[0])
-                || char.IsWhiteSpace(text[^1])
-                || text.ContainsAny('\n', '\t')))
+            && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]) || text.ContainsAny('\n', '\t')))
         {
             xml.WriteAttributeString("xml", "space", null, "preserve");
         }

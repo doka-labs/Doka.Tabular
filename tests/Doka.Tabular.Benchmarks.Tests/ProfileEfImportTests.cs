@@ -5,7 +5,7 @@ public sealed class ProfileEfImportTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Storage), MemberType = typeof(ProfileRuns))]
-    public async Task EfImport_StoresEveryRecord(
+    public async Task ImportIntoAsync_EfProfile_StoresEveryRecord(
         string id
     )
     {

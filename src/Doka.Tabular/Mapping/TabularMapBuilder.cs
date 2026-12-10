@@ -119,8 +119,8 @@ public sealed partial class TabularMapBuilder<T>
             .Select(create => create())
             .ToList();
 
-        var rules = new List<CrossRule>();
-        var errors = new List<TabularError>();
+        List<CrossRule> rules = [];
+        List<TabularError> errors = [];
 
         // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
         // ReSharper disable once ForCanBeConvertedToForeach

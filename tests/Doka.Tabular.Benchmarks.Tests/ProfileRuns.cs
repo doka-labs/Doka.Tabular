@@ -50,8 +50,7 @@ public static class ProfileRuns
     {
         public ForwardOnly(
             byte[] bytes
-        )
-            : base(bytes, writable: false) { }
+        ) : base(bytes, writable: false) { }
 
         public override bool CanSeek => false;
     }

@@ -33,7 +33,7 @@ public sealed class RoundTripMatrixTests
 
     [Theory]
     [MemberData(nameof(Cases))]
-    public async Task OwnOutput_ReadsBackInEveryCultureFormAndTrim(
+    public async Task ExportAsync_OwnOutputInEveryCultureFormAndTrim_ReadsBack(
         string name,
         string culture,
         string form,

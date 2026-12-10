@@ -36,6 +36,8 @@ internal sealed partial class CsvRecordSource : IRecordSource
 
     public bool MissingIsStructural => true;
 
+    // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
+    // Task vs 25,308 KB with ValueTask for this contract (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET 10.0.16).
     public async ValueTask<RecordReadResult> ReadAsync(
         CancellationToken cancellationToken
     )
@@ -62,6 +64,9 @@ internal sealed partial class CsvRecordSource : IRecordSource
         }
     }
 
+    // WHY: ValueTask; reads complete synchronously per record. FormatImportBenchmarks csv-medium (100,000 rows)
+    // allocated 80,797 KB with Task vs 25,308 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8
+    // ShortRun, .NET 10.0.16).
     private async ValueTask<RecordReadResult> ReadRecordAsync(
         CancellationToken cancellationToken
     )
@@ -138,15 +143,9 @@ internal sealed partial class CsvRecordSource : IRecordSource
         return lineBreak switch
         {
             LineBreak.LoneCr => RecordReadResult.Broken(
-                SyntaxError(
-                    recordLine,
-                    null,
-                    "A carriage return without line feed is not a record separator.")),
+                SyntaxError(recordLine, null, "A carriage return without line feed is not a record separator.")),
             LineBreak.LoneLf when _settings.RequireCrLf => RecordReadResult.Broken(
-                SyntaxError(
-                    recordLine,
-                    null,
-                    "A single line feed is not allowed as record separator.")),
+                SyntaxError(recordLine, null, "A single line feed is not allowed as record separator.")),
             LineBreak.CrLf or LineBreak.LoneLf => Record(recordLine),
             _ => throw new UnreachableException("The line break reader returns only declared values."),
         };

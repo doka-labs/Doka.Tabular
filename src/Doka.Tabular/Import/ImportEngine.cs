@@ -58,6 +58,23 @@ internal static partial class ImportEngine
             throw;
         }
 
+        ApplySourceKeys(source, plan, outcome, errors, cancellationToken);
+    }
+
+    /// <summary>
+    /// Checks the valid rows of the table against every source key; an unfinished check releases no row of the table.
+    /// </summary>
+    [RequiresDynamicCode(
+        "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
+    [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
+    private static void ApplySourceKeys<TItem>(
+        IRecordSource source,
+        ImportPlan<TItem> plan,
+        TableOutcome<TItem> outcome,
+        ErrorCollector errors,
+        CancellationToken cancellationToken
+    )
+    {
         var keys = plan.Settings.AllKeys.ToList();
         if (keys.Count > 0
             && outcome.Aborted)
@@ -167,7 +184,7 @@ internal static partial class ImportEngine
             return false;
         }
 
-        var bindErrors = new List<TabularError>();
+        List<TabularError> bindErrors = [];
         try
         {
             plan.Bind(first.Record, bindErrors, source.SheetName);

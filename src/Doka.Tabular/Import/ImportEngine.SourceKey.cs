@@ -36,7 +36,7 @@ internal static partial class ImportEngine
         }
 
         var byKey = new Dictionary<int, List<ImportedRow<TItem>>>(new KeyComparer(columns));
-        var groups = new List<List<ImportedRow<TItem>>>();
+        List<List<ImportedRow<TItem>>> groups = [];
         for (var index = 0; index < keyed.Count; index++)
         {
             // WHY: Comparing keys is the long part of the check; a canceled call stops here.
@@ -101,7 +101,7 @@ internal static partial class ImportEngine
             }
         }
 
-        var keyed = new List<ImportedRow<TItem>>();
+        List<ImportedRow<TItem>> keyed = [];
 
         // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
         // ReSharper disable once ForCanBeConvertedToForeach

@@ -5,6 +5,5 @@ internal sealed class ClaimLostException : InvalidOperationException
 {
     public ClaimLostException(
         string message
-    )
-        : base(message) { }
+    ) : base(message) { }
 }

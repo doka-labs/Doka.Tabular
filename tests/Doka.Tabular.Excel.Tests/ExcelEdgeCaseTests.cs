@@ -25,7 +25,7 @@ public sealed class ExcelEdgeCaseTests
     };
 
     [Fact]
-    public async Task RowsWithoutReferences_FollowThePreviousRow()
+    public async Task ImportAsync_RowsWithoutReferences_FollowThePreviousRow()
     {
         // Arrange
         var file = RawWorkbook.Create("<row><c><v>7</v></c></row><row><c><v>8</v></c></row>");
@@ -39,7 +39,7 @@ public sealed class ExcelEdgeCaseTests
 
     [Theory]
     [MemberData(nameof(OutsideTheSelection))]
-    public async Task InvalidCellValueOutsideTheSelection_IsNotRead(
+    public async Task ImportAsync_InvalidCellValueOutsideTheSelection_IsNotRead(
         int startRow,
         int? endRow,
         bool visibleRowsOnly
@@ -78,7 +78,7 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task HiddenFirstDataRowWithAnInvalidValue_IsNotRead()
+    public async Task ImportAsync_HiddenFirstDataRowWithAnInvalidValue_IsNotRead()
     {
         // Arrange
         var file = RawWorkbook.Create(
@@ -100,11 +100,10 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task PartialWorkbookAbortedByTheParser_KeepsTheCheckedItems()
+    public async Task ImportAsync_PartialWorkbookAbortedByTheParser_KeepsTheCheckedItems()
     {
         // Arrange
-        var file = RawWorkbook.Create(
-            """<row r="1"><c r="A1"><v>7</v></c></row><row r="2"><c r="A2"><v>8</c></row>""");
+        var file = RawWorkbook.Create("""<row r="1"><c r="A1"><v>7</v></c></row><row r="2"><c r="A2"><v>8</c></row>""");
 
         var sheets = ExcelImport.Create();
         var sheet = sheets.Add(TabularSheetName.Create("Sheet1"), s_numbers);
@@ -129,7 +128,7 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task CancellationBetweenRowsOfAPartialWorkbook_KeepsTheCheckedRowsLikeOneSheet()
+    public async Task ImportAsync_CancellationBetweenRowsOfAPartialWorkbook_KeepsTheCheckedRowsLikeOneSheet()
     {
         // Arrange
         using var singleCancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
@@ -201,7 +200,7 @@ public sealed class ExcelEdgeCaseTests
 
     [Theory]
     [MemberData(nameof(PathEntries))]
-    public async Task InvalidOrEmptyPath_IsAConfigurationReportForOneAndSeveralSheets(
+    public async Task ImportAsync_InvalidOrEmptyPathOfAnImportOrExport_IsAConfigurationReportForOneAndSeveralSheets(
         string path,
         string entry
     )
@@ -220,7 +219,7 @@ public sealed class ExcelEdgeCaseTests
     [InlineData("import")]
     [InlineData("workbook import")]
     [InlineData("export")]
-    public async Task UnrequestedCancellationOfInputOrTarget_IsAFailedReport(
+    public async Task ImportAsync_UnrequestedCancellationOfInputOrTarget_IsAFailedReport(
         string entry
     )
     {
@@ -235,19 +234,18 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task CancellationDuringTheFirstEnumeration_WritesNoByteToTheStream()
+    public async Task ExportAsync_CancellationDuringTheFirstEnumeration_WritesNoByteToTheStream()
     {
         // Arrange
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var target = new MemoryStream();
 
         // Act
-        var report =
-            await new ExcelFormat(new ExcelFormatOptions()).ExportAsync(
-                CancelingRows(cancellation),
-                s_numbers,
-                target,
-                cancellation.Token);
+        var report = await new ExcelFormat(new ExcelFormatOptions()).ExportAsync(
+            CancelingRows(cancellation),
+            s_numbers,
+            target,
+            cancellation.Token);
 
         // Assert
         Assert.Equal(
@@ -268,7 +266,7 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task BrokenXmlAfterTheEndRow_IsStillAParserError()
+    public async Task ImportAsync_BrokenXmlAfterTheEndRow_IsStillAParserError()
     {
         // Arrange
         var file = RawWorkbook.Create(
@@ -288,7 +286,7 @@ public sealed class ExcelEdgeCaseTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task HeaderBeyondTheCellLimits_IsALimitErrorBeforeWriting(
+    public async Task ExportAsync_HeaderBeyondTheCellLimits_IsALimitErrorBeforeWriting(
         bool lineBreaks
     )
     {
@@ -316,7 +314,7 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task FieldLimit_CountsTheDecodedValue()
+    public async Task ImportAsync_FieldLimit_CountsTheDecodedValue()
     {
         // Arrange
         var file = RawWorkbook.Create("""<row r="1"><c r="A1" t="inlineStr"><is><t>_x0041_</t></is></c></row>""");
@@ -337,7 +335,7 @@ public sealed class ExcelEdgeCaseTests
     [Theory]
     [InlineData("", "tabular.resource.limitExceeded")]
     [InlineData("&bogus;", "tabular.parsing.invalidSyntax")]
-    public async Task OverlongSharedStringInTheRange_IsALimitErrorAndDamagedXmlStaysASyntaxError(
+    public async Task ImportAsync_OverlongSharedStringInTheRange_IsALimitErrorAndDamagedXmlStaysASyntaxError(
         string tail,
         string expected
     )
@@ -364,7 +362,7 @@ public sealed class ExcelEdgeCaseTests
     [InlineData(null, false, 50)]
     [InlineData(1, true, 80)]
     [InlineData(null, false, 80)]
-    public async Task FieldLimit_AppliesToSharedStringsOnlyInsideTheReadRange(
+    public async Task ImportAsync_FieldLimit_AppliesToSharedStringsOnlyInsideTheReadRange(
         int? endRow,
         bool succeeds,
         int length
@@ -396,7 +394,7 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public void Color_WithATrailingLineFeed_IsRejected()
+    public void Create_ColorWithATrailingLineFeed_IsRejected()
     {
         // Act
         var exception = Record.Exception(() => ExcelColor.Create("#FFFFFF\n"));
@@ -408,7 +406,7 @@ public sealed class ExcelEdgeCaseTests
     [Theory]
     [InlineData("Users\n")]
     [InlineData("A1\n")]
-    public void TableName_WithATrailingLineFeed_IsRejected(
+    public void Create_TableNameWithATrailingLineFeed_IsRejected(
         string name
     )
     {
@@ -420,15 +418,15 @@ public sealed class ExcelEdgeCaseTests
     }
 
     [Fact]
-    public async Task SheetNameWithAControlCharacter_IsWrittenWithItsFilter()
+    public async Task ExportAsync_SheetNameWithAControlCharacter_IsWrittenWithItsFilter()
     {
         // Arrange
-        var name = TabularSheetName.Create("A\u0001B");
+        var name = TabularSheetName.Create("A" + (char)0x01 + "B");
         var format = new CheckedExcelFormat(new ExcelFormat(new ExcelFormatOptions()));
 
         // Act
         var (report, file) = await format.ExportAsync(
-            new[] { new Text("x") },
+            [new Text("x")],
             s_texts,
             new ExcelExportOptions
             {
@@ -455,7 +453,7 @@ public sealed class ExcelEdgeCaseTests
         var importSheets = ExcelImport.Create();
         importSheets.Add(TabularSheetName.Create("Sheet1"), s_numbers);
         var exportSheets = ExcelExport.Create();
-        exportSheets.Add(TabularSheetName.Create("Sheet1"), new[] { new Number(1) }, s_numbers);
+        exportSheets.Add(TabularSheetName.Create("Sheet1"), [new Number(1)], s_numbers);
 
         return (entry, input) switch
         {
@@ -465,9 +463,8 @@ public sealed class ExcelEdgeCaseTests
                 (await format.ImportAsync(path, importSheets.Build(), Token)).FatalError,
             ("workbook import", Stream stream) => (await format.ImportAsync(stream, importSheets.Build(), Token))
                 .FatalError,
-            ("export", string path) => (await format.ExportAsync(new[] { new Number(1) }, s_numbers, path, Token))
-                .FatalError,
-            ("export", Stream stream) => (await format.ExportAsync(new[] { new Number(1) }, s_numbers, stream, Token))
+            ("export", string path) => (await format.ExportAsync([new Number(1)], s_numbers, path, Token)).FatalError,
+            ("export", Stream stream) => (await format.ExportAsync([new Number(1)], s_numbers, stream, Token))
                 .FatalError,
             ("workbook export", string path) => (await format.ExportAsync(exportSheets.Build(), path, Token))
                 .FatalError,

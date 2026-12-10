@@ -12,7 +12,7 @@ public sealed class ReportValueJsonTests
         .Build();
 
     [Fact]
-    public void Values_RoundTripAsJsonStrings()
+    public void Serialize_ReportValues_RoundTripAsJsonStrings()
     {
         // Arrange
         var values = new ReportValues(
@@ -41,7 +41,7 @@ public sealed class ReportValueJsonTests
     [InlineData("""{"PropertyPath":""}""", "$.PropertyPath")]
     [InlineData("""{"PropertyPath":" Name"}""", "$.PropertyPath")]
     [InlineData("""{"OwnCode":7}""", "$.OwnCode")]
-    public void Values_RejectTextsTheTypesReject(
+    public void Deserialize_TextsTheTypesReject_AreRejected(
         string json,
         string path
     )
@@ -54,7 +54,7 @@ public sealed class ReportValueJsonTests
     }
 
     [Fact]
-    public async Task ImportErrors_SerializeCodeAndLocationAsStrings()
+    public async Task Serialize_ImportErrors_WriteCodeAndLocationAsStrings()
     {
         // Arrange
         var file = Create(TabularType.Excel, ["Ada", "many"]);

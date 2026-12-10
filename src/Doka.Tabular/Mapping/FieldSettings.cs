@@ -1,43 +1,5 @@
 namespace Doka.Tabular;
 
-internal enum FieldDirection
-{
-    Both,
-    ImportOnly,
-    ExportOnly,
-
-    /// <summary>An export-only field inside an import-only role: neither read nor written.</summary>
-    None,
-}
-
-internal enum MaskMode
-{
-    ExceptLast,
-    ExceptFirst,
-}
-
-internal sealed record FieldMask(
-    MaskMode Mode,
-    int VisibleCount,
-    char MaskCharacter
-);
-
-internal sealed record FieldPadding(
-    int TotalWidth,
-    char PaddingCharacter
-);
-
-internal sealed record NumericRounding(
-    int? Decimals,
-    int? SignificantDigits,
-    MidpointRounding Mode
-);
-
-internal sealed record TimeRounding(
-    TimeSpan Step,
-    MidpointRounding Mode
-);
-
 /// <summary>All per-field settings in type-independent form; frozen by <c>Build()</c>.</summary>
 internal sealed class FieldSettings
 {
@@ -203,8 +165,10 @@ internal sealed class FieldSettings
         var checkedSettings = CheckedConversionSettings();
         var baseSettings = Conversion?.BaseSettings ?? this;
 
+        string?[] keys = [EmptyTranslationKey, baseSettings.EmptyTranslationKey];
+
         // WHY: An empty translation is no marker with or without trimming; it is found before the first access.
-        foreach (var key in new[] { EmptyTranslationKey, baseSettings.EmptyTranslationKey })
+        foreach (var key in keys)
         {
             if (key is not null
                 && context.Translations is { } given
@@ -226,7 +190,7 @@ internal sealed class FieldSettings
             return "NullText is empty after trimming; a trimming field reads it as an empty value.";
         }
 
-        foreach (var key in new[] { EmptyTranslationKey, baseSettings.EmptyTranslationKey })
+        foreach (var key in keys)
         {
             if (key is not null
                 && context.Translations is { } translations

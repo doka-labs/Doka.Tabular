@@ -25,14 +25,14 @@ public sealed class ExcelEscapeTests
 
     [Theory]
     [MemberData(nameof(UnescapedTexts))]
-    public async Task CellText_IsEscapedOnlyWhereExcelEscapes(
+    public async Task ExportAsync_CellText_IsEscapedOnlyWhereExcelEscapes(
         string text,
         string absent
     )
     {
         // Act
         // WHY: The written form and its reimport are the checked contract, so both form one action.
-        var (_, file) = await ExcelInstance.ExportAsync(new[] { new Row(1, text) }, Rows("Name"), Token);
+        var (_, file) = await ExcelInstance.ExportAsync([new Row(1, text)], Rows("Name"), Token);
         var report = await ExcelInstance.ImportAsync(file!, Rows("Name"), Token);
 
         // Assert
@@ -46,7 +46,7 @@ public sealed class ExcelEscapeTests
     [Theory]
     [InlineData(0x09, "_x0009_")]
     [InlineData(0x0A, "_x000A_")]
-    public async Task TableColumnName_EscapesLineFeedAndTab(
+    public async Task ExportAsync_TableColumnName_EscapesLineFeedAndTab(
         int character,
         string escaped
     )
@@ -56,7 +56,7 @@ public sealed class ExcelEscapeTests
 
         // Act
         var (report, file) = await ExcelInstance.ExportAsync(
-            new[] { new Row(1, "x") },
+            [new Row(1, "x")],
             Rows(header),
             new ExcelExportOptions
             {
@@ -76,7 +76,7 @@ public sealed class ExcelEscapeTests
     [InlineData("a_x000d_", "a\r")]
     [InlineData("_x004a_", "J")]
     [InlineData("_x004A_", "J")]
-    public async Task EscapeInLowerOrUpperCase_IsDecoded(
+    public async Task ImportAsync_EscapeInLowerOrUpperCase_IsDecoded(
         string stored,
         string expected
     )
@@ -97,14 +97,14 @@ public sealed class ExcelEscapeTests
     }
 
     [Fact]
-    public async Task LoneSurrogate_IsEscapedAndReadsBack()
+    public async Task ExportAsync_LoneSurrogate_IsEscapedAndReadsBack()
     {
         // Arrange
         var text = $"a{(char)0xD800}b";
 
         // Act
         // WHY: The written form and its reimport are the checked contract, so both form one action.
-        var (_, file) = await ExcelInstance.ExportAsync(new[] { new Row(1, text) }, Rows("Name"), Token);
+        var (_, file) = await ExcelInstance.ExportAsync([new Row(1, text)], Rows("Name"), Token);
         var report = await ExcelInstance.ImportAsync(file!, Rows("Name"), Token);
 
         // Assert

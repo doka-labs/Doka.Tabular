@@ -12,7 +12,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task PaddedBoolText_ReadsBackUnderTrim()
+    public async Task ExportAsync_PaddedBoolText_ReadsBackUnderTrim()
     {
         // Act
         var report = await ReadBackAsync(
@@ -26,7 +26,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task PaddedBoolText_IsReadUnderTrim()
+    public async Task ImportAsync_PaddedBoolText_IsReadUnderTrim()
     {
         // Act
         var report = await ReadAsync(
@@ -41,7 +41,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task PaddedEnumLabel_ReadsBackUnderTrim()
+    public async Task ExportAsync_PaddedEnumLabel_ReadsBackUnderTrim()
     {
         // Act
         var report = await ReadBackAsync(Padded.Ready, Map<Padded>(c => c.Trim()));
@@ -51,7 +51,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task CurrencyText_ReadsBackWithTheCurrencyDecimalSeparator()
+    public async Task ExportAsync_CurrencyText_ReadsBackWithTheCurrencyDecimalSeparator()
     {
         // Act
         var report = await ReadBackAsync(12.5m, UsdCurrencyText());
@@ -61,7 +61,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task CurrencyText_IsReadWithTheCurrencyDecimalSeparator()
+    public async Task ImportAsync_CurrencyText_IsReadWithTheCurrencyDecimalSeparator()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "USD12,5", UsdCurrencyText());

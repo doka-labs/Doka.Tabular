@@ -30,13 +30,13 @@ public sealed class CsvSyntaxTests
     [InlineData("李")]
     [InlineData("Ada\tLovelace")]
     [InlineData("A\0B")]
-    public async Task FieldContent_RoundTripsUnchangedAndUnquoted(
+    public async Task ExportAsync_FieldContent_RoundTripsUnchangedAndUnquoted(
         string value
     )
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (export, file) = await s_format.ExportAsync(new[] { new One(value) }, s_one, Token);
+        var (export, file) = await s_format.ExportAsync([new One(value)], s_one, Token);
         await using var stream = file!;
         var text = TestInput.Utf8Text(stream);
         stream.Position = 0;
@@ -52,10 +52,10 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task Writer_QuotesDelimiterLineBreaksAndQuotesAndKeepsSpaces()
+    public async Task ExportAsync_FieldsWithSpecialCharacters_QuoteDelimiterLineBreaksAndQuotesAndKeepSpaces()
     {
         // Arrange
-        var rows = new[] { new Two("a,b", "x\"y"), new Two("line\r\nbreak", " spaced ") };
+        Two[] rows = [new("a,b", "x\"y"), new("line\r\nbreak", " spaced ")];
 
         // Act
         var (_, file) = await s_format.ExportAsync(rows, s_two, Token);
@@ -66,12 +66,12 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task Semicolon_UsesTheSameQuotingRules()
+    public async Task ExportAsync_Semicolon_UsesTheSameQuotingRules()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await s_format.ExportAsync(
-            new[] { new Two("a;b", "c,d") },
+            [new Two("a;b", "c,d")],
             s_two,
             new CsvExportOptions { Delimiter = ';' },
             Token);
@@ -87,11 +87,11 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task SingleColumnExport_EmptyValueIsWrittenAsQuotedEmptyField()
+    public async Task ExportAsync_SingleColumnEmptyValue_IsWrittenAsQuotedEmptyField()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (_, file) = await s_format.ExportAsync(new[] { new One("Ada"), new One(""), new One("Bob") }, s_one, Token);
+        var (_, file) = await s_format.ExportAsync([new One("Ada"), new One(""), new One("Bob")], s_one, Token);
         await using var stream = file!;
         var text = TestInput.Utf8Text(stream);
         stream.Position = 0;
@@ -107,7 +107,7 @@ public sealed class CsvSyntaxTests
     [InlineData("Ada\r\nBob", false, 2)]
     [InlineData("Ada\r\nBob", true, 2)]
     [InlineData("\"Ada\nLovelace\"\r\nBob", true, 2)]
-    public async Task RecordBoundaries_AcceptLfByDefaultAndCrLfWhenRequired(
+    public async Task ImportAsync_RecordBoundaries_AcceptLfByDefaultAndCrLfWhenRequired(
         string text,
         bool requireCrLf,
         int records
@@ -126,7 +126,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task RecordBoundaries_SingleLfWithCrLfRequired_IsAParserError()
+    public async Task ImportAsync_SingleLfWithCrLfRequired_IsAParserError()
     {
         // Act
         var report = await s_format.ImportAsync(
@@ -142,7 +142,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task QuotedLineBreak_StaysFieldContent()
+    public async Task ImportAsync_QuotedLineBreak_StaysFieldContent()
     {
         // Act
         var report = await s_format.ImportAsync(TestInput.Utf8("\"Ada\nLovelace\"\r\nBob"), s_one, Token);
@@ -152,7 +152,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task UnclosedQuote_WithLineBreaksAllowed_AbortsAndKeepsNothingFromThePartialFile()
+    public async Task ImportAsync_UnclosedQuoteWithLineBreaksAllowed_AbortsAndKeepsNothingFromThePartialFile()
     {
         // Arrange
         var lines = Enumerable
@@ -183,7 +183,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task UnclosedQuote_WithoutLineBreaksInFields_RejectsOnlyThatRecord()
+    public async Task ImportAsync_UnclosedQuoteWithoutLineBreaksInFields_RejectsOnlyThatRecord()
     {
         // Arrange
         var lines = Enumerable
@@ -215,7 +215,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task QuotedLineBreak_WithoutLineBreaksInFields_IsARowErrorAndTheNextLineIsARecord()
+    public async Task ImportAsync_QuotedLineBreakWithoutLineBreaksInFields_IsARowErrorAndTheNextLineIsARecord()
     {
         // Act
         var report = await s_format.ImportAsync(
@@ -239,7 +239,7 @@ public sealed class CsvSyntaxTests
     [Theory]
     [InlineData(false, new[] { "Ada", "Bob" })]
     [InlineData(true, new[] { "Ada", "", "Bob" })]
-    public async Task EmptyLines_AreSkippedByDefaultOrReadAsEmptyRecords(
+    public async Task ImportAsync_EmptyLines_AreSkippedByDefaultOrReadAsEmptyRecords(
         bool asRecords,
         string?[] expected
     )
@@ -256,7 +256,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task EmptyLines_KeepPhysicalRowNumbers()
+    public async Task ImportAsync_EmptyLines_KeepPhysicalRowNumbers()
     {
         // Arrange
         var map = TabularMap
@@ -285,7 +285,7 @@ public sealed class CsvSyntaxTests
     [InlineData("\"a\nb\",bad", 2L, 1L)]
     [InlineData("\"a\r\nb\nc\",bad", 3L, 1L)]
     [InlineData("\"a\nb\",1\ny,bad", 3L, 2L)]
-    public async Task FieldError_NamesThePhysicalLineWhereTheFieldStarts(
+    public async Task ImportAsync_FieldError_NamesThePhysicalLineWhereTheFieldStarts(
         string csv,
         long rowNumber,
         long recordNumber
@@ -311,14 +311,13 @@ public sealed class CsvSyntaxTests
 
         Assert.Equal(
             (rowNumber, recordNumber, 1),
-            (location.RowNumber!.Value, location.RecordNumber!.Value,
-                location.ColumnIndex!.Value));
+            (location.RowNumber!.Value, location.RecordNumber!.Value, location.ColumnIndex!.Value));
     }
 
     [Theory]
     [InlineData("\"a\nb\",x\"y")]
     [InlineData("\"a\nb\",\"x\"q")]
-    public async Task SyntaxErrorOfALaterField_NamesThePhysicalLineWhereTheFieldStarts(
+    public async Task ImportAsync_SyntaxErrorOfALaterField_NamesThePhysicalLineWhereTheFieldStarts(
         string csv
     )
     {
@@ -339,7 +338,7 @@ public sealed class CsvSyntaxTests
     [Theory]
     [InlineData(false, 5L)]
     [InlineData(true, 6L)]
-    public async Task ExportError_NamesThePhysicalLineBehindMultilineValues(
+    public async Task ExportAsync_ErrorAfterMultilineValues_NamesThePhysicalLine(
         bool multilineHeader,
         long rowNumber
     )
@@ -359,7 +358,7 @@ public sealed class CsvSyntaxTests
 
         // Act
         var report = await s_format.ExportAsync(
-            new[] { new Two("a\nb", "1"), new Two("c\r\nd", "\u674E") },
+            [new Two("a\nb", "1"), new Two("c\r\nd", "李")],
             map,
             new MemoryStream(),
             new CsvExportOptions
@@ -373,25 +372,21 @@ public sealed class CsvSyntaxTests
         var location = (report.FatalError ?? Assert.Single(report.Errors)).Location;
         Assert.Equal(
             (rowNumber, 2L, 1),
-            (location.RowNumber!.Value, location.RecordNumber!.Value,
-                location.ColumnIndex!.Value));
+            (location.RowNumber!.Value, location.RecordNumber!.Value, location.ColumnIndex!.Value));
     }
 
     [Fact]
-    public async Task ExportRuleError_NamesThePhysicalLineWhereTheFieldStarts()
+    public async Task ExportAsync_ExportRuleError_NamesThePhysicalLineWhereTheFieldStarts()
     {
         // Arrange
         var map = TabularMap
             .For<Two>()
             .Column(x => x.First, index: 0)
-            .Column(
-                x => x.Second,
-                index: 1,
-                configure: c => c.Validate(value => value != "bad", alsoOnExport: true))
+            .Column(x => x.Second, index: 1, configure: c => c.Validate(value => value != "bad", alsoOnExport: true))
             .Build();
 
         // Act
-        var report = await s_format.ExportAsync(new[] { new Two("a\nb", "bad") }, map, new MemoryStream(), Token);
+        var report = await s_format.ExportAsync([new Two("a\nb", "bad")], map, new MemoryStream(), Token);
 
         // Assert
         Assert.Equal(
@@ -400,7 +395,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task FormattingError_NamesThePhysicalLineWhereTheFieldStarts()
+    public async Task ExportAsync_FormattingError_NamesThePhysicalLineWhereTheFieldStarts()
     {
         // Arrange
         var map = TabularMap
@@ -413,7 +408,7 @@ public sealed class CsvSyntaxTests
             .Build();
 
         // Act
-        var report = await s_format.ExportAsync(new[] { new Two("a\nb", "1") }, map, new MemoryStream(), Token);
+        var report = await s_format.ExportAsync([new Two("a\nb", "1")], map, new MemoryStream(), Token);
 
         // Assert
         Assert.Equal(2L, report.FatalError!.Location.RowNumber);
@@ -423,7 +418,7 @@ public sealed class CsvSyntaxTests
     [InlineData("\"\"", "")]
     [InlineData("   ", "   ")]
     [InlineData("\"a\n\nb\"", "a\n\nb")]
-    public async Task EmptyFieldsAndBlankText_AreFieldsNotEmptyLines(
+    public async Task ImportAsync_EmptyFieldsAndBlankText_AreFieldsNotEmptyLines(
         string csv,
         string expected
     )
@@ -439,7 +434,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task OnlyDelimiters_AreOneRecordOfEmptyFields()
+    public async Task ImportAsync_OnlyDelimiters_AreOneRecordOfEmptyFields()
     {
         // Act
         var report = await s_format.ImportAsync(
@@ -455,7 +450,7 @@ public sealed class CsvSyntaxTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ColumnSelection_ReadsOnlyMappedPositionsAndKeepsQuotedDelimitersInUnmappedColumns(
+    public async Task ImportAsync_ColumnSelection_ReadsOnlyMappedPositionsAndKeepsQuotedDelimitersInUnmappedColumns(
         bool withHeader
     )
     {
@@ -505,7 +500,7 @@ public sealed class CsvSyntaxTests
     [Theory]
     [InlineData("A-01;42;")]
     [InlineData("A-01;42;;Zusatz")]
-    public async Task MinimumWidth_ReachingTheHighestMappedIndex_IsARecord(
+    public async Task ImportAsync_MinimumWidthReachingTheHighestMappedIndex_IsARecord(
         string line
     )
     {
@@ -528,7 +523,7 @@ public sealed class CsvSyntaxTests
     }
 
     [Fact]
-    public async Task MinimumWidth_BelowTheHighestMappedIndex_IsAMissingColumn()
+    public async Task ImportAsync_MinimumWidthBelowTheHighestMappedIndex_IsAMissingColumn()
     {
         // Act
         var report = await s_format.ImportAsync(

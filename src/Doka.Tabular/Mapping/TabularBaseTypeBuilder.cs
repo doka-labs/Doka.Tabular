@@ -10,6 +10,5 @@ public sealed class TabularBaseTypeBuilder<TBase> : TabularValueBuilder<TBase, T
 {
     internal TabularBaseTypeBuilder(
         FieldSettings settings
-    )
-        : base(settings) { }
+    ) : base(settings) { }
 }

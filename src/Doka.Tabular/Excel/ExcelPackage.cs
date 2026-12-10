@@ -3,17 +3,6 @@ using System.Xml;
 
 namespace Doka.Tabular.Excel;
 
-internal enum ExcelPackageVariant
-{
-    Transitional,
-    Macro,
-}
-
-internal sealed record ExcelSheetInfo(
-    TabularSheetName Name,
-    string PartPath
-);
-
 /// <summary>An opened workbook package: sheets, shared strings, styles, and the date system.</summary>
 internal sealed partial class ExcelPackage : IAsyncDisposable
 {

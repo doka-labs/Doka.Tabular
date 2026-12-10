@@ -18,7 +18,7 @@ public sealed partial class ConversionTests
     [InlineData("double")]
     [InlineData("float")]
     [InlineData("Half")]
-    public async Task NonFiniteValues_MakeTheWholeExcelColumnText(
+    public async Task ExportAsync_NonFiniteValues_MakeTheWholeExcelColumnText(
         string type
     )
     {
@@ -49,7 +49,7 @@ public sealed partial class ConversionTests
     [InlineData("double")]
     [InlineData("float")]
     [InlineData("Half")]
-    public async Task NonFiniteValues_ReadBackFromTheTextColumn(
+    public async Task ExportAsync_NonFiniteValues_ReadBackFromTheTextColumn(
         string type
     )
     {
@@ -93,7 +93,7 @@ public sealed partial class ConversionTests
     [InlineData("decimal")]
     [InlineData("long?")]
     [InlineData("BigInteger")]
-    public void NonFiniteValuesOnAFieldWithoutNaN_IsAConfigurationError(
+    public void Build_NonFiniteValuesOnAFieldWithoutNaN_IsAConfigurationError(
         string type
     )
     {
@@ -113,7 +113,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void NonFiniteValuesOnAFieldWithNaN_Builds(
+    public void Build_NonFiniteValuesOnAFieldWithNaN_Succeeds(
         bool half
     )
     {
@@ -127,11 +127,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task WithoutNonFiniteValues_FiniteValuesStayNativeExcelNumbers()
+    public async Task ExportAsync_WithoutNonFiniteValues_FiniteValuesStayNativeExcelNumbers()
     {
         // Act
         var (_, file) = await Export.ExportAsync(
-            new[] { new Value<double>(1), new Value<double>(2.5) },
+            [new Value<double>(1), new Value<double>(2.5)],
             Map<double>(),
             TabularType.Excel,
             Token);

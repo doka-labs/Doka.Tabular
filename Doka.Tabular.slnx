@@ -14,6 +14,7 @@
 
   <Folder Name="/config/src/">
     <File Path="src/Directory.Build.props" />
+    <File Path="src/Directory.Build.targets" />
   </Folder>
 
   <Folder Name="/config/tests/">
@@ -29,6 +30,10 @@
 
   <Folder Name="/config/benchmarks/">
     <File Path="benchmarks/Directory.Build.props" />
+  </Folder>
+
+  <Folder Name="/config/docker/">
+    <File Path="docker/compose.yml" />
   </Folder>
 
   <Folder Name="/src/">

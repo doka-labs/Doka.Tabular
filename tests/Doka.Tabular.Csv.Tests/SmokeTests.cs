@@ -149,7 +149,7 @@ public sealed class SmokeTests
         // Act
         var (report, file) = await Format()
             .ExportAsync(
-                new[] { new Article("A-01", 12), new Article("A-03", 0) },
+                [new Article("A-01", 12), new Article("A-03", 0)],
                 s_map,
                 TestContext.Current.CancellationToken);
 

@@ -130,7 +130,7 @@ internal sealed class NodePlan
 
         var type = node.Model.Type;
         var location = new TabularErrorLocation { PropertyPath = node.Path };
-        var fitting = new List<(ConstructorInfo Constructor, CreatorArgument[] Arguments)>();
+        List<(ConstructorInfo Constructor, CreatorArgument[] Arguments)> fitting = [];
         foreach (var constructor in type.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
         {
             if (Bind(constructor, type, members, location, errors) is { } bound)
@@ -164,7 +164,7 @@ internal sealed class NodePlan
         MapModel[] models
     )
     {
-        var members = new List<MemberPlan>();
+        List<MemberPlan> members = [];
         foreach (var member in node.Members)
         {
             switch (member)
@@ -202,13 +202,7 @@ internal sealed class NodePlan
                     if (Create(nested.Node, readers, errors, models) is { Members.Length: > 0 } inner)
                     {
                         members.Add(
-                            new MemberPlan(
-                                member.Member,
-                                member.Member.Kind.CreateSlot(),
-                                null,
-                                null,
-                                null,
-                                inner));
+                            new MemberPlan(member.Member, member.Member.Kind.CreateSlot(), null, null, null, inner));
                     }
 
                     break;
@@ -257,7 +251,7 @@ internal sealed class NodePlan
         for (var position = 0; position < parameters.Length; position++)
         {
             var parameter = parameters[position];
-            var candidates = new List<int>();
+            List<int> candidates = [];
             for (var index = 0; index < members.Length; index++)
             {
                 if (string.Equals(members[index].Member.Name, parameter.Name, StringComparison.OrdinalIgnoreCase)
@@ -311,7 +305,7 @@ internal sealed class NodePlan
             .Select(argument => argument.Slot!.Value)
             .ToHashSet();
 
-        var setters = new List<(PropertyInfo, int, Type)>();
+        List<(PropertyInfo, int, Type)> setters = [];
         for (var index = 0; index < members.Length; index++)
         {
             if (bound.Contains(index))
@@ -356,13 +350,3 @@ internal sealed class NodePlan
             .ToArray());
     }
 }
-
-/// <summary>One mapped member of a node: a column, a composed value with its parts, or a nested record.</summary>
-internal sealed record MemberPlan(
-    MapMember Member,
-    ValueSlot Slot,
-    FieldReader? Reader,
-    IReadOnlyList<FieldReader>? Parts,
-    ValueSlot[]? PartSlots,
-    NodePlan? Nested
-);

@@ -21,8 +21,8 @@ jobs:
       # WHY: Every project and engine reports its own result instead of stopping at the first failure.
       fail-fast: false
       matrix:
-        # WHY: One test project per process. The MySQL tests run once per engine stage of
-        # docker/database-images.Dockerfile, selected through DOKA_TABULAR_MYSQL_TARGET.
+        # WHY: One test project per process. The MySQL tests run once per engine service of
+        # docker/compose.yml, selected through DOKA_TABULAR_MYSQL_TARGET.
         include:
           - name: Core
             project: Doka.Tabular.Tests

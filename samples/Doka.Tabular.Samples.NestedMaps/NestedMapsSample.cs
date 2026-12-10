@@ -1,46 +1,4 @@
-using System.Text.Json.Serialization;
-
 namespace Doka.Tabular.Samples.NestedMaps;
-
-public enum OrderState
-{
-    [JsonStringEnumMemberName("open")]
-    Open = 1,
-
-    [JsonStringEnumMemberName("shipped")]
-    Shipped = 2,
-}
-
-[Flags]
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public enum Services
-{
-    None = 0,
-    Gift = 1,
-    Express = 2,
-    Insurance = 4,
-}
-
-public sealed record Money(
-    decimal Amount,
-    string Currency
-);
-
-public sealed record Address(
-    string City,
-    string PostalCode
-);
-
-public sealed record Order(
-    string Number,
-    Address Billing,
-    Address? Shipping,
-    Money Total,
-    DateTimeOffset PlacedAt,
-    OrderState State,
-    Services Services,
-    bool Paid
-);
 
 /// <summary>
 /// One address map included twice with own positions, keys, and header prefixes; composed money and points in time;
@@ -55,7 +13,7 @@ public static class NestedMapsSample
             index: 0,
             key: ColumnKey.Create("city"),
             configure: c => c
-                .Header("Ort")
+                .Header("city")
                 .HeaderTranslationKey("city")
                 .Required())
         .Column(
@@ -63,7 +21,7 @@ public static class NestedMapsSample
             index: 1,
             key: ColumnKey.Create("postalCode"),
             configure: c => c
-                .Header("PLZ")
+                .Header("postal_code")
                 .HeaderTranslationKey("postalCode")
                 .PadLeft(totalWidth: 5, paddingChar: '0'))
         .Build();
@@ -75,7 +33,7 @@ public static class NestedMapsSample
             index: 0,
             key: ColumnKey.Create("number"),
             configure: c => c
-                .Header("Auftrag")
+                .Header("order_number")
                 .HeaderTranslationKey("number"))
         .Nested(
             x => x.Billing,
@@ -83,7 +41,7 @@ public static class NestedMapsSample
             e => e
                 .StartIndex(1)
                 .KeyPrefix(ColumnKey.Create("billing"))
-                .HeaderPrefix("Rechnung ")
+                .HeaderPrefix("billing_")
                 .HeaderPrefixTranslationKey("billingPrefix"))
         .Nested(
             x => x.Shipping,
@@ -91,7 +49,7 @@ public static class NestedMapsSample
             e => e
                 .StartIndex(3)
                 .KeyPrefix(ColumnKey.Create("shipping"))
-                .HeaderPrefix("Lieferung ")
+                .HeaderPrefix("shipping_")
                 .HeaderPrefixTranslationKey("shippingPrefix"))
         .Compose(
             x => x.Total,
@@ -99,13 +57,13 @@ public static class NestedMapsSample
                 index: 5,
                 key: ColumnKey.Create("totalMinor"),
                 configure: f => f
-                    .Header("Betrag (Cent)")
+                    .Header("total_cents")
                     .HeaderTranslationKey("totalMinor")),
             c => c.Field<string>(
                 index: 6,
                 key: ColumnKey.Create("currency"),
                 configure: f => f
-                    .Header("Währung")
+                    .Header("currency")
                     .HeaderTranslationKey("currency")),
             read: (minor, currency) => new Money(minor / 100m, currency),
             write: money => ((long)(money.Amount * 100), money.Currency))
@@ -115,14 +73,14 @@ public static class NestedMapsSample
                 index: 7,
                 key: ColumnKey.Create("placedUtc"),
                 configure: f => f
-                    .Header("Bestellt (UTC)")
+                    .Header("placed_utc")
                     .HeaderTranslationKey("placedUtc")
                     .ExcelAsUtc()),
             c => c.Field<int>(
                 index: 8,
                 key: ColumnKey.Create("offsetMinutes"),
                 configure: f => f
-                    .Header("Versatz (Minuten)")
+                    .Header("offset_minutes")
                     .HeaderTranslationKey("offsetMinutes")),
             read: (utc, minutes)
                 => new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToOffset(
@@ -133,7 +91,7 @@ public static class NestedMapsSample
             index: 9,
             key: ColumnKey.Create("state"),
             configure: c => c
-                .Header("Status")
+                .Header("state")
                 .HeaderTranslationKey("state")
                 .TranslationKeys(state => $"state.{state}"))
         .Column(
@@ -141,7 +99,7 @@ public static class NestedMapsSample
             index: 10,
             key: ColumnKey.Create("services"),
             configure: c => c
-                .Header("Leistungen")
+                .Header("services")
                 .HeaderTranslationKey("services")
                 .FlagsSeparator('|'))
         .Column(
@@ -149,10 +107,10 @@ public static class NestedMapsSample
             index: 11,
             key: ColumnKey.Create("paid"),
             configure: c => c
-                .Header("Bezahlt")
+                .Header("paid")
                 .HeaderTranslationKey("paid")
-                .TrueText("ja")
-                .FalseText("nein"))
+                .TrueText("yes")
+                .FalseText("no"))
         .Build();
 
     private static readonly IReadOnlyDictionary<string, string> s_english = new Dictionary<string, string>
@@ -194,7 +152,7 @@ public static class NestedMapsSample
         new(
             "A-2",
             new Address("Bonn", "53111"),
-            new Address("Köln", "50667"),
+            new Address("Cologne", "50667"),
             new Money(99m, "USD"),
             new DateTimeOffset(
                 2024,
@@ -222,9 +180,11 @@ public static class NestedMapsSample
             new CsvFormat(new CsvFormatOptions()),
             new ExcelFormat(new ExcelFormatOptions()));
 
-        foreach (var type in new[] { TabularType.Csv, TabularType.Excel })
+        TabularType[] types = [TabularType.Csv, TabularType.Excel];
+        IReadOnlyDictionary<string, string>?[] translationSets = [null, s_english];
+        foreach (var type in types)
         {
-            foreach (var translations in new[] { null, s_english })
+            foreach (var translations in translationSets)
             {
                 await RoundTripAsync(export, import, type, translations, output, cancellationToken);
             }

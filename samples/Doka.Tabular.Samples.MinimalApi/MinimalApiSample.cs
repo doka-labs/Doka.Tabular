@@ -39,15 +39,19 @@ public static class MinimalApiSample
         builder.Services.AddSingleton(provider => new ExcelFormat(
             new ExcelFormatOptions
             {
-                Diagnostics =
-                    new TabularDiagnosticsOptions { LoggerFactory = provider.GetRequiredService<ILoggerFactory>() },
+                Diagnostics = new TabularDiagnosticsOptions
+                {
+                    LoggerFactory = provider.GetRequiredService<ILoggerFactory>(),
+                },
             }));
 
-        builder.Services.AddSingleton(provider
-            => new TabularExport(provider.GetRequiredService<CsvFormat>(), provider.GetRequiredService<ExcelFormat>()));
+        builder.Services.AddSingleton(provider => new TabularExport(
+            provider.GetRequiredService<CsvFormat>(),
+            provider.GetRequiredService<ExcelFormat>()));
 
-        builder.Services.AddSingleton(provider
-            => new TabularImport(provider.GetRequiredService<CsvFormat>(), provider.GetRequiredService<ExcelFormat>()));
+        builder.Services.AddSingleton(provider => new TabularImport(
+            provider.GetRequiredService<CsvFormat>(),
+            provider.GetRequiredService<ExcelFormat>()));
 
         var app = builder.Build();
         app.MapPost("/contacts/export", ExportBufferedAsync);
@@ -106,14 +110,14 @@ public static class MinimalApiSample
 
         var invalid = await client.PostAsJsonAsync(
             "/contacts/export",
-            new ContactExportRequest(TabularType.Excel, ["number", "postCode"], "de"),
+            new ContactExportRequest(TabularType.Excel, ["number", "postCode"], "codes"),
             cancellationToken);
 
         await output.WriteLineAsync($"Export with an unknown column: {(int)invalid.StatusCode}");
 
         var streamed = await client.PostAsJsonAsync(
             "/contacts/export/stream",
-            new ContactExportRequest(TabularType.Excel, ["email", "since"], "de"),
+            new ContactExportRequest(TabularType.Excel, ["email", "since"], "codes"),
             cancellationToken);
 
         await output.WriteLineAsync(

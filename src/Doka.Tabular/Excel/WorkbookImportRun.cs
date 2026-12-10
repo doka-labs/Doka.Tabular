@@ -213,13 +213,7 @@ internal sealed partial class WorkbookImportRun
             }
 
             var preparation = await sink
-                .PrepareAsync(
-                    new ImportSinkStart(
-                        _strategy,
-                        true,
-                        _scope.OperationId,
-                        _scope.Time),
-                    _cancellationToken)
+                .PrepareAsync(new ImportSinkStart(_strategy, true, _scope.OperationId, _scope.Time), _cancellationToken)
                 .ConfigureAwait(false);
 
             _configuration.AddRange(preparation.Errors);

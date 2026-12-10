@@ -7,13 +7,12 @@ public sealed partial class ConversionTests
 {
     private static readonly TabularErrorCode s_invalidCode = TabularErrorCode.Create("probe.invalid");
 
-    private static TabularMap<Keyed<Wrapped>> ValidatedWrapped => KeyedMap<Wrapped>(c
-        => c.Convert<string, Wrapped>(
-            text => new Wrapped(text),
-            wrapped => wrapped.Text,
-            configure: b => b
-                .Trim()
-                .Validate(text => text != "bad", s_invalidCode)));
+    private static TabularMap<Keyed<Wrapped>> ValidatedWrapped => KeyedMap<Wrapped>(c => c.Convert<string, Wrapped>(
+        text => new Wrapped(text),
+        wrapped => wrapped.Text,
+        configure: b => b
+            .Trim()
+            .Validate(text => text != "bad", s_invalidCode)));
 
     private static TabularMap<Keyed<T>> KeyedMap<T>(
         Action<TabularColumnBuilder<T>> configure,
@@ -31,7 +30,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task CustomConversionOverANullableBase_Imports()
+    public async Task ImportAsync_CustomConversionOverANullableBase_Imports()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<int?, Wrapped>(
@@ -49,7 +48,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NullBaseValue_ReachesTheCustomRead()
+    public async Task ImportAsync_NullBaseValue_ReachesTheCustomRead()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<string?, Wrapped>(
@@ -68,7 +67,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExpectedExceptionOfTheCustomRead_ForEmptyText_IsARowError()
+    public async Task ImportAsync_ExpectedExceptionOfTheCustomReadForEmptyText_IsARowError()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(
@@ -100,7 +99,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseSettings_TrimAndValidate_RejectAnInvalidText()
+    public async Task ImportAsync_BaseSettingsTrimAndValidate_RejectAnInvalidText()
     {
         // Act
         var report = await CsvInstance.ImportAsync(TestInput.Utf8("1, bad "), ValidatedWrapped, Token);
@@ -113,7 +112,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseSettings_TrimAndValidate_ReadAValidText()
+    public async Task ImportAsync_BaseSettingsTrimAndValidate_ReadAValidText()
     {
         // Act
         var report = await CsvInstance.ImportAsync(TestInput.Utf8("1, good "), ValidatedWrapped, Token);
@@ -126,7 +125,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseSettings_Required_RejectsAnEmptyField()
+    public async Task ImportAsync_BaseSettingsRequired_RejectsAnEmptyField()
     {
         // Arrange
         var required = KeyedMap<Wrapped>(c => c.Convert<string, Wrapped>(
@@ -145,7 +144,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseNullText_GivesTheCustomReadANullBase()
+    public async Task ImportAsync_BaseNullText_GivesTheCustomReadANullBase()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<string?, Wrapped>(
@@ -164,7 +163,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseExportRule_ChecksTheWrittenBaseValue()
+    public async Task ExportAsync_BaseExportRule_ChecksTheWrittenBaseValue()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert(
@@ -174,7 +173,7 @@ public sealed partial class ConversionTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("x")) },
+            [new Keyed<Wrapped>(1, new Wrapped("x"))],
             map,
             new MemoryStream(),
             Token);
@@ -184,7 +183,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseExportRule_ChecksTheValueThatIsWritten()
+    public async Task ExportAsync_BaseExportRule_ChecksTheValueThatIsWritten()
     {
         // Arrange
         var calls = 0;
@@ -196,10 +195,7 @@ public sealed partial class ConversionTests
             configure: b => b.Validate(number => number > 0, s_invalidCode, alsoOnExport: true)));
 
         // Act
-        var (report, file) = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("x")) },
-            map,
-            Token);
+        var (report, file) = await CsvInstance.ExportAsync([new Keyed<Wrapped>(1, new Wrapped("x"))], map, Token);
 
         // Assert
         Assert.Equal((ReportStatus.Succeeded, 1), (report.Status, calls));
@@ -207,7 +203,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ThrowingWriteFunction_IsATechnicalError()
+    public async Task ExportAsync_ThrowingWriteFunction_IsATechnicalError()
     {
         // Arrange
         var calls = 0;
@@ -220,7 +216,7 @@ public sealed partial class ConversionTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("x")) },
+            [new Keyed<Wrapped>(1, new Wrapped("x"))],
             map,
             new MemoryStream(),
             Token);
@@ -231,7 +227,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseExportRule_ChecksANullBaseValue()
+    public async Task ExportAsync_BaseExportRule_ChecksANullBaseValue()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<int?, Wrapped>(
@@ -241,7 +237,7 @@ public sealed partial class ConversionTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("x")) },
+            [new Keyed<Wrapped>(1, new Wrapped("x"))],
             map,
             new MemoryStream(),
             Token);
@@ -251,7 +247,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseNullText_IsWrittenForANullBaseValue()
+    public async Task ExportAsync_BaseNullText_IsWrittenForANullBaseValue()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<string?, Wrapped>(
@@ -260,10 +256,7 @@ public sealed partial class ConversionTests
             configure: b => b.NullText("NULL")));
 
         // Act
-        var (report, file) = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("x")) },
-            map,
-            Token);
+        var (report, file) = await CsvInstance.ExportAsync([new Keyed<Wrapped>(1, new Wrapped("x"))], map, Token);
 
         // Assert
         Assert.Equal(ReportStatus.Succeeded, report.Status);
@@ -271,7 +264,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void NullTextOfOneLevelWithEmptyStringAsNullOfTheOther_IsAConfigurationError()
+    public void Build_NullTextOfOneLevelWithEmptyStringAsNullOfTheOther_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => KeyedMap<string?>(c => c
@@ -283,7 +276,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BaseValueEqualToTheTranslatedNullMarker_IsRejectedOnExport()
+    public async Task ExportAsync_BaseValueEqualToTheTranslatedNullMarker_IsRejectedOnExport()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert<string?, Wrapped>(
@@ -293,7 +286,7 @@ public sealed partial class ConversionTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped("NULL")) },
+            [new Keyed<Wrapped>(1, new Wrapped("NULL"))],
             map,
             new MemoryStream(),
             new CsvExportOptions { Translations = new Dictionary<string, string> { ["empty"] = "NULL" } },
@@ -308,7 +301,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ValueEqualToTheNullMarkerAfterTrimming_IsRejectedOnExport(
+    public async Task ExportAsync_ValueEqualToTheNullMarkerAfterTrimming_IsRejectedOnExport(
         bool translated
     )
     {
@@ -331,7 +324,7 @@ public sealed partial class ConversionTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Keyed<Wrapped>(1, new Wrapped(" NULL ")) },
+            [new Keyed<Wrapped>(1, new Wrapped(" NULL "))],
             map,
             new MemoryStream(),
             new CsvExportOptions { Translations = new Dictionary<string, string> { ["empty"] = "NULL" } },
@@ -344,7 +337,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void BaseNullTextWithEmptyStringAsNull_IsAConfigurationError()
+    public void Build_BaseNullTextWithEmptyStringAsNull_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => KeyedMap<Wrapped>(c => c.Convert<string?, Wrapped>(
@@ -359,7 +352,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task PadLeft_AppliesToEmptyTextOnImport()
+    public async Task ImportAsync_PadLeft_AppliesToEmptyTextOnImport()
     {
         // Arrange
         var map = KeyedMap<string>(c => c.PadLeft(5, '0'));

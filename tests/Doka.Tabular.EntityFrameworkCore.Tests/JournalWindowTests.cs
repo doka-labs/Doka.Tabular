@@ -18,22 +18,21 @@ public sealed partial class JournalWindowTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public void ConflictingStandardJournalRegistrations_Throw()
+    public void UseTabularJournal_ConflictingStandardRegistrations_Throw()
     {
         // Arrange
         var options = new DbContextOptionsBuilder<TabularTestContext>().UseTabularJournal(settings
             => settings.TablePrefix = "First_");
 
         // Act
-        var exception = Record.Exception(() => options.UseTabularJournal(settings
-            => settings.TablePrefix = "Second_"));
+        var exception = Record.Exception(() => options.UseTabularJournal(settings => settings.TablePrefix = "Second_"));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
-    public async Task SameStandardJournalRegistration_CanBeRepeated()
+    public async Task UseTabularJournal_SameStandardRegistration_CanBeRepeated()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -53,7 +52,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task UnreadableInputStream_StoresNoImportLog(
+    public async Task ImportAsync_UnreadableInputStream_StoresNoImportLog(
         bool workbook
     )
     {
@@ -90,7 +89,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task CommitEvidenceOfAStrictWorkbook_CountsOnlyImportedRows()
+    public async Task ImportAsync_CommitEvidenceOfAStrictWorkbook_CountsOnlyImportedRows()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailFinalImportLogSave());
@@ -127,7 +126,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task LostTakeoverOfAReleasedClaim_IsARunningDecision()
+    public async Task ImportAsync_LostTakeoverOfAReleasedClaim_IsARunningDecision()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -154,7 +153,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RecoveryInTheSameProcess_RightAfterTheClaim_SeesTheRunningImport()
+    public async Task ImportAsync_RecoveryInTheSameProcessRightAfterTheClaim_SeesTheRunningImport()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -170,7 +169,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RepeatedImportAfterARecoveryRightAfterTheClaim_IsSkipped()
+    public async Task ImportAsync_RepeatedImportAfterARecoveryRightAfterTheClaim_IsSkipped()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -186,7 +185,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task CompletionFunction_RunsAfterTheOwnContextIsReleased()
+    public async Task ImportAsync_CompletionFunction_RunsAfterTheOwnContextIsReleased()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -216,7 +215,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task CompletionFunctionBeyondItsTimeout_IsAwaitedBeforeTheCallReturns()
+    public async Task ExportAsync_CompletionFunctionBeyondItsTimeout_IsAwaitedBeforeTheCallReturns()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -260,11 +259,7 @@ public sealed partial class JournalWindowTests
 
         // Act
         // WHY: The held completion function and its release are one concurrency scenario.
-        var export = format.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
-            TestMaps.Users,
-            target,
-            Token);
+        var export = format.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
 
         await started.Task;
         time.Advance(TimeSpan.FromSeconds(31));
@@ -283,7 +278,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task DeletingAnExportWhileItIsStored_IsAConflictAndTheExportStaysReady()
+    public async Task ExportAsync_DeletingAnExportWhileItIsStored_IsAConflictAndTheExportStaysReady()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -295,11 +290,7 @@ public sealed partial class JournalWindowTests
 
         // Act
         // WHY: The deletion during the storing and the end of the export are one concurrency scenario.
-        var export = s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
-            TestMaps.Users,
-            target,
-            Token);
+        var export = s_csv.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
 
         var exportId = await store.Saving.Task;
         var deleted = await journal.DeleteExportAsync(exportId, store, Token);
@@ -318,7 +309,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingReleaseOfTheOwnContext_IsTheFatalErrorAndTheCompletionStillRuns()
+    public async Task ImportAsync_FailingReleaseOfTheOwnContext_IsTheFatalErrorAndTheCompletionStillRuns()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -354,7 +345,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ExportLeftStoringByJournalFailures_StaysStoring()
+    public async Task QueryExports_ExportLeftStoringByJournalFailures_StaysStoring()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailExportLogEnd());
@@ -372,7 +363,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ExportLeftStoring_IsNotDeletedWithoutAllowingUnfinishedExports()
+    public async Task DeleteExportAsync_ExportLeftStoringWithoutAllowingUnfinishedExports_IsNotDeleted()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailExportLogEnd());
@@ -388,7 +379,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ExportLeftStoring_IsDeletedWhenUnfinishedExportsAreAllowed()
+    public async Task DeleteExportAsync_ExportLeftStoringWithUnfinishedExportsAllowed_IsDeleted()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailExportLogEnd());
@@ -408,17 +399,13 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ExportLeftStoringAndDeleted_IsPrunedWithTheLogs()
+    public async Task DeleteExportLogsAsync_ExportLeftStoringAndDeleted_IsPrunedWithTheLogs()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailExportLogEnd());
         var (store, logId) = await ExportThroughTheHookedJournalAsync(database);
         var plain = TabularJournal.ForFactory(database.Plain);
-        await plain.DeleteExportAsync(
-            logId,
-            store,
-            new ExportDeletionOptions { AllowUnfinished = true },
-            Token);
+        await plain.DeleteExportAsync(logId, store, new ExportDeletionOptions { AllowUnfinished = true }, Token);
 
         // Act
         var pruned = await plain.DeleteExportLogsAsync(DateTimeOffset.UtcNow.AddDays(1), Token);
@@ -438,7 +425,7 @@ public sealed partial class JournalWindowTests
             .To(store, "users.csv")
             .WithExportLog(journal, new TabularExportLogOptions { Scope = s_scope });
 
-        await s_csv.ExportAsync(new[] { new UserDto(1, "a@example.org", "Ada") }, TestMaps.Users, target, Token);
+        await s_csv.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
         await using var check = await database.PlainContextAsync();
         var log = await journal
             .QueryExports(check)
@@ -449,7 +436,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailedReadyLogSave_LeavesAFailedLogThatRefersToTheStoredFile()
+    public async Task QueryExports_FailedReadyLogSave_LeavesAFailedLogThatRefersToTheStoredFile()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailReadyExportLogSave());
@@ -467,7 +454,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task LogCleanup_KeepsAFailedLogThatStillRefersToAStoredFile()
+    public async Task DeleteExportLogsAsync_FailedLogThatStillRefersToAStoredFile_IsKept()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailReadyExportLogSave());
@@ -482,7 +469,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailedLogThatRefersToAStoredFile_IsDeletedWithItsFile()
+    public async Task DeleteExportAsync_FailedLogThatRefersToAStoredFile_IsDeletedWithItsFile()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailReadyExportLogSave());
@@ -498,7 +485,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ExpiredCleanup_RetriesAFailedDeletionOfAFailedExport()
+    public async Task DeleteExpiredExportsAsync_AfterAFailedDeletionOfAFailedExport_RetriesTheDeletion()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailReadyExportLogSave());
@@ -649,8 +636,7 @@ public sealed partial class JournalWindowTests
     {
         public ThrowingDisposeContext(
             DbContextOptions<ThrowingDisposeContext> options
-        )
-            : base(options) { }
+        ) : base(options) { }
 
         public DbSet<User> Users => Set<User>();
 
@@ -756,8 +742,7 @@ public sealed partial class JournalWindowTests
             DbContextEventData eventData,
             InterceptionResult<int> result,
             CancellationToken cancellationToken = default
-        ) => eventData
-            .Context!
+        ) => eventData.Context!
             .ChangeTracker
             .Entries<TabularImportLog>()
             .Any(entry => entry is { State: EntityState.Modified, Entity.Status: not null })
@@ -772,8 +757,7 @@ public sealed partial class JournalWindowTests
             DbContextEventData eventData,
             InterceptionResult<int> result,
             CancellationToken cancellationToken = default
-        ) => eventData
-            .Context!
+        ) => eventData.Context!
             .ChangeTracker
             .Entries<TabularExportLog>()
             .Any(entry => entry is
@@ -792,8 +776,7 @@ public sealed partial class JournalWindowTests
             DbContextEventData eventData,
             InterceptionResult<int> result,
             CancellationToken cancellationToken = default
-        ) => eventData
-            .Context!
+        ) => eventData.Context!
             .ChangeTracker
             .Entries<TabularExportLog>()
             .Any(entry => entry is { State: EntityState.Modified, Entity.Status: TabularExportLogStatus.Ready })
@@ -822,8 +805,7 @@ public sealed partial class JournalWindowTests
         )
         {
             if (Fired
-                || eventData
-                    .Context!
+                || eventData.Context!
                     .ChangeTracker
                     .Entries<TabularImportClaim>()
                     .All(entry => entry.State != EntityState.Modified))
@@ -870,8 +852,7 @@ public sealed partial class JournalWindowTests
         )
         {
             if (State is not null
-                || !eventData
-                    .Context!
+                || !eventData.Context!
                     .ChangeTracker
                     .Entries<TabularImportClaim>()
                     .Any())

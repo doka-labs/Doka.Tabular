@@ -41,8 +41,7 @@ internal static class RecordBuilder
             var member = members[index];
             var read = member switch
             {
-                { Reader: { } reader } => reader
-                    .Read(record, row, context, plan.Node.Model, member.Slot),
+                { Reader: { } reader } => reader.Read(record, row, context, plan.Node.Model, member.Slot),
                 { Parts: { } parts } => ReadComposed(plan, member, parts, record, row, context),
                 { Nested: { } nested } => ReadNested(member, nested, record, row, context),
                 _ => true,

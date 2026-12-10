@@ -210,12 +210,7 @@ public sealed partial class CsvOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_format.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.Stream,
-                    c.Options,
-                    c.Token))),
+                s_format.ExportAsync(c.AsyncResidentRows, c.RowExport, c.Stream, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowExportMap,
@@ -252,12 +247,7 @@ public sealed partial class CsvOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_format.ExportAsync(
-                    c.AsyncResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Options,
-                    c.Token))),
+                s_format.ExportAsync(c.AsyncResidentRows, c.RowExport, c.FileTarget, c.Options, c.Token))),
         new(
             RowSource.AsyncEnumerable,
             ExportShape.RowMap,
@@ -306,12 +296,7 @@ public sealed partial class CsvOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_format.ExportAsync(
-                    c.AsyncTabularRows,
-                    c.RowMap,
-                    c.FileTarget,
-                    c.Options,
-                    c.Token))),
+                s_format.ExportAsync(c.AsyncTabularRows, c.RowMap, c.FileTarget, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.TabularMap,
@@ -372,12 +357,7 @@ public sealed partial class CsvOverloadTests
             ExportTargetKind.Stream,
             true,
             c => ExportOutcome.Of(
-                s_format.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.Stream,
-                    c.Options,
-                    c.Token))),
+                s_format.ExportAsync(c.QueryResidentRows, c.RowExport, c.Stream, c.Options, c.Token))),
         new(
             RowSource.Queryable,
             ExportShape.RowExportMap,
@@ -414,12 +394,7 @@ public sealed partial class CsvOverloadTests
             ExportTargetKind.FileStore,
             true,
             c => ExportOutcome.Of(
-                s_format.ExportAsync(
-                    c.QueryResidentRows,
-                    c.RowExport,
-                    c.FileTarget,
-                    c.Options,
-                    c.Token))),
+                s_format.ExportAsync(c.QueryResidentRows, c.RowExport, c.FileTarget, c.Options, c.Token))),
     ];
 
     private static readonly ImportCase<CsvImportOptions>[] s_imports =

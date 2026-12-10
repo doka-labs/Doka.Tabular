@@ -68,13 +68,21 @@ public sealed partial class TabularImport
         {
             // WHY: The pattern binds the checked non-null value; inlining would read the field or property again.
             // ReSharper disable once InlineTemporaryVariable
-            TabularType.Csv when _csv is { } csv
-                => csv.RunImportAsync(input, shape, destination, options?.ForCsv(), cancellationToken),
+            TabularType.Csv when _csv is { } csv => csv.RunImportAsync(
+                input,
+                shape,
+                destination,
+                options?.ForCsv(),
+                cancellationToken),
 
             // WHY: The pattern binds the checked non-null value; inlining would read the field or property again.
             // ReSharper disable once InlineTemporaryVariable
-            TabularType.Excel when _excel is { } excel
-                => excel.RunImportAsync(input, shape, destination, options?.ForExcel(), cancellationToken),
+            TabularType.Excel when _excel is { } excel => excel.RunImportAsync(
+                input,
+                shape,
+                destination,
+                options?.ForExcel(),
+                cancellationToken),
             _ => NotPreparedAsync<TItem>(type, MaxErrorDetailsOf(type, options)),
         };
     }

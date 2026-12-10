@@ -9,8 +9,9 @@ namespace Doka.Tabular.Csv;
 [PublicAPI]
 public sealed partial class CsvFormat
 {
-    private static readonly UTF8Encoding
-        s_utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+    private static readonly UTF8Encoding s_utf8 = new(
+        encoderShouldEmitUTF8Identifier: false,
+        throwOnInvalidBytes: true);
 
     private readonly CsvFormatOptions _options;
     private readonly FormatRuntime _runtime;
@@ -50,7 +51,7 @@ public sealed partial class CsvFormat
     )
     {
         var call = Merge(options);
-        var problems = new List<TabularError>(_runtime.Problems);
+        List<TabularError> problems = [.. _runtime.Problems];
         if (destination?.MapProblem(shape.Map) is { } mapProblem)
         {
             problems.Add(mapProblem);
@@ -165,7 +166,7 @@ public sealed partial class CsvFormat
         var call = Merge(options);
         var errors = new ErrorCollector(call.MaxErrorDetails);
         using var scope = _runtime.Scope("export", "csv", "table");
-        var configuration = new List<TabularError>(_runtime.Problems);
+        List<TabularError> configuration = [.. _runtime.Problems];
         if (ErrorCollector.LimitProblem(call.MaxErrorDetails) is { } limitProblem)
         {
             configuration.Add(limitProblem);
@@ -202,12 +203,11 @@ public sealed partial class CsvFormat
         Func<Stream, CancellationToken, Task<ProduceResult>> produce = configuration.Count > 0
             ? ExportRunner.NothingProduced
             : new TableExport<TSource>(
-                    source!,
-                    plan!,
-                    new CsvWriteSettings(delimiter, call.Encoding ?? s_utf8, call.WriteBom ?? false),
-                    settings.WriteHeader,
-                    errors)
-                .ProduceAsync;
+                source!,
+                plan!,
+                new CsvWriteSettings(delimiter, call.Encoding ?? s_utf8, call.WriteBom ?? false),
+                settings.WriteHeader,
+                errors).ProduceAsync;
 
         return await ExportRunner
             .RunAsync(
@@ -315,19 +315,23 @@ public sealed partial class CsvFormat
             CancellationToken cancellationToken
         )
         {
-            await using var writer = new CsvTableWriter(stream, WriteSettings);
-            var outcome = await ExportEngine
-                .WriteTableAsync(
-                    Source,
-                    Plan,
-                    WriteHeader,
-                    writer,
-                    Errors,
-                    null,
-                    cancellationToken)
-                .ConfigureAwait(false);
+            var writer = new CsvTableWriter(stream, WriteSettings);
 
-            return new ProduceResult(outcome.Success, outcome.Canceled, outcome.RowsRead, outcome.RowsWritten);
+            await using (writer.ConfigureAwait(false))
+            {
+                var outcome = await ExportEngine
+                    .WriteTableAsync(
+                        Source,
+                        Plan,
+                        WriteHeader,
+                        writer,
+                        Errors,
+                        null,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                return new ProduceResult(outcome.Success, outcome.Canceled, outcome.RowsRead, outcome.RowsWritten);
+            }
         }
     }
 }

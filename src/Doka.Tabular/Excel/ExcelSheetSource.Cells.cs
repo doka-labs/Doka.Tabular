@@ -4,6 +4,9 @@ namespace Doka.Tabular.Excel;
 
 internal sealed partial class ExcelSheetSource
 {
+    // WHY: ValueTask; reads complete synchronously per row. FormatImportBenchmarks xlsx-medium (100,000 rows) allocated
+    // 187,938 KB with Task vs 88,723 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET
+    // 10.0.16).
     private async ValueTask<SourceCell> ReadCellAsync(
         XmlReader reader,
         CancellationToken cancellationToken
@@ -329,16 +332,4 @@ internal sealed partial class ExcelSheetSource
     ) => isFormula
         ? SourceCell.FormulaWithoutResult
         : SourceCell.Empty;
-}
-
-/// <summary>The stored type of a cell, from its t attribute.</summary>
-internal enum CellType
-{
-    Number,
-    Shared,
-    Inline,
-    Text,
-    Boolean,
-    Error,
-    Date,
 }

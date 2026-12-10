@@ -77,8 +77,8 @@ internal sealed class TimeOnlyConverter : TimeConverterBase<TimeOnly>
     {
         { UnsupportedStandard: true } => "This standard format does not describe a time of day.",
         { Hour: false } => "The format must contain the hour.",
-        { Year: true } or { ShortYear: true } or { Month: true } or { Day: true }
-            => "A time-of-day format contains no date.",
+        { Year: true } or { ShortYear: true } or { Month: true } or { Day: true } =>
+            "A time-of-day format contains no date.",
         { LacksDesignator: true } => "A 12-hour format needs the AM/PM designator tt.",
         _ => null,
     };

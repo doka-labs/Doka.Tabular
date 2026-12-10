@@ -19,9 +19,10 @@ public class FileStoreBenchmarks
     public static IEnumerable<ReferenceProfile> Profiles => ReferenceProfile.For(ProfileTarget.FileStore);
 
     [GlobalSetup]
-    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile);
+    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile, CancellationToken.None);
 
     [Benchmark]
     public Task<(ExportReport Report, MemoryStore Store)> ExportToStore()
-        => (_run ?? throw new InvalidOperationException("The benchmark is not set up.")).ExportToStoreAsync();
+        => (_run ?? throw new InvalidOperationException("The benchmark is not set up.")).ExportToStoreAsync(
+            CancellationToken.None);
 }

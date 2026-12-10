@@ -54,30 +54,26 @@ public sealed class PostgreSqlImportTests : ImportSpecification
 {
     public PostgreSqlImportTests(
         PostgreSqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class PostgreSqlMultiTargetTests : MultiTargetSpecification
 {
     public PostgreSqlMultiTargetTests(
         PostgreSqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class PostgreSqlJournalTests : JournalSpecification
 {
     public PostgreSqlJournalTests(
         PostgreSqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class PostgreSqlExportTests : ExportSpecification
 {
     public PostgreSqlExportTests(
         PostgreSqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }

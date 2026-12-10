@@ -1,163 +1,5 @@
 namespace Doka.Tabular.Samples.MultiTarget;
 
-public sealed class User
-{
-    private User() { }
-
-    public long Id { get; private init; }
-
-    public int PersonnelNumber { get; private init; }
-
-    public string Name { get; private set; } = string.Empty;
-
-    public static User Create(
-        int personnelNumber,
-        string name
-    ) => new()
-    {
-        PersonnelNumber = personnelNumber,
-        Name = name,
-    };
-
-    public void Rename(
-        string name
-    ) => Name = name;
-}
-
-public sealed class Address
-{
-    private Address() { }
-
-    public long Id { get; private init; }
-
-    public long UserId { get; private init; }
-
-    public string City { get; private set; } = string.Empty;
-
-    public static Address Create(
-        long userId,
-        string city
-    ) => city.Length is 0 or > 60
-        ? throw new InvalidAddressException("The city has 1 to 60 characters.")
-        : new Address
-        {
-            UserId = userId,
-            City = city,
-        };
-
-    public void Move(
-        string city
-    ) => City = city;
-}
-
-/// <summary>Read-only alias table of the application: tenant and external id to a user.</summary>
-public sealed class UserAlias
-{
-    private UserAlias() { }
-
-    public int TenantId { get; private init; }
-
-    public string ExternalId { get; private init; } = string.Empty;
-
-    public long UserId { get; private init; }
-
-    public static UserAlias Create(
-        int tenantId,
-        string externalId,
-        long userId
-    ) => new()
-    {
-        TenantId = tenantId,
-        ExternalId = externalId,
-        UserId = userId,
-    };
-}
-
-public sealed class InvalidAddressException : Exception
-{
-    public InvalidAddressException(
-        string message
-    )
-        : base(message) { }
-}
-
-public sealed class AppDbContext : DbContext
-{
-    public AppDbContext(
-        DbContextOptions<AppDbContext> options
-    )
-        : base(options) { }
-
-    public DbSet<User> Users => Set<User>();
-
-    public DbSet<Address> Addresses => Set<Address>();
-
-    public DbSet<UserAlias> Aliases => Set<UserAlias>();
-
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    )
-    {
-        modelBuilder
-            .Entity<User>()
-            .HasIndex(user => user.PersonnelNumber)
-            .IsUnique();
-
-        modelBuilder
-            .Entity<User>()
-            .Property(user => user.Name)
-            .HasMaxLength(80);
-
-        modelBuilder
-            .Entity<Address>()
-            .HasIndex(address => address.UserId)
-            .IsUnique();
-
-        modelBuilder
-            .Entity<Address>()
-            .Property(address => address.City)
-            .HasMaxLength(60);
-
-        modelBuilder
-            .Entity<UserAlias>()
-            .HasKey(alias => new
-            {
-                alias.TenantId,
-                alias.ExternalId,
-            });
-
-        modelBuilder
-            .Entity<UserAlias>()
-            .Property(alias => alias.ExternalId)
-            .HasMaxLength(40);
-    }
-}
-
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record UserDto(
-    int PersonnelNumber,
-    string Name
-);
-
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record AddressDto(
-    int PersonnelNumber,
-    string City
-);
-
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record AliasDto(
-    int TenantId,
-    string ExternalId
-);
-
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record AliasAddressDto(
-    int TenantId,
-    string ExternalId,
-    string City
-);
-
 /// <summary>
 /// Several DTOs of one row written to several targets as one unit, with a database-generated user id passed to the
 /// address, and a lookup over a two-part key.
@@ -185,14 +27,14 @@ public static class MultiTargetSample
         CancellationToken cancellationToken
     )
     {
-        await using var database =
-            await SampleDatabase<AppDbContext>.StartAsync(
-                options => new AppDbContext(options),
-                null,
-                cancellationToken);
+        await using var database = await SampleDatabase<AppDbContext>.StartAsync(
+            options => new AppDbContext(options),
+            null,
+            cancellationToken);
 
-        IDbContextFactory<AppDbContext> factory =
-            new SampleContextFactory<AppDbContext>(database.Options, options => new AppDbContext(options));
+        IDbContextFactory<AppDbContext> factory = new SampleContextFactory<AppDbContext>(
+            database.Options,
+            options => new AppDbContext(options));
 
         var csv = new CsvFormat(new CsvFormatOptions());
         var db = TabularDatabase.ForFactory(factory);

@@ -21,6 +21,12 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <PropertyGroup Label="CI and release isolation">
+    <!-- WHY: MSBuild evaluates properties in file order; the locked-mode condition below must already see this
+         value, or GITHUB_ACTIONS alone would not enable locked restores. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <PropertyGroup Label="Dependency restore and audit">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 
@@ -37,10 +43,6 @@
     <DokaNuGetAuditCodes>NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</DokaNuGetAuditCodes>
     <WarningsAsErrors Condition="'$(DokaAuditPipeline)' == 'true'">$(WarningsAsErrors);$(DokaNuGetAuditCodes)</WarningsAsErrors>
     <WarningsNotAsErrors Condition="'$(DokaAuditPipeline)' != 'true'">$(WarningsNotAsErrors);$(DokaNuGetAuditCodes)</WarningsNotAsErrors>
-  </PropertyGroup>
-
-  <PropertyGroup Label="CI and release isolation">
-    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <PropertyGroup Label="Project defaults">

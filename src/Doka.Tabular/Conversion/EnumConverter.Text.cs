@@ -41,9 +41,8 @@ internal sealed partial class EnumConverter
         {
             var end = rest.IndexOf(_separator);
             var component = (end < 0
-                    ? rest
-                    : rest[..end])
-                .Trim(" \t");
+                ? rest
+                : rest[..end]).Trim(" \t");
 
             if (!component.IsEmpty)
             {

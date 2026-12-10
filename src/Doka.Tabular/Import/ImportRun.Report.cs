@@ -18,13 +18,12 @@ internal sealed partial class ImportRun<TItem>
             || (_written?.Errors.Count ?? 0) > 0);
 
         var status = new ImportStatusFacts(
-                Canceled: _canceled && _errors.Fatal is null,
-                Failed: _configurationFailed || ending.Aborted || _outcome.SchemaFailed,
-                GateStopped: _gateStop,
-                Skipped: _journal is { Decision: ImportJournalDecision.Skipped },
-                HadErrors: ending.DataFailed,
-                ErrorsFail: Strict)
-            .Decide();
+            Canceled: _canceled && _errors.Fatal is null,
+            Failed: _configurationFailed || ending.Aborted || _outcome.SchemaFailed,
+            GateStopped: _gateStop,
+            Skipped: _journal is { Decision: ImportJournalDecision.Skipped },
+            HadErrors: ending.DataFailed,
+            ErrorsFail: Strict).Decide();
 
         AddDuplicateError();
         var (items, imported) = Items(ending);

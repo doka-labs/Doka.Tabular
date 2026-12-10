@@ -33,7 +33,7 @@ internal sealed class SpillBuffer : IAsyncDisposable
         return ValueTask.CompletedTask;
     }
 
-    public async ValueTask WriteAsync(
+    public async Task WriteAsync(
         ReadOnlyMemory<byte> data,
         CancellationToken cancellationToken
     )
@@ -76,7 +76,7 @@ internal sealed class SpillBuffer : IAsyncDisposable
     /// Opens a read-only, seekable view at position 0 that the call releases itself; the file stays with the cleanup of
     /// the call, which reports a failed delete.
     /// </summary>
-    public ValueTask<Stream> CompleteAsync(
+    public Task<Stream> CompleteAsync(
         CancellationToken cancellationToken
     ) => OpenAsync(null, cancellationToken);
 
@@ -84,12 +84,12 @@ internal sealed class SpillBuffer : IAsyncDisposable
     /// Opens a read-only, seekable view at position 0 that outlives the call; the file leaves the cleanup of the call,
     /// and <paramref name="cleanupFailed" /> runs when disposing the view cannot delete it.
     /// </summary>
-    public ValueTask<Stream> HandOverAsync(
+    public Task<Stream> HandOverAsync(
         Action cleanupFailed,
         CancellationToken cancellationToken
     ) => OpenAsync(cleanupFailed, cancellationToken);
 
-    private async ValueTask<Stream> OpenAsync(
+    private async Task<Stream> OpenAsync(
         Action? cleanupFailed,
         CancellationToken cancellationToken
     )
@@ -116,12 +116,7 @@ internal sealed class SpillBuffer : IAsyncDisposable
         _memory = null;
 
         return new OwnedReadStream(
-            new MemoryStream(
-                memory.GetBuffer(),
-                0,
-                (int)memory.Length,
-                writable: false,
-                publiclyVisible: true),
+            new MemoryStream(memory.GetBuffer(), 0, (int)memory.Length, writable: false, publiclyVisible: true),
             null,
             null);
     }

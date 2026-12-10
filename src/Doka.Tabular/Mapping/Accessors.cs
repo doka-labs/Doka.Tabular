@@ -4,17 +4,6 @@ using System.Reflection;
 
 namespace Doka.Tabular;
 
-/// <summary>Reads a property path of a root object; an absent intermediate object sets <paramref name="missing" />.</summary>
-internal delegate TValue PathReader<out TValue>(
-    object? root,
-    out bool missing
-);
-
-/// <summary>Creates a record from the member slots of a node.</summary>
-internal delegate object RecordCreator(
-    ValueSlot[] slots
-);
-
 /// <summary>
 /// Typed accessors compiled once per shape and kept for the lifetime of the process, so a record or a field is never
 /// read, written, or created through reflection per row.
@@ -44,9 +33,7 @@ internal static class Accessors
     )
     {
         var slots = Expression.Parameter(typeof(ValueSlot[]), "slots");
-        var parameters = rule
-            .Method
-            .GetParameters();
+        var parameters = rule.Method.GetParameters();
 
         var arguments = new Expression[members.Count];
         for (var index = 0; index < members.Count; index++)
@@ -79,8 +66,8 @@ internal static class Accessors
         var root = Expression.Parameter(typeof(object), "root");
         var missing = Expression.Parameter(typeof(bool).MakeByRefType(), "missing");
         var result = Expression.Label(typeof(TValue), "result");
-        var body = new List<Expression> { Expression.Assign(missing, Expression.Constant(false)) };
-        var variables = new List<ParameterExpression>();
+        List<Expression> body = [Expression.Assign(missing, Expression.Constant(false))];
+        List<ParameterExpression> variables = [];
 
         // WHY: Every step reads a variable, so each property getter runs once; only the objects that own a property
         // are checked for null, as the value of the last property may itself be null.
@@ -238,10 +225,3 @@ internal static class Accessors
         }
     }
 }
-
-/// <summary>One constructor argument: a member slot, or the default value of an optional parameter.</summary>
-internal sealed record CreatorArgument(
-    int? Slot,
-    Type? SlotType,
-    object? DefaultValue
-);

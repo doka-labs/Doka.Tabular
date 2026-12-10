@@ -10,7 +10,7 @@ public sealed partial class ConversionTests
         .SignificantDigitsRounding(1, MidpointRounding.ToZero));
 
     [Fact]
-    public async Task BinaryUnderflowToZero_IsAnErrorAlsoWithRounding()
+    public async Task ImportAsync_BinaryUnderflowToZero_IsAnErrorAlsoWithRounding()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "1e-400", Map<double>(c => c.Rounding(2)));
@@ -20,7 +20,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NativeUnderflowToZero_IsAnErrorAlsoWithRounding()
+    public async Task ImportAsync_NativeUnderflowToZero_IsAnErrorAlsoWithRounding()
     {
         // Act
         var report = await ReadAsync(TabularType.Excel, 1e-100, Map<float>(c => c.Rounding(2)));
@@ -30,7 +30,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task RoundingToZero_OfARepresentableValue_IsZero()
+    public async Task ImportAsync_RoundingToZeroOfARepresentableValue_IsZero()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "0.001", Map<double>(c => c.Rounding(2)));
@@ -40,7 +40,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task NativeOverflow_IsAnErrorAlsoWithRounding()
+    public async Task ImportAsync_NativeOverflow_IsAnErrorAlsoWithRounding()
     {
         // Arrange
         // WHY: 66000 is above Half.MaxValue 65504; rounding the source to one digit would give a representable 60000.
@@ -55,14 +55,14 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ExportRoundingBeyondTheRange_IsARangeError(
+    public async Task ExportAsync_ExportRoundingBeyondTheRange_IsARangeError(
         TabularType type
     )
     {
         // Act
         // WHY: Half.MaxValue 65504 rounded to one significant digit is 70000, above the range of Half.
         var (report, _) = await Export.ExportAsync(
-            new[] { new Value<Half>(Half.MaxValue) },
+            [new Value<Half>(Half.MaxValue)],
             Map<Half>(c => c.SignificantDigitsRounding(1)),
             type,
             Token);
@@ -72,7 +72,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task FieldCulture_IsFrozenForTheCallAndCurrentForTheNext()
+    public async Task ExportAsync_FieldCulture_IsFrozenForTheCallAndCurrentForTheNext()
     {
         // Arrange
         var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
@@ -81,7 +81,7 @@ public sealed partial class ConversionTests
         // Act
         // WHY: The change takes effect only between calls, so the changing call and the next one form one action.
         var (_, first) = await CsvInstance.ExportAsync(ChangingSeparator(culture), map, Token);
-        var (_, second) = await CsvInstance.ExportAsync(new[] { new Value<decimal>(1.5m) }, map, Token);
+        var (_, second) = await CsvInstance.ExportAsync([new Value<decimal>(1.5m)], map, Token);
 
         // Assert
         Assert.Equal([["1.5"], ["1.5"]], Cells(TabularType.Csv, first!));
@@ -100,22 +100,21 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task SubnormalDouble_IsNoNativeExcelNumber()
+    public async Task ExportAsync_SubnormalDouble_IsNoNativeExcelNumber()
     {
         // Act
-        var (report, _) = await ExcelInstance.ExportAsync(new[] { new Value<double>(1e-320) }, Map<double>(), Token);
+        var (report, _) = await ExcelInstance.ExportAsync([new Value<double>(1e-320)], Map<double>(), Token);
 
         // Assert
         Assert.Equal(TabularErrorCodes.Conversion.OutOfRange, report.FatalError?.Code);
     }
 
     [Fact]
-    public async Task SmallestNormalRangeDouble_ReadsBackFromExcel()
+    public async Task ExportAsync_SmallestNormalRangeDouble_ReadsBackFromExcel()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (export, file) =
-            await ExcelInstance.ExportAsync(new[] { new Value<double>(2.3e-308) }, Map<double>(), Token);
+        var (export, file) = await ExcelInstance.ExportAsync([new Value<double>(2.3e-308)], Map<double>(), Token);
 
         var report = await ExcelInstance.ImportAsync(file!, Map<double>(), Token);
 
@@ -128,7 +127,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DoubleRounding_StartsAtTheBinaryValue()
+    public async Task ImportAsync_DoubleRounding_StartsAtTheBinaryValue()
     {
         // Act
         // WHY: The double nearest to 2.675 is slightly below it, so rounding to two decimals gives 2.67 as on export.
@@ -141,14 +140,14 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData("F9", true)]
     [InlineData("F0", false)]
-    public async Task FloatExportFormat_IsAcceptedWhenItReadsBackToTheSameFloat(
+    public async Task ExportAsync_FloatExportFormat_IsAcceptedWhenItReadsBackToTheSameFloat(
         string format,
         bool accepted
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<float>(0.1f) },
+            [new Value<float>(0.1f)],
             Map<float>(c => c.ExportFormat(format)),
             new MemoryStream(),
             Token);
@@ -158,11 +157,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Float_WithAnExportFormat_IsFormattedWithItsOwnPrecision()
+    public async Task ExportAsync_FloatWithAnExportFormat_IsFormattedWithItsOwnPrecision()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<float>(0.1f) },
+            [new Value<float>(0.1f)],
             Map<float>(c => c.ExportFormat("F1")),
             new MemoryStream(),
             Token);
@@ -172,12 +171,12 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Float_ReadsBackFromExcelWithItsOwnPrecision()
+    public async Task ExportAsync_Float_ReadsBackFromExcelWithItsOwnPrecision()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (export, file) = await ExcelInstance.ExportAsync(
-            new[] { new Value<float>(0.1f), new Value<float>(1.2f) },
+            [new Value<float>(0.1f), new Value<float>(1.2f)],
             Map<float>(),
             Token);
 
@@ -192,7 +191,7 @@ public sealed partial class ConversionTests
     [InlineData("79228162514264337593543950336")]
     [InlineData("-79228162514264337593543950335.5")]
     [InlineData("1e29")]
-    public async Task DecimalAboveTheRange_StaysARangeErrorWithRounding(
+    public async Task ImportAsync_DecimalAboveTheRange_StaysARangeErrorWithRounding(
         string text
     )
     {
@@ -204,7 +203,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DecimalMaximum_IsRoundedToOneSignificantDigit()
+    public async Task ImportAsync_DecimalMaximum_IsRoundedToOneSignificantDigit()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "79228162514264337593543950335", s_oneDigitDecimal);
@@ -214,11 +213,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task DecimalRoundingBeyondTheRange_IsAnError()
+    public async Task ExportAsync_DecimalRoundingBeyondTheRange_IsAnError()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<decimal>(decimal.MaxValue) },
+            [new Value<decimal>(decimal.MaxValue)],
             Map<decimal>(c => c.SignificantDigitsRounding(1)),
             new MemoryStream(),
             Token);
@@ -228,7 +227,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task Guid_WithTrimDisabled_RejectsSurroundingSpaces()
+    public async Task ImportAsync_GuidWithTrimDisabled_RejectsSurroundingSpaces()
     {
         // Act
         var report = await ReadAsync(

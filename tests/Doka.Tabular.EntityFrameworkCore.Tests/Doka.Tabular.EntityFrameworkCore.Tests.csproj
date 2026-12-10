@@ -17,6 +17,10 @@
     <Compile Update="DestinationOverloadTests.*.cs">
       <DependentUpon>DestinationOverloadTests.cs</DependentUpon>
     </Compile>
+
+    <Compile Update="JournalWindowTests.*.cs">
+      <DependentUpon>JournalWindowTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

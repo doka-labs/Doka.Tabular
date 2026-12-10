@@ -46,7 +46,7 @@ public sealed partial class EnumTests
     };
 
     [Fact]
-    public void FlagsSeparatorInsideAMemberName_IsAConfigurationError()
+    public void Build_FlagsSeparatorInsideAMemberName_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => Map<Joined>(c => c.FlagsSeparator('_')));
@@ -56,7 +56,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task AnotherFlagsSeparator_WritesTheMemberName()
+    public async Task ExportAsync_AnotherFlagsSeparator_WritesTheMemberName()
     {
         // Act
         var (_, text) = await ExportTextAsync(TabularType.Csv, Joined.Read_Write, PipedJoined());
@@ -66,7 +66,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task AnotherFlagsSeparator_ReadsTheMemberName()
+    public async Task ImportAsync_AnotherFlagsSeparator_ReadsTheMemberName()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "Read_Write", PipedJoined());
@@ -80,7 +80,7 @@ public sealed partial class EnumTests
         .ExportMemberName());
 
     [Fact]
-    public async Task KeyFunctionOfANormalEnum_IsAskedOnlyForTheDeclaredValuesOnImport()
+    public async Task ImportAsync_KeyFunctionOfANormalEnum_IsAskedOnlyForTheDeclaredValuesOnImport()
     {
         // Act
         var report = await CsvInstance.ImportAsync(
@@ -98,11 +98,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task KeyFunctionOfANormalEnum_IsAskedOnlyForTheDeclaredValuesOnExport()
+    public async Task ExportAsync_KeyFunctionOfANormalEnum_IsAskedOnlyForTheDeclaredValuesOnExport()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<OrderBy>(1, OrderBy.Ascending) },
+            [new Value<OrderBy>(1, OrderBy.Ascending)],
             s_declaredKeys,
             new MemoryStream(),
             new CsvExportOptions { Translations = s_upDown },
@@ -113,12 +113,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void CollidingTexts_NameBothValues()
+    public void Build_CollidingTexts_NameBothValues()
     {
         // Act
         var error = Assert.Single(
-            Assert
-                .Throws<TabularConfigurationException>(() => Map<Colliding>())
+            Assert.Throws<TabularConfigurationException>(() => Map<Colliding>())
                 .Errors);
 
         // Assert
@@ -126,15 +125,14 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void NumberShapedText_OfAnotherValue_NamesBothValuesInTheMessage()
+    public void Build_NumberShapedTextOfAnotherValue_NamesBothValuesInTheMessage()
     {
         // Act
         var exception = Record.Exception(() => Map<Numbered>(c => c.AllowNumericInput()));
 
         // Assert
         var message = Assert.Single(
-                Assert
-                    .IsType<TabularConfigurationException>(exception)
+                Assert.IsType<TabularConfigurationException>(exception)
                     .Errors)
             .Message;
 
@@ -143,15 +141,14 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void NumberShapedText_OfANumberWithoutMember_NamesTheNumberAndTheValue()
+    public void Build_NumberShapedTextOfANumberWithoutMember_NamesTheNumberAndTheValue()
     {
         // Act
         var exception = Record.Exception(() => Map<FarNumbered>(c => c.AllowNumericInput()));
 
         // Assert
         var message = Assert.Single(
-                Assert
-                    .IsType<TabularConfigurationException>(exception)
+                Assert.IsType<TabularConfigurationException>(exception)
                     .Errors)
             .Message;
 

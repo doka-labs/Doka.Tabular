@@ -23,7 +23,7 @@ public sealed partial class JournalWindowTests
     [InlineData(Entry.CsvImport)]
     [InlineData(Entry.WorkbookImport)]
     [InlineData(Entry.Export)]
-    public async Task ThrowingCompletionFunction_IsLoggedAndTracedAsAnError(
+    public async Task ExportAsync_ThrowingCompletionFunction_IsLoggedAndTracedAsAnError(
         Entry entry
     )
     {
@@ -32,7 +32,7 @@ public sealed partial class JournalWindowTests
         var journal = TabularJournal.ForFactory(database.Plain);
         var logger = new LevelRecorder();
         var diagnostics = new TabularDiagnosticsOptions { LoggerFactory = logger };
-        var activities = new List<Activity>();
+        List<Activity> activities = [];
         using var listener = new ActivityListener();
         listener.ShouldListenTo = source => source.Name == TabularDiagnostics.ActivitySourceName;
         listener.Sample = (ref _) => ActivitySamplingResult.AllDataAndRecorded;
@@ -91,8 +91,11 @@ public sealed partial class JournalWindowTests
 
             if (entry == Entry.CsvImport)
             {
-                var report = await new CsvFormat(new CsvFormatOptions { Diagnostics = diagnostics })
-                    .ImportAsync(TestMaps.Csv("1,a@example.org,Ada"), TestMaps.Users, target, Token);
+                var report = await new CsvFormat(new CsvFormatOptions { Diagnostics = diagnostics }).ImportAsync(
+                    TestMaps.Csv("1,a@example.org,Ada"),
+                    TestMaps.Users,
+                    target,
+                    Token);
 
                 return (report.Status, report.Errors, report.Diagnostics.OperationId);
             }
@@ -120,7 +123,7 @@ public sealed partial class JournalWindowTests
                     });
 
             var report = await new CsvFormat(new CsvFormatOptions { Diagnostics = diagnostics }).ExportAsync(
-                new[] { new UserDto(1, "a@example.org", "Ada") },
+                [new UserDto(1, "a@example.org", "Ada")],
                 TestMaps.Users,
                 target,
                 Token);

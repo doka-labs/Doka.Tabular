@@ -202,7 +202,7 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
     [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
     private async Task<ImportPlan<TItem>?> PrepareAsync()
     {
-        var configuration = new List<TabularError>(_preconditions);
+        List<TabularError> configuration = [.. _preconditions];
         if (_input.Problem is { } inputProblem)
         {
             configuration.Add(inputProblem);
@@ -214,11 +214,7 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         {
             var preparation = await _sink
                 .PrepareAsync(
-                    new ImportSinkStart(
-                        _settings.Strategy,
-                        false,
-                        _scope.OperationId,
-                        _scope.Time),
+                    new ImportSinkStart(_settings.Strategy, false, _scope.OperationId, _scope.Time),
                     _cancellationToken)
                 .ConfigureAwait(false);
 
@@ -376,17 +372,13 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
             ? []
             : _outcome.Valid;
 
-        if (rows.Count == 0
-            && Strict)
+        if (rows.Count == 0 && Strict)
         {
             return;
         }
 
         _written = await sink
-            .WriteAsync(
-                rows,
-                new ImportSinkWrite(_settings.Strategy, _outcome.Aborted, true),
-                _cancellationToken)
+            .WriteAsync(rows, new ImportSinkWrite(_settings.Strategy, _outcome.Aborted, true), _cancellationToken)
             .ConfigureAwait(false);
 
         // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.

@@ -54,6 +54,8 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
 
     public bool MissingIsStructural => false;
 
+    // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
+    // Task vs 25,308 KB with ValueTask for this contract (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET 10.0.16).
     public async ValueTask<RecordReadResult> ReadAsync(
         CancellationToken cancellationToken
     )
@@ -98,6 +100,9 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
         }
     }
 
+    // WHY: ValueTask; reads complete synchronously per row. FormatImportBenchmarks xlsx-medium (100,000 rows) allocated
+    // 187,938 KB with Task vs 88,723 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET
+    // 10.0.16).
     private async ValueTask<RecordReadResult> ReadRowAsync(
         CancellationToken cancellationToken
     )

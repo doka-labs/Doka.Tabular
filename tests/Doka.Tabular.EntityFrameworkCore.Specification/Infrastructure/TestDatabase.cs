@@ -17,10 +17,8 @@ public abstract class TestDatabase : IAsyncDisposable
         params IInterceptor[] interceptors
     ) => new OptionsContextFactory(
         new DbContextOptionsBuilder<TabularTestContext>(
-                Assert
-                    .IsType<OptionsContextFactory>(Factory)
-                    .Options)
-            .AddInterceptors(interceptors)
+                Assert.IsType<OptionsContextFactory>(Factory)
+                    .Options).AddInterceptors(interceptors)
             .Options);
 
     public async Task<TabularTestContext> ContextAsync()

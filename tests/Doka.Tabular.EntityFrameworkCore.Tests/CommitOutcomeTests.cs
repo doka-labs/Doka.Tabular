@@ -16,15 +16,14 @@ public sealed class CommitOutcomeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task FailureAfterThePhysicalCommit_IsAnUncertainOutcome(
+    public async Task ImportAsync_FailureAfterThePhysicalCommit_IsAnUncertainOutcome(
         bool databaseError
     )
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -55,15 +54,14 @@ public sealed class CommitOutcomeTests
     [Theory]
     [InlineData(ImportStrategy.Strict)]
     [InlineData(ImportStrategy.Partial)]
-    public async Task CancellationDuringTheLastStatement_CommitsNothing(
+    public async Task ImportAsync_CancellationDuringTheLastStatement_CommitsNothing(
         ImportStrategy strategy
     )
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -93,13 +91,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task CancellationInARejectedLastRow_CommitsNothing()
+    public async Task ImportAsync_CancellationInARejectedLastRow_CommitsNothing()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var options = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var options = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(options))
@@ -147,13 +144,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task AssignedOperationCanceledExceptionOfCreate_IsARowError()
+    public async Task ImportAsync_AssignedOperationCanceledExceptionOfCreate_IsARowError()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var options = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var options = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(options))
@@ -188,13 +184,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task DatabaseErrorOfTheCommit_IsAnUncertainOutcomeAlsoWhenNothingWasCommitted()
+    public async Task ImportAsync_DatabaseErrorOfTheCommit_IsAnUncertainOutcomeAlsoWhenNothingWasCommitted()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -225,13 +220,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task FailingReleaseOfTheTransaction_KeepsTheConfirmedCommit()
+    public async Task ImportAsync_FailingReleaseOfTheTransaction_KeepsTheConfirmedCommit()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -259,13 +253,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task FailingReleaseOfTheTransaction_KeepsTheUnknownCommit()
+    public async Task ImportAsync_FailingReleaseOfTheTransaction_KeepsTheUnknownCommit()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -295,13 +288,12 @@ public sealed class CommitOutcomeTests
     }
 
     [Fact]
-    public async Task FailingReleaseAfterTheCommitOfAStrictWorkbook_KeepsEverySheet()
+    public async Task ImportAsync_FailingReleaseAfterTheCommitOfAStrictWorkbook_KeepsEverySheet()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var plain = new DbContextOptionsBuilder<TabularTestContext>()
-            .UseSqlite(connection)
+        var plain = new DbContextOptionsBuilder<TabularTestContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new TabularTestContext(plain))
@@ -381,8 +373,7 @@ public sealed class CommitOutcomeTests
     {
         public ThrowingReleaseFactory(
             RelationalTransactionFactoryDependencies dependencies
-        )
-            : base(dependencies) { }
+        ) : base(dependencies) { }
 
         public override RelationalTransaction Create(
             IRelationalConnection connection,
@@ -410,8 +401,7 @@ public sealed class CommitOutcomeTests
             IDiagnosticsLogger<DbLoggerCategory.Database.Transaction> logger,
             bool transactionOwned,
             ISqlGenerationHelper sqlGenerationHelper
-        )
-            : base(connection, transaction, transactionId, logger, transactionOwned, sqlGenerationHelper) { }
+        ) : base(connection, transaction, transactionId, logger, transactionOwned, sqlGenerationHelper) { }
 
         public override Task CommitAsync(
             CancellationToken cancellationToken = default

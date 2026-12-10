@@ -73,7 +73,7 @@ public sealed partial class TimeTests
         TabularMap<Value<T>>? map = null
     )
     {
-        var (report, file) = await CsvInstance.ExportAsync(new[] { new Value<T>(1, value) }, map ?? Map<T>(), Token);
+        var (report, file) = await CsvInstance.ExportAsync([new Value<T>(1, value)], map ?? Map<T>(), Token);
 
         return (report, file is null
             ? null
@@ -95,7 +95,7 @@ public sealed partial class TimeTests
     [InlineData("2024-04-01", null)]
     [InlineData("01.04.2024", null)]
     [InlineData("01.04.2024", "dd.MM.yyyy")]
-    public async Task DateOnly_UnderGermanCulture_ReadsIsoCultureAndFixedFormatTexts(
+    public async Task ImportAsync_DateOnlyUnderGermanCulture_ReadsIsoCultureAndFixedFormatTexts(
         string text,
         string? format
     )
@@ -118,7 +118,7 @@ public sealed partial class TimeTests
     [InlineData("31.04.2024", "dd.MM.yyyy")]
     [InlineData("03/04/2024", null)]
     [InlineData("01.04.24", null)]
-    public async Task DateOnly_UnderGermanCulture_RejectsOtherTexts(
+    public async Task ImportAsync_DateOnlyUnderGermanCulture_RejectsOtherTexts(
         string text,
         string? format
     )
@@ -136,7 +136,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateOnly_UnderBritishCulture_ReadsDayBeforeMonth()
+    public async Task ImportAsync_DateOnlyUnderBritishCulture_ReadsDayBeforeMonth()
     {
         // Act
         var report = await ReadAsync<DateOnly>("03/04/2024", null, CultureInfo.GetCultureInfo("en-GB"), null);
@@ -146,7 +146,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public void DateOnly_WithATwoDigitYearFormat_FailsAtBuild()
+    public void Build_DateOnlyWithATwoDigitYearFormat_Fails()
     {
         // Act
         var exception = Record.Exception(() => Map<DateOnly>(c => c.Format("dd.MM.yy")));
@@ -156,7 +156,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTime_WithAnOffset_IsReadAsUtc()
+    public async Task ImportAsync_DateTimeWithAnOffset_IsReadAsUtc()
     {
         // Act
         var report = await ReadAsync<DateTime>("2024-04-01T14:30:00+02:00", null, null, null);
@@ -167,7 +167,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTime_WithANegativeOffset_IsReadAsUtc()
+    public async Task ImportAsync_DateTimeWithANegativeOffset_IsReadAsUtc()
     {
         // Act
         var report = await ReadAsync<DateTime>("2024-04-01T14:30:00-05:30", null, null, null);
@@ -178,7 +178,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeOffset_WithANegativeOffset_KeepsTheOffsetOfTheText()
+    public async Task ImportAsync_DateTimeOffsetWithANegativeOffset_KeepsTheOffsetOfTheText()
     {
         // Act
         var report = await ReadAsync<DateTimeOffset>("2024-04-01T14:30:00-05:30", null, null, null);
@@ -197,7 +197,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeOffset_KeepsTheOffsetOfTheText()
+    public async Task ImportAsync_DateTimeOffset_KeepsTheOffsetOfTheText()
     {
         // Act
         var report = await ReadAsync<DateTimeOffset>("2024-04-01T14:30:00+02:00", null, null, null);
@@ -219,7 +219,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTime_WithoutAnOffset_StaysUnspecified()
+    public async Task ImportAsync_DateTimeWithoutAnOffset_StaysUnspecified()
     {
         // Act
         var report = await ReadAsync<DateTime>("2024-04-01T08:30:00", null, null, null);
@@ -232,7 +232,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeOffset_WithoutAnOffsetOrFileTimeZone_IsRejected()
+    public async Task ImportAsync_DateTimeOffsetWithoutAnOffsetOrFileTimeZone_IsRejected()
     {
         // Act
         var report = await ReadAsync<DateTimeOffset>("2024-04-01T08:30:00", null, null, null);
@@ -242,7 +242,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task FileTimeZone_ResolvesLocalText()
+    public async Task ImportAsync_FileTimeZone_ResolvesLocalText()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c.FileTimeZone(s_berlin));
@@ -264,7 +264,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task FileTimeZone_WritesLocalTime()
+    public async Task ExportAsync_FileTimeZone_WritesLocalTime()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c.FileTimeZone(s_berlin));
@@ -286,7 +286,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task FileTimeZone_ReadsItsOwnTextBack()
+    public async Task ExportAsync_FileTimeZone_ReadsItsOwnTextBack()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c.FileTimeZone(s_berlin));
@@ -320,7 +320,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ShiftInvalidTime_WithANegativeDaylightDelta_MovesForwardByTheGap()
+    public async Task ImportAsync_ShiftInvalidTimeWithANegativeDaylightDelta_MovesForwardByTheGap()
     {
         // Arrange
         // WHY: With a negative delta the gap lies at the end of daylight time: 02:00 to 03:00 on 1 November.
@@ -363,7 +363,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("2024-03-31T02:30:00")]
     [InlineData("2024-10-27T02:30:00")]
-    public async Task DaylightSavingGapOrOverlap_WithoutARule_IsRejected(
+    public async Task ImportAsync_DaylightSavingGapOrOverlapWithoutARule_IsRejected(
         string text
     )
     {
@@ -375,7 +375,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DaylightSavingGap_WithShiftInvalidTime_MovesForwardByTheGap()
+    public async Task ImportAsync_DaylightSavingGapWithShiftInvalidTime_MovesForwardByTheGap()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c
@@ -401,7 +401,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData(AmbiguousTimeResolution.Earlier, 2)]
     [InlineData(AmbiguousTimeResolution.Later, 1)]
-    public async Task DaylightSavingOverlap_WithAResolution_TakesTheChosenOffset(
+    public async Task ImportAsync_DaylightSavingOverlapWithAResolution_TakesTheChosenOffset(
         AmbiguousTimeResolution resolution,
         int offsetHours
     )
@@ -428,7 +428,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task LocalDateTime_FailsTheExport()
+    public async Task ExportAsync_LocalDateTime_FailsTheExport()
     {
         // Arrange
         var local = new DateTime(
@@ -442,7 +442,7 @@ public sealed partial class TimeTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<DateTime>(1, local) },
+            [new Value<DateTime>(1, local)],
             Map<DateTime>(),
             new MemoryStream(),
             Token);
@@ -452,12 +452,12 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task Csv_KeepsUtcAndUnspecifiedDateTimes()
+    public async Task ExportAsync_UtcAndUnspecifiedDateTimesInCsv_AreKept()
     {
         // Arrange
-        var rows = new[]
-        {
-            new Value<DateTime>(
+        Value<DateTime>[] rows =
+        [
+            new(
                 1,
                 new DateTime(
                     2024,
@@ -467,8 +467,8 @@ public sealed partial class TimeTests
                     0,
                     0,
                     DateTimeKind.Utc)),
-            new Value<DateTime>(2, new DateTime(2024, 4, 1, 8, 0, 0)),
-        };
+            new(2, new DateTime(2024, 4, 1, 8, 0, 0)),
+        ];
 
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
@@ -480,7 +480,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UtcDateTime_InExcelWithoutUtcColumn_FailsTheExport()
+    public async Task ExportAsync_UtcDateTimeInExcelWithoutUtcColumn_FailsTheExport()
     {
         // Arrange
         var utc = new DateTime(
@@ -494,7 +494,7 @@ public sealed partial class TimeTests
 
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<DateTime>(1, utc) },
+            [new Value<DateTime>(1, utc)],
             Map<DateTime>(),
             new MemoryStream(),
             Token);
@@ -506,7 +506,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("10:00:00.1235")]
     [InlineData("10:00:00.1245")]
-    public async Task TimeRounding_ToMilliseconds_UsesTheMidpointRule(
+    public async Task ImportAsync_TimeRoundingToMilliseconds_UsesTheMidpointRule(
         string text
     )
     {
@@ -518,7 +518,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeRounding_CarriesIntoTheNextDay()
+    public async Task ImportAsync_DateTimeRounding_CarriesIntoTheNextDay()
     {
         // Act
         var report = await ReadAsync(
@@ -532,7 +532,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task TimeRounding_PastMidnight_IsRejected()
+    public async Task ImportAsync_TimeRoundingPastMidnight_IsRejected()
     {
         // Act
         var report = await ReadAsync(
@@ -549,7 +549,7 @@ public sealed partial class TimeTests
     [InlineData(59d, false, "1900-02-28")]
     [InlineData(61d, false, "1900-03-01")]
     [InlineData(0d, true, "1904-01-01")]
-    public async Task ExcelSerials_Follow1900And1904Systems(
+    public async Task ImportAsync_ExcelSerials_Follow1900And1904Systems(
         double serial,
         bool date1904,
         string expected
@@ -563,7 +563,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ExcelSerial60_TheNonexistent29February1900_IsRejectedAsADate()
+    public async Task ImportAsync_ExcelSerial60TheNonexistent29February1900_IsRejectedAsADate()
     {
         // Act
         var report = await ReadAsync<DateOnly>(null, null, null, Serial(60));
@@ -573,7 +573,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ExcelSerial60_TheNonexistent29February1900_IsRejectedAsADateTime()
+    public async Task ImportAsync_ExcelSerial60TheNonexistent29February1900_IsRejectedAsADateTime()
     {
         // Act
         var report = await ReadAsync<DateTime>(null, null, null, Serial(60.5));
@@ -583,7 +583,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ExcelSerialZero_IsMidnight()
+    public async Task ImportAsync_ExcelSerialZero_IsMidnight()
     {
         // Act
         var report = await ReadAsync<TimeOnly>(null, null, null, Serial(0));
@@ -593,7 +593,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ExcelSerialZero_IsAnEmptyDuration()
+    public async Task ImportAsync_ExcelSerialZero_IsAnEmptyDuration()
     {
         // Act
         var report = await ReadAsync<TimeSpan>(null, null, null, Serial(0));
@@ -603,7 +603,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithoutDateFormat_IsRejectedByDefault()
+    public async Task ImportAsync_SerialWithoutDateFormat_IsRejectedByDefault()
     {
         // Act
         var report = await ReadAsync<DateOnly>(null, null, null, Serial(45292, dateFormat: false));
@@ -613,7 +613,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithoutDateFormat_IsReadWhenSerialNumbersAreAllowed()
+    public async Task ImportAsync_SerialWithoutDateFormat_IsReadWhenSerialNumbersAreAllowed()
     {
         // Act
         var report = await ReadAsync(
@@ -627,7 +627,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithDateFormat_IsADate()
+    public async Task ImportAsync_SerialWithDateFormat_IsADate()
     {
         // Act
         var report = await ReadAsync<DateOnly>(null, null, null, Serial(45292));
@@ -637,7 +637,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithATime_IsRejectedAsADate()
+    public async Task ImportAsync_SerialWithATime_IsRejectedAsADate()
     {
         // Act
         var report = await ReadAsync<DateOnly>(null, null, null, Serial(45292.5));
@@ -647,11 +647,12 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithATime_IsADateThroughAConversionOfDateTime()
+    public async Task ImportAsync_SerialWithATime_IsADateThroughAConversionOfDateTime()
     {
         // Arrange
-        var converted = Map<DateOnly>(c
-            => c.Convert(read: DateOnly.FromDateTime, write: date => date.ToDateTime(TimeOnly.MinValue)));
+        var converted = Map<DateOnly>(c => c.Convert(
+            read: DateOnly.FromDateTime,
+            write: date => date.ToDateTime(TimeOnly.MinValue)));
 
         // Act
         var report = await ReadAsync(null, converted, null, Serial(45292.5));
@@ -661,7 +662,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SerialWithADate_IsRejectedAsATime()
+    public async Task ImportAsync_SerialWithADate_IsRejectedAsATime()
     {
         // Act
         var report = await ReadAsync<TimeOnly>(null, null, null, Serial(45292.5));
@@ -671,11 +672,11 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeOffset_InExcel_IsAnIsoTextCell()
+    public async Task ExportAsync_DateTimeOffsetInExcel_IsAnIsoTextCell()
     {
         // Act
         var (_, file) = await ExcelInstance.ExportAsync(
-            new[] { new Value<DateTimeOffset>(1, s_offsetValue) },
+            [new Value<DateTimeOffset>(1, s_offsetValue)],
             Map<DateTimeOffset>(),
             Token);
 
@@ -684,12 +685,12 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeOffset_InExcel_ReadsBackWithItsOffset()
+    public async Task ExportAsync_DateTimeOffsetInExcel_ReadsBackWithItsOffset()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await ExcelInstance.ExportAsync(
-            new[] { new Value<DateTimeOffset>(1, s_offsetValue) },
+            [new Value<DateTimeOffset>(1, s_offsetValue)],
             Map<DateTimeOffset>(),
             Token);
 
@@ -705,7 +706,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("yyyy-MM-dd'T'HH:mm:ssK")]
     [InlineData("o")]
-    public async Task UtcDateTimeWithKOrO_WritesZ(
+    public async Task ExportAsync_UtcDateTimeWithKOrO_WritesZ(
         string format
     )
     {
@@ -720,7 +721,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("yyyy-MM-dd'T'HH:mm:ssK")]
     [InlineData("o")]
-    public async Task UtcDateTimeWithKOrO_ReadsBackAsUtc(
+    public async Task ExportAsync_UtcDateTimeWithKOrO_ReadsBackAsUtc(
         string format
     )
     {
@@ -740,7 +741,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("yyyy-MM-dd'T'HH:mm:ssK")]
     [InlineData("o")]
-    public async Task UtcTextWithKOrO_IsAnOffsetOfZero(
+    public async Task ImportAsync_UtcTextWithKOrO_IsAnOffsetOfZero(
         string format
     )
     {
@@ -775,7 +776,7 @@ public sealed partial class TimeTests
     [InlineData(ExcelDurationUnit.Days, "[h]:mm:ss;\\-0.0000", true)]
     [InlineData(ExcelDurationUnit.Days, "[>=0][h]:mm:ss;[<0]-0.0000", false)]
     [InlineData(ExcelDurationUnit.Days, "\"a;b\"[h]:mm", false)]
-    public async Task NegativeDurationWithAnExplicitExcelFormat_IsAnErrorOnlyForADateOrTimeFormat(
+    public async Task ExportAsync_NegativeDurationWithAnExplicitExcelFormat_IsAnErrorOnlyForADateOrTimeFormat(
         ExcelDurationUnit unit,
         string format,
         bool written
@@ -788,7 +789,7 @@ public sealed partial class TimeTests
 
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<TimeSpan>(1, TimeSpan.FromMinutes(-90)) },
+            [new Value<TimeSpan>(1, TimeSpan.FromMinutes(-90))],
             map,
             new MemoryStream(),
             Token);
@@ -802,11 +803,11 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task Duration_InExcel_IsWrittenInDaysByDefault()
+    public async Task ExportAsync_DurationInExcel_IsWrittenInDaysByDefault()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<TimeSpan>(1, TimeSpan.FromHours(27)) },
+            [new Value<TimeSpan>(1, TimeSpan.FromHours(27))],
             Map<TimeSpan>(),
             Token);
 
@@ -815,7 +816,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task Duration_InExcel_IsWrittenInTheChosenUnit()
+    public async Task ExportAsync_DurationInExcel_IsWrittenInTheChosenUnit()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(s_durations, s_hours, Token);
@@ -828,7 +829,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task Duration_InExcel_ReadsBackInTheChosenUnit()
+    public async Task ExportAsync_DurationInExcel_ReadsBackInTheChosenUnit()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
@@ -840,11 +841,11 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task NegativeDuration_InExcelDays_FailsTheExportAtItsRow()
+    public async Task ExportAsync_NegativeDurationInExcelDays_FailsTheExportAtItsRow()
     {
         // Act
         var report = await ExcelInstance.ExportAsync(
-            new[] { new Value<TimeSpan>(1, TimeSpan.FromMinutes(-90)) },
+            [new Value<TimeSpan>(1, TimeSpan.FromMinutes(-90))],
             Map<TimeSpan>(),
             new MemoryStream(),
             Token);
@@ -855,7 +856,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SubMillisecondTime_ReadsBackFromText()
+    public async Task ExportAsync_SubMillisecondTime_ReadsBackFromText()
     {
         // Arrange
         var precise = new TimeOnly(10, 0, 0).Add(TimeSpan.FromTicks(1234));
@@ -870,7 +871,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task SecondsHiddenByTheExcelFormat_ReadBack()
+    public async Task ExportAsync_SecondsHiddenByTheExcelFormat_ReadBack()
     {
         // Arrange
         var halfSecond = new DateTime(
@@ -886,7 +887,7 @@ public sealed partial class TimeTests
 
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (_, file) = await ExcelInstance.ExportAsync(new[] { new Value<DateTime>(1, halfSecond) }, map, Token);
+        var (_, file) = await ExcelInstance.ExportAsync([new Value<DateTime>(1, halfSecond)], map, Token);
         var report = await ExcelInstance.ImportAsync(file!, map, Token);
 
         // Assert

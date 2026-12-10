@@ -164,7 +164,7 @@ internal sealed partial class WriteSession
     }
 
     /// <summary>Releases one sink; the last one rolls back what is still open and disposes an own context.</summary>
-    public async ValueTask ReleaseAsync()
+    public async Task ReleaseAsync()
     {
         if (--_users > 0)
         {
@@ -201,8 +201,7 @@ internal sealed partial class WriteSession
 
     private async Task ReleaseTransactionAsync()
     {
-        if (_transaction is null
-            || Joined)
+        if (_transaction is null || Joined)
         {
             return;
         }

@@ -5,7 +5,7 @@ public sealed class ProfileInputTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Formats), MemberType = typeof(ProfileRuns))]
-    public async Task Input_AndExpectedResult_AreReproducible(
+    public async Task PrepareAsync_InputAndExpectedResult_AreReproducible(
         string id
     )
     {

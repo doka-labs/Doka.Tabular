@@ -6,7 +6,7 @@ public abstract partial class ImportSpecification
     [Theory]
     [InlineData(Failure.CommitThrowsAfterwards, 4)]
     [InlineData(Failure.CommitRejected, 2)]
-    public async Task Partial_FailedCommitOfAGroup_IsUncertainAndKeepsTheConfirmedGroups(
+    public async Task ImportAsync_PartialFailedCommitOfAGroup_IsUncertainAndKeepsTheConfirmedGroups(
         Failure failure,
         int stored
     )
@@ -48,7 +48,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Strict_CancellationBeforeTheEnd_StoresNothing()
+    public async Task ImportAsync_StrictCancellationBeforeTheEnd_StoresNothing()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);

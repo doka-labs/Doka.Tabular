@@ -1,19 +1,20 @@
 name: doka-tabular
 
-# Database servers for running the samples and checking results by hand, one
-# profile per stage of database-images.Dockerfile. The tests do not use this
-# file; they start their servers with Testcontainers. Ports listen on
-# 127.0.0.1 only, the credentials are local defaults that an environment
-# variable overrides, and the data stays in a named volume until
-# "docker compose down --volumes".
+# WHY: This file is the one place that pins the database images. Tests, samples and benchmarks read the
+#      image of a service as data; each service name is a test target. Pin the multi-platform index digest
+#      so arm64 and amd64 hosts resolve the same image. A service names its image directly: a container then
+#      reports the pinned reference, and no locally built image is left behind.
+#
+# The servers are for running the samples against an existing server and for checking results by hand.
+# Start a server by its service name, for example "docker compose up -d mariadb123"; a bare "up" starts
+# every server. The services have no profiles, so "docker compose down --volumes" removes every container
+# and volume of the project. The tests do not start these services; they start their own servers with
+# Testcontainers. Ports listen on 127.0.0.1 only, and the credentials are local defaults that an
+# environment variable overrides.
 
 services:
   mariadb1011:
-    profiles: [mariadb1011]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mariadb1011
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
     # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
@@ -34,11 +35,9 @@ services:
       start_period: 40s
 
   mariadb114:
-    profiles: [mariadb114]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mariadb114
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MARIADB_DATABASE: "${TABULAR_DEV_DATABASE:-tabular}"
@@ -57,11 +56,9 @@ services:
       start_period: 40s
 
   mariadb118:
-    profiles: [mariadb118]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mariadb118
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MARIADB_DATABASE: "${TABULAR_DEV_DATABASE:-tabular}"
@@ -80,11 +77,9 @@ services:
       start_period: 40s
 
   mariadb123:
-    profiles: [mariadb123]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mariadb123
+    image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MARIADB_DATABASE: "${TABULAR_DEV_DATABASE:-tabular}"
@@ -103,11 +98,9 @@ services:
       start_period: 40s
 
   mysql84:
-    profiles: [mysql84]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mysql84
+    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${TABULAR_DEV_DATABASE:-tabular}"
@@ -126,11 +119,9 @@ services:
       start_period: 40s
 
   mysql97:
-    profiles: [mysql97]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mysql97
+    image: mysql:9.7.4@sha256:b0007ee20ed1ad58819dda860ec0c5959bb649f2bcfaf5f772ba568a7b950afb
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${TABULAR_DEV_DATABASE:-tabular}"
@@ -149,11 +140,7 @@ services:
       start_period: 40s
 
   postgres:
-    profiles: [postgres]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: postgres
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
       POSTGRES_DB: "${TABULAR_DEV_DATABASE:-tabular}"
       POSTGRES_USER: "${TABULAR_DEV_USER:-tabular}"

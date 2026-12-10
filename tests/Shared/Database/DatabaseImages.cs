@@ -13,21 +13,25 @@ using System.Reflection;
 namespace Doka.Tabular.Testing;
 
 /// <summary>
-/// Reads the digest-pinned image references from the image manifest that the linking project embeds under the
-/// logical name <c>Tabular.TestImages</c>.
+/// Reads the digest-pinned image references from <c>docker/compose.yml</c>, which the linking project embeds under
+/// the logical name <c>Tabular.TestImages</c>.
 /// </summary>
 internal static class DatabaseImages
 {
+    private const string ServiceIndent = "  ";
+    private const string ImageKey = "    image: ";
+
     public static string Get(
-        string stage
+        string service
     )
     {
         using var stream = Assembly
                 .GetExecutingAssembly()
                 .GetManifestResourceStream("Tabular.TestImages")
-            ?? throw new InvalidOperationException("The embedded image manifest is missing.");
+            ?? throw new InvalidOperationException("The embedded compose file is missing.");
 
         using var reader = new StreamReader(stream);
+        string? current = null;
 
         // ReSharper disable once MethodHasAsyncOverload
         // WHY: Fixture setup reads a tiny embedded resource once before any asynchronous work.
@@ -35,18 +39,24 @@ internal static class DatabaseImages
             .ReadToEnd()
             .Split('\n'))
         {
-            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts is ["FROM", var image, "AS", var name]
-                && name == stage)
+            var text = line.TrimEnd('\r');
+            if (text.StartsWith(ServiceIndent, StringComparison.Ordinal)
+                && !text.StartsWith(ServiceIndent + " ", StringComparison.Ordinal)
+                && text.EndsWith(':'))
             {
-                return image;
+                current = text[ServiceIndent.Length..^1];
+            }
+            else if (current == service
+                && text.StartsWith(ImageKey, StringComparison.Ordinal))
+            {
+                return text[ImageKey.Length..];
             }
         }
 
-        throw new InvalidOperationException($"The image manifest has no stage {stage}.");
+        throw new InvalidOperationException($"docker/compose.yml pins no image for the service {service}.");
     }
 
-    /// <summary>Returns the version of an image reference such as <c>mariadb:12.3.3@sha256:...</c>.</summary>
+    /// <summary>Returns the version of an image reference such as <c>mariadb:12.3.4@sha256:...</c>.</summary>
     public static Version VersionOf(
         string image
     ) => Version.Parse(

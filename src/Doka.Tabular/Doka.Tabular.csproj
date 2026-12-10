@@ -3,6 +3,7 @@
   <PropertyGroup>
     <RootNamespace>Doka.Tabular</RootNamespace>
     <Description>Typed CSV and Excel import and export with immutable column maps, without third-party libraries.</Description>
+    <PackageTags>csv;excel;xlsx;import;export;tabular</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,8 +20,20 @@
       <DependentUpon>CsvRecordSource.cs</DependentUpon>
     </Compile>
 
+    <Compile Update="Conversion/DecimalText.*.cs">
+      <DependentUpon>DecimalText.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="Conversion/EnumConverter.*.cs">
       <DependentUpon>EnumConverter.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Conversion/NumberRules.*.cs">
+      <DependentUpon>NumberRules.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="Conversion/TimeConverterBase.*.cs">
+      <DependentUpon>TimeConverterBase.cs</DependentUpon>
     </Compile>
 
     <Compile Update="Excel/ExcelFormat.*.cs">

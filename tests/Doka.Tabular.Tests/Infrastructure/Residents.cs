@@ -12,9 +12,7 @@ internal sealed record Resident(
 
 /// <summary>A source record of a row export map, holding one resident.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-internal sealed record ResidentRow(
-    Resident Resident
-);
+internal sealed record ResidentRow(Resident Resident);
 
 /// <summary>The maps and records every overload test shares.</summary>
 internal static class Residents

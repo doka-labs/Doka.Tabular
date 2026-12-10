@@ -5,7 +5,7 @@ public sealed class ProfileImportTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Formats), MemberType = typeof(ProfileRuns))]
-    public async Task Import_ReturnsTheExpectedRecordsAndErrors(
+    public async Task ImportAsync_Profile_ReturnsTheExpectedRecordsAndErrors(
         string id
     )
     {

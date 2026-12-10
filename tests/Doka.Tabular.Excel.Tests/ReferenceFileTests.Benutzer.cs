@@ -32,7 +32,7 @@ public sealed partial class ReferenceFileTests
 
     [Theory]
     [MemberData(nameof(BenutzerFiles))]
-    public async Task R01ToR03_Benutzer_ReadsEveryCellTypeWithTheSameDiagnostics(
+    public async Task ImportAsync_R01ToR03Benutzer_ReadsEveryCellTypeWithTheSameDiagnostics(
         ReferenceSet set,
         string number,
         string fileName
@@ -62,7 +62,7 @@ public sealed partial class ReferenceFileTests
 
     [Theory]
     [MemberData(nameof(BenutzerFiles))]
-    public async Task R01ToR03_Benutzer_ReadsTheSameValues(
+    public async Task ImportAsync_R01ToR03Benutzer_ReadsTheSameValues(
         ReferenceSet set,
         string number,
         string fileName
@@ -82,7 +82,7 @@ public sealed partial class ReferenceFileTests
     [InlineData("R01", "R01-transitional.xlsx")]
     [InlineData("R02", "R02-strict.xlsx")]
     [InlineData("R03", "R03-macro.xlsm")]
-    public async Task R01ToR03_MacEnglishWithoutTheDataCulture_RejectsTheGermanDateText(
+    public async Task ImportAsync_R01ToR03MacEnglishWithoutTheDataCulture_RejectsTheGermanDateText(
         string number,
         string fileName
     )
@@ -103,7 +103,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R03_Macro_LeavesTheFileUnchanged(
+    public async Task ImportAsync_R03Macro_LeavesTheFileUnchanged(
         ReferenceSet set
     )
     {
@@ -121,7 +121,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R03_Macro_WithAnExpectedXlsx_IsAFormatMismatch(
+    public async Task ImportAsync_R03MacroWithAnExpectedXlsx_IsAFormatMismatch(
         ReferenceSet set
     )
     {
@@ -145,7 +145,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R03_Macro_NeverRuns(
+    public async Task ImportAsync_R03Macro_NeverRuns(
         ReferenceSet set
     )
     {
@@ -218,8 +218,7 @@ public sealed partial class ReferenceFileTests
     {
         var all = values.Items!.ToDictionary(item => item.Id);
         Assert.Equal(
-            ("Ærøskøbing Ödön 😀", 1000000000000000m, false, new DateOnly(2000, 2, 29), "00000",
-                "1234567890123456"),
+            ("Ærøskøbing Ödön 😀", 1000000000000000m, false, new DateOnly(2000, 2, 29), "00000", "1234567890123456"),
             (all[2].Name, all[2].Betrag!.Value, all[2].Aktiv!.Value, all[2].Geburtsdatum!.Value, all[2].Postleitzahl,
                 all[2].Kundennummer));
 
@@ -232,15 +231,14 @@ public sealed partial class ReferenceFileTests
             (all[4].Name, all[4].Geburtsdatum!.Value, all[4].Dauer!.Value, all[4].Kundennummer));
 
         Assert.Equal(
-            ("Formeltext", true, new DateOnly(2020, 6, 18), new TimeOnly(12, 0),
-                new DateTime(
-                    2024,
-                    4,
-                    1,
-                    12,
-                    30,
-                    0,
-                    DateTimeKind.Utc), TimeSpan.FromHours(-12), "<tag>&amp;\"'"),
+            ("Formeltext", true, new DateOnly(2020, 6, 18), new TimeOnly(12, 0), new DateTime(
+                2024,
+                4,
+                1,
+                12,
+                30,
+                0,
+                DateTimeKind.Utc), TimeSpan.FromHours(-12), "<tag>&amp;\"'"),
             (all[5].Name, all[5].Aktiv!.Value, all[5].Geburtsdatum!.Value, all[5].Uhrzeit!.Value,
                 all[5].Zeitpunkt!.Value, all[5].Dauer!.Value, all[5].Bemerkung));
     }

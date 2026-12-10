@@ -9,8 +9,7 @@ public sealed class TabularConfigurationException : Exception
     /// <exception cref="ArgumentException"><paramref name="errors" /> is empty.</exception>
     public TabularConfigurationException(
         IReadOnlyList<TabularError> errors
-    )
-        : base(BuildMessage(errors))
+    ) : base(BuildMessage(errors))
     {
         if (errors.Count == 0)
         {

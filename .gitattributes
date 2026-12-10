@@ -12,3 +12,7 @@
 *.xlsm binary
 *.xlsb binary
 *.xls binary
+
+# WHY: Package icons are PNG images; declare them binary instead of relying on content detection or a global
+# attributes file.
+*.png binary

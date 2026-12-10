@@ -13,5 +13,152 @@
       "minimumBranchPercent": 81
     }
   ],
-  "criticalClasses": []
+  "criticalClasses": [
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Csv.CharReader",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadRecordAsync>d__18",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadQuotedTextAsync>d__31",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 89
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Csv.CsvTableWriter",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 89
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.DecimalText",
+      "minimumLinePercent": 93,
+      "minimumBranchPercent": 83
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.NumberRules",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 82
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelPackage",
+      "minimumLinePercent": 86,
+      "minimumBranchPercent": 73
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelPackage/<ReadContentTypesAsync>d__46",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelPackage/SharedStringTable/<TakeAsync>d__10",
+      "minimumLinePercent": 70,
+      "minimumBranchPercent": 85
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelSheetSource",
+      "minimumLinePercent": 90,
+      "minimumBranchPercent": 88
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelSheetSource/<ReadRowCellsAsync>d__40",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 92
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExcelSheetWriter",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 88
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.ExpansionBudget",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.Excel.WorkbookImportRun",
+      "minimumLinePercent": 85,
+      "minimumBranchPercent": 77
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.ErrorCollector",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.FieldReader`3",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.ImportEngine",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 93
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.ImportRun`1",
+      "minimumLinePercent": 88,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.TableOutcome`1",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.Tabular",
+      "name": "Doka.Tabular.PreparedInput/<CreateAsync>d__13",
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.Tabular.EntityFrameworkCore",
+      "name": "Doka.Tabular.EntityFrameworkCore.WriteSession",
+      "minimumLinePercent": 88,
+      "minimumBranchPercent": 79
+    },
+    {
+      "assembly": "Doka.Tabular.EntityFrameworkCore",
+      "name": "Doka.Tabular.EntityFrameworkCore.WriteSession/<WriteRowsAsync>d__66",
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 94
+    },
+    {
+      "assembly": "Doka.Tabular.EntityFrameworkCore",
+      "name": "Doka.Tabular.EntityFrameworkCore.WriteSink`1/<WriteAsync>d__19",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 85
+    },
+    {
+      "assembly": "Doka.Tabular.EntityFrameworkCore",
+      "name": "Doka.Tabular.EntityFrameworkCore.ImportJournalRun",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 90
+    }
+  ],
+  "patch": null,
+  "regression": null
 }

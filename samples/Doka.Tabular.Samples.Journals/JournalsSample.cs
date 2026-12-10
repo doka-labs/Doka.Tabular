@@ -1,114 +1,6 @@
-using System.Data.Common;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Doka.Tabular.Samples.Journals;
-
-public sealed class Customer
-{
-    public long Id { get; init; }
-
-    public int Number { get; init; }
-
-    public string Name { get; init; } = string.Empty;
-}
-
-public sealed class AppDbContext : DbContext
-{
-    public AppDbContext(
-        DbContextOptions<AppDbContext> options
-    )
-        : base(options) { }
-
-    public DbSet<Customer> Customers => Set<Customer>();
-
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    )
-    {
-        modelBuilder
-            .Entity<Customer>()
-            .HasIndex(customer => customer.Number)
-            .IsUnique();
-
-        modelBuilder
-            .Entity<Customer>()
-            .Property(customer => customer.Name)
-            .HasMaxLength(80);
-    }
-}
-
-public sealed record CustomerDto(
-    int Number,
-    string Name
-);
-
-/// <summary>A storage adapter in a directory; it uses the export id as file id, so deletion can find the file.</summary>
-public sealed class DirectoryFileStore : ITabularFileStore
-{
-    private readonly string _directory;
-
-    public DirectoryFileStore(
-        string directory
-    )
-    {
-        _directory = directory;
-    }
-
-    public async Task<TabularStoredFile> SaveAsync(
-        TabularFileWriteRequest request,
-        Stream content,
-        CancellationToken cancellationToken
-    )
-    {
-        await using var target = File.Create(PathFor(request.ExportId));
-        await content.CopyToAsync(target, cancellationToken);
-
-        return new TabularStoredFile(request.ExportId, request.ExportId, request.ByteSize, request.Sha256);
-    }
-
-    public Task DeleteAsync(
-        Guid exportId,
-        CancellationToken cancellationToken
-    )
-    {
-        // File.Delete succeeds for a missing file, which the contract requires.
-        File.Delete(PathFor(exportId));
-
-        return Task.CompletedTask;
-    }
-
-    /// <summary>Opens a stored file for a download; the caller disposes the stream.</summary>
-    public Stream OpenRead(
-        Guid fileId
-    ) => File.OpenRead(PathFor(fileId));
-
-    private string PathFor(
-        Guid id
-    ) => Path.Combine(_directory, id.ToString("N"));
-}
-
-/// <summary>Stands in for a connection lost during the commit: the server rolls back, the import cannot know it.</summary>
-public sealed class LoseConnectionOnCommit : DbTransactionInterceptor
-{
-    public override async ValueTask<InterceptionResult> TransactionCommittingAsync(
-        DbTransaction transaction,
-        TransactionEventData eventData,
-        InterceptionResult result,
-        CancellationToken cancellationToken = default
-    )
-    {
-        await transaction.Connection!.CloseAsync();
-
-        throw new ConnectionLostException();
-    }
-}
-
-public sealed class ConnectionLostException : DbException
-{
-    public ConnectionLostException()
-        : base("The connection was lost during the commit.") { }
-}
 
 /// <summary>
 /// The optional journals: an import protected against duplicate files, clearing an unresolved import, a stored export
@@ -118,7 +10,7 @@ public static class JournalsSample
 {
     private static readonly TabularMap<CustomerDto> s_map = TabularMap
         .For<CustomerDto>()
-        .Column(x => x.Number, index: 0, configure: c => c.Header("Nummer"))
+        .Column(x => x.Number, index: 0, configure: c => c.Header("Number"))
         .Column(x => x.Name, index: 1, configure: c => c.Header("Name"))
         .Build();
 
@@ -134,8 +26,9 @@ public static class JournalsSample
             options => options.UseTabularJournal(journal => journal.TablePrefix = "App_"),
             cancellationToken);
 
-        IDbContextFactory<AppDbContext> factory =
-            new SampleContextFactory<AppDbContext>(database.Options, options => new AppDbContext(options));
+        IDbContextFactory<AppDbContext> factory = new SampleContextFactory<AppDbContext>(
+            database.Options,
+            options => new AppDbContext(options));
 
         var time = new FakeTimeProvider(
             new DateTimeOffset(
@@ -166,8 +59,9 @@ public static class JournalsSample
         CancellationToken cancellationToken
     )
     {
-        var completed = new List<string>();
-        foreach (var fileName in new[] { "customers.csv", "customers-copy.csv" })
+        List<string> completed = [];
+        string[] fileNames = ["customers.csv", "customers-copy.csv"];
+        foreach (var fileName in fileNames)
         {
             var destination = TabularDatabase
                 .ForFactory(factory)
@@ -221,8 +115,7 @@ public static class JournalsSample
     )
     {
         var lossy = new SampleContextFactory<AppDbContext>(
-            new DbContextOptionsBuilder<AppDbContext>(options)
-                .AddInterceptors(new LoseConnectionOnCommit())
+            new DbContextOptionsBuilder<AppDbContext>(options).AddInterceptors(new LoseConnectionOnCommit())
                 .Options,
             created => new AppDbContext(created));
 
@@ -283,7 +176,7 @@ public static class JournalsSample
             var store = new DirectoryFileStore(directory);
             Guid? exportId = null;
             var target = TabularFileTarget
-                .To(store, fileName: "Kunden.csv")
+                .To(store, fileName: "Customers.csv")
                 .WithRetention(TimeSpan.FromDays(7))
                 .WithExportLog(
                     journal,

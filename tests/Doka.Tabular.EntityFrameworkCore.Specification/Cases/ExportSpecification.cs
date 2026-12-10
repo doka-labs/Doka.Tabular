@@ -33,7 +33,7 @@ public abstract class ExportSpecification
 
     [Theory]
     [MemberData(nameof(TypesAndShapes))]
-    public async Task EveryQueryShape_ExportsAndRunsOnlyAsynchronously(
+    public async Task ExportAsync_EveryQueryShape_ExportsAndRunsOnlyAsynchronously(
         TabularType type,
         string shape
     )
@@ -64,7 +64,7 @@ public abstract class ExportSpecification
     [Theory]
     [InlineData(TabularType.Csv)]
     [InlineData(TabularType.Excel)]
-    public async Task Query_WritesOnlyItsFilteredRows(
+    public async Task ExportAsync_Query_WritesOnlyItsFilteredRows(
         TabularType type
     )
     {
@@ -85,7 +85,7 @@ public abstract class ExportSpecification
     }
 
     [Fact]
-    public async Task AsyncSequenceOfAQuery_GivesTheSameFileAsTheQuery()
+    public async Task ExportAsync_AsyncSequenceOfAQuery_GivesTheSameFileAsTheQuery()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);

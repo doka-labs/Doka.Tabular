@@ -73,9 +73,7 @@ public sealed class ExcelRejectedRecordTests
                 Import = new ExcelImportOptions { IncludeRejectedRecordLocations = formatDefault },
             });
 
-        var input = Workbook(
-            ("First", [["A", "x"], ["B", 2]]),
-            ("Second", [["C", 1], ["D", "y"], ["E", "z"]]));
+        var input = Workbook(("First", [["A", "x"], ["B", 2]]), ("Second", [["C", 1], ["D", "y"], ["E", "z"]]));
 
         var definition = ExcelImport.Create();
         var first = definition.Add(TabularSheetName.Create("First"), s_map);

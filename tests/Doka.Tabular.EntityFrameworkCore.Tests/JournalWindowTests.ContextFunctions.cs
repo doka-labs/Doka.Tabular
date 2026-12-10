@@ -10,7 +10,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Tests;
 public sealed partial class JournalWindowTests
 {
     [Fact]
-    public async Task DatabaseOfAContextFunction_ImportsAndDisposesItsContexts()
+    public async Task ImportAsync_DatabaseOfAContextFunction_ImportsAndDisposesItsContexts()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -28,7 +28,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task DatabaseOfAContextFunction_GetsTheTokenOfTheCall()
+    public async Task ImportAsync_DatabaseOfAContextFunction_GetsTheTokenOfTheCall()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -51,7 +51,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task FailingContextFunctionOfTheDatabase_IsAFailedWriteNotAnEscapedException(
+    public async Task ImportAsync_FailingContextFunctionOfTheDatabase_IsAFailedWriteNotAnEscapedException(
         bool faulted
     )
     {
@@ -68,7 +68,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task JournalOfAContextFunction_DetectsTheRepeatedFileAndDisposesItsContexts()
+    public async Task ImportAsync_JournalOfAContextFunction_DetectsTheRepeatedFileAndDisposesItsContexts()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -84,7 +84,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task JournalOfAContextFunction_GetsTheTokenOfTheCall()
+    public async Task RecoverImportAsync_JournalOfAContextFunction_GetsTheTokenOfTheCall()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -105,7 +105,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task FailingContextFunctionOfTheJournal_ReturnsAFailedResult(
+    public async Task RecoverImportAsync_FailingContextFunctionOfTheJournal_ReturnsAFailedResult(
         bool faulted
     )
     {
@@ -124,7 +124,7 @@ public sealed partial class JournalWindowTests
     [InlineData("database function")]
     [InlineData("journal factory")]
     [InlineData("journal function")]
-    public void NullContextSource_IsRejectedByItsName(
+    public void ForFactory_NullContextSource_IsRejectedByItsName(
         string overload
     )
     {

@@ -8,7 +8,7 @@ public sealed partial class MapConstructionTests
     [InlineData("int?")]
     [InlineData("cast")]
     [InlineData("nullable cast")]
-    public void ColumnTypeOtherThanThePropertyType_IsAConfigurationError(
+    public void Build_ColumnTypeOtherThanThePropertyType_IsAConfigurationError(
         string kind
     )
     {
@@ -40,7 +40,7 @@ public sealed partial class MapConstructionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ColumnOfThePropertyTypeOrWithConvert_Builds(
+    public void Build_ColumnOfThePropertyTypeOrWithConvert_Succeeds(
         bool converted
     )
     {

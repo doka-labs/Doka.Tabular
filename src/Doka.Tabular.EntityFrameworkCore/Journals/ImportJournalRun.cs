@@ -142,7 +142,7 @@ internal sealed partial class ImportJournalRun : IImportEvidence
             return [];
         }
 
-        var errors = new List<TabularError>();
+        List<TabularError> errors = [];
         var saved = false;
         try
         {

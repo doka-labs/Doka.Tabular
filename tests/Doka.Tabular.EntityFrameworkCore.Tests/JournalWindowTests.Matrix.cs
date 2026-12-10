@@ -45,7 +45,7 @@ public sealed partial class JournalWindowTests
 
     [Theory]
     [MemberData(nameof(JournalScenarios))]
-    public async Task ImportLog_FollowsEveryOutcome(
+    public async Task ImportAsync_ImportLog_FollowsEveryOutcome(
         bool workbook,
         ImportStrategy strategy,
         JournalEvent journalEvent
@@ -68,8 +68,7 @@ public sealed partial class JournalWindowTests
         var bytes = workbook
             ? (await WorkbookAsync(
                 [new UserDto(1, "u1@example.org", "U1"), new UserDto(2, "u2@example.org", "U2")],
-                [new UserDto(3, "u3@example.org", "U3")]))
-            .ToArray()
+                [new UserDto(3, "u3@example.org", "U3")])).ToArray()
             : ((MemoryStream)TestMaps.Csv([.. TestMaps.Rows(3)])).ToArray();
 
         // Act

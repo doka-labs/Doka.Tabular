@@ -9,7 +9,7 @@ public sealed partial class CsvStreamAndResourceTests
     [Theory]
     [InlineData(0, false)]
     [InlineData(-1, true)]
-    public async Task BufferedExport_AtTheBufferStaysInMemory_OneByteBeyondSpills(
+    public async Task ExportAsync_BufferedAtTheBuffer_StaysInMemoryAndSpillsOneByteBeyond(
         int bufferOffset,
         bool spills
     )
@@ -37,7 +37,7 @@ public sealed partial class CsvStreamAndResourceTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task BufferedExportWithoutSpill_AtTheBufferSucceeds_OneByteBeyondIsALimitError(
+    public async Task ExportAsync_BufferedWithoutSpillAtTheBuffer_SucceedsAndOneByteBeyondIsALimitError(
         int bufferOffset,
         bool succeeds
     )
@@ -72,7 +72,7 @@ public sealed partial class CsvStreamAndResourceTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task SpilledExport_AtTheTemporaryLimitSucceeds_OneByteBeyondIsALimitError(
+    public async Task ExportAsync_SpilledAtTheTemporaryLimit_SucceedsAndOneByteBeyondIsALimitError(
         int limitOffset,
         bool succeeds
     )

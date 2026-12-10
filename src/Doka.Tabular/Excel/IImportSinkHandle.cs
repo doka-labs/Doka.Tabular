@@ -25,11 +25,11 @@ internal interface IImportSinkHandle
     );
 
     /// <summary>Releases the own resources of the import before any completion callback.</summary>
-    ValueTask ReleaseAsync();
+    Task ReleaseAsync();
 
     Task<IReadOnlyList<TabularError>> FinishAsync(
         ImportReportData report
     );
 
-    ValueTask DisposeAsync();
+    Task DisposeAsync();
 }

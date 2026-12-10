@@ -4,7 +4,7 @@ namespace Doka.Tabular.Samples.Tests;
 public sealed class PackageReadmeExampleTests
 {
     [Fact]
-    public async Task ImportAndExport_WithANegativeStock_WritesAnXlsxWorkbook()
+    public async Task ImportAndExportAsync_WithANegativeStock_WritesAnXlsxWorkbook()
     {
         // Arrange
         using var source = new MemoryStream("A-01,12\nA-02,-1\nA-03,0"u8.ToArray());

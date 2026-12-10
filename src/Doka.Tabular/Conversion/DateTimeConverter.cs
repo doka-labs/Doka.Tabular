@@ -336,8 +336,7 @@ internal sealed class DateTimeConverter : TimestampConverterBase<DateTime>
         out ConversionFailure failure
     )
     {
-        var hasOffset = TimeFormatSpec
-            .Of(settings.TimeFormat!)
+        var hasOffset = TimeFormatSpec.Of(settings.TimeFormat!)
             .Offset;
 
         if (hasOffset != (typed.Kind == DateTimeKind.Utc))

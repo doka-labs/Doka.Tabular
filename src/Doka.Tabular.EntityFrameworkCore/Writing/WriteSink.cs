@@ -177,14 +177,14 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
         ? Task.FromResult<IReadOnlyList<TabularError>>([])
         : _journal.FinishAsync(report);
 
-    public ValueTask DisposeAsync() => ReleaseAsync();
+    public ValueTask DisposeAsync() => new(ReleaseAsync());
 
     /// <summary>Releases the share of this sink in the session once; the session counts its users.</summary>
-    public ValueTask ReleaseAsync()
+    public Task ReleaseAsync()
     {
         if (_released)
         {
-            return ValueTask.CompletedTask;
+            return Task.CompletedTask;
         }
 
         _released = true;

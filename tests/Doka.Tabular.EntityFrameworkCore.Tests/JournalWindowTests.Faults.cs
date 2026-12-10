@@ -13,7 +13,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Tests;
 public sealed partial class JournalWindowTests
 {
     [Fact]
-    public async Task UnexpectedExceptionOfAQueryAfterAConfirmedGroup_KeepsTheConfirmedRows()
+    public async Task ImportAsync_UnexpectedExceptionOfAQueryAfterAConfirmedGroup_KeepsTheConfirmedRows()
     {
         // Arrange
         var committed = new CommitSignal();
@@ -41,7 +41,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task UnexpectedExceptionOfTheContextFactory_IsAFailedWriteNotAnEscapedException()
+    public async Task ImportAsync_UnexpectedExceptionOfTheContextFactory_IsAFailedWriteNotAnEscapedException()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -60,7 +60,7 @@ public sealed partial class JournalWindowTests
     [InlineData("recover")]
     [InlineData("resolve")]
     [InlineData("delete export")]
-    public async Task JournalCallsWithAFailingContextFactory_ReturnAFailedResult(
+    public async Task RecoverImportAsync_EveryJournalCallWithAFailingContextFactory_ReturnsAFailedResult(
         string call
     )
     {
@@ -89,7 +89,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(60, false)]
     [InlineData(49, true)]
-    public async Task CompletionTimeoutOfTheImportLog_IsBoundedByTheTimerLimitBeforeTheData(
+    public async Task ImportAsync_CompletionTimeoutOfTheImportLog_IsBoundedByTheTimerLimitBeforeTheData(
         int days,
         bool accepted
     )
@@ -120,7 +120,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public void CompletionTimeoutOfTheExportLogBeyondTheTimerLimit_IsRejected()
+    public void WithExportLog_CompletionTimeoutBeyondTheTimerLimit_IsRejected()
     {
         // Arrange
         var journal = TabularJournal.ForFactory(new ThrowingFactory());
@@ -140,7 +140,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public void CompletionTimeoutOfTheExportLogWithinTheTimerLimit_IsAccepted()
+    public void WithExportLog_CompletionTimeoutWithinTheTimerLimit_IsAccepted()
     {
         // Arrange
         var journal = TabularJournal.ForFactory(new ThrowingFactory());
@@ -160,7 +160,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RetentionBeyondTheLatestDate_IsAConfigurationErrorBeforeTheFileIsStored()
+    public async Task ExportAsync_RetentionBeyondTheLatestDate_IsAConfigurationErrorBeforeTheFileIsStored()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -172,11 +172,7 @@ public sealed partial class JournalWindowTests
             .WithExportLog(journal, new TabularExportLogOptions { Scope = s_scope });
 
         // Act
-        var report = await s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
-            TestMaps.Users,
-            target,
-            Token);
+        var report = await s_csv.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
 
         // Assert
         await using var check = await database.PlainContextAsync();
@@ -192,7 +188,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(0, false)]
     [InlineData(3, true)]
-    public async Task RetentionThatPassesTheCheck_IsReadyEvenWhenTheClockMovedBeyondItsReachUntilReady(
+    public async Task ExportAsync_RetentionThatPassesTheCheck_IsReadyEvenWhenTheClockMovedBeyondItsReachUntilReady(
         int secondsUntilReady,
         bool capped
     )
@@ -216,7 +212,7 @@ public sealed partial class JournalWindowTests
 
         // Act
         var report = await new CsvFormat(new CsvFormatOptions { TimeProvider = time }).ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
+            [new UserDto(1, "a@example.org", "Ada")],
             TestMaps.Users,
             target,
             Token);
@@ -236,7 +232,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RecoveryInTheSameProcess_WhileTheInputIsHashed_SeesTheRunningImport()
+    public async Task ImportAsync_RecoveryInTheSameProcessWhileTheInputIsHashed_SeesTheRunningImport()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -271,7 +267,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RecoveryOfAnAttemptThatNeverEndedAndHoldsNoClaim_IsUnresolved()
+    public async Task RecoverImportAsync_AttemptThatNeverEndedAndHoldsNoClaim_IsUnresolved()
     {
         // Arrange
         var (database, journal, importId) = await AbandonedAttemptAsync();
@@ -287,7 +283,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ResolvingAnAbandonedAttemptWithNoChanges_EndsItsLog()
+    public async Task ResolveImportAsync_AbandonedAttemptWithNoChanges_EndsItsLog()
     {
         // Arrange
         var (database, journal, importId) = await AbandonedAttemptAsync();
@@ -314,7 +310,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task RecoveryOfAnAbandonedAttemptResolvedWithNoChanges_IsNoChanges()
+    public async Task RecoverImportAsync_AbandonedAttemptResolvedWithNoChanges_IsNoChanges()
     {
         // Arrange
         var (database, journal, importId) = await AbandonedAttemptAsync();
@@ -336,7 +332,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task ResolvingAnAbandonedAttemptAsImported_IsAConflict()
+    public async Task ResolveImportAsync_AbandonedAttemptAsImported_IsAConflict()
     {
         // Arrange
         var (database, journal, importId) = await AbandonedAttemptAsync();
@@ -357,7 +353,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task AbandonedAttemptResolvedWithNoChanges_IsDeletedWithTheEndedLogs()
+    public async Task DeleteImportLogsAsync_AbandonedAttemptResolvedWithNoChanges_IsDeletedWithTheEndedLogs()
     {
         // Arrange
         var (database, journal, importId) = await AbandonedAttemptAsync();
@@ -379,7 +375,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task AbandonedAttemptNotYetResolved_StaysForTheRecovery()
+    public async Task DeleteImportLogsAsync_AbandonedAttemptNotYetResolved_StaysForTheRecovery()
     {
         // Arrange
         var (database, journal, _) = await AbandonedAttemptAsync();
@@ -396,7 +392,7 @@ public sealed partial class JournalWindowTests
     [InlineData(Failure.CommitRejected, true, 1L)]
     [InlineData(Failure.CommitRejected, false, 0L)]
     [InlineData(Failure.CommitThrowsAfterwards, false, 1L)]
-    public async Task UncertainAttempt_IsDeletedOnlyOnceItsOutcomeIsSettled(
+    public async Task DeleteImportLogsAsync_UncertainAttempt_IsDeletedOnlyOnceItsOutcomeIsSettled(
         Failure failure,
         bool resolved,
         long expected
@@ -473,20 +469,31 @@ public sealed partial class JournalWindowTests
     }
 
     /// <summary>A file store whose save takes the given time on the clock of the export.</summary>
-    private sealed class AdvancingStore(
-        MemoryFileStore inner,
-        FakeTimeProvider time,
-        TimeSpan duration
-    ) : ITabularFileStore
+    private sealed class AdvancingStore : ITabularFileStore
     {
+        private readonly TimeSpan _duration;
+        private readonly MemoryFileStore _inner;
+        private readonly FakeTimeProvider _time;
+
+        public AdvancingStore(
+            MemoryFileStore inner,
+            FakeTimeProvider time,
+            TimeSpan duration
+        )
+        {
+            _inner = inner;
+            _time = time;
+            _duration = duration;
+        }
+
         public async Task<TabularStoredFile> SaveAsync(
             TabularFileWriteRequest request,
             Stream content,
             CancellationToken cancellationToken
         )
         {
-            var stored = await inner.SaveAsync(request, content, cancellationToken);
-            time.Advance(duration);
+            var stored = await _inner.SaveAsync(request, content, cancellationToken);
+            _time.Advance(_duration);
 
             return stored;
         }
@@ -494,7 +501,7 @@ public sealed partial class JournalWindowTests
         public Task DeleteAsync(
             Guid exportId,
             CancellationToken cancellationToken
-        ) => inner.DeleteAsync(exportId, cancellationToken);
+        ) => _inner.DeleteAsync(exportId, cancellationToken);
     }
 
     /// <summary>A stream that runs a callback before it hands out its first bytes.</summary>
@@ -505,8 +512,7 @@ public sealed partial class JournalWindowTests
         public ReadingStream(
             byte[] bytes,
             Func<Task> beforeFirstRead
-        )
-            : base(bytes)
+        ) : base(bytes)
         {
             _beforeFirstRead = beforeFirstRead;
         }

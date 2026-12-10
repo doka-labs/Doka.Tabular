@@ -11,7 +11,7 @@ namespace Doka.Tabular.EntityFrameworkCore.MySql.Tests;
 
 /// <summary>
 /// One MySQL or MariaDB container for the test assembly; every test case gets its own utf8mb4 database. The target
-/// is a stage of the image manifest, MariaDB 12.3 by default, changed with DOKA_TABULAR_MYSQL_TARGET.
+/// is a service of docker/compose.yml, MariaDB 12.3 by default, changed with DOKA_TABULAR_MYSQL_TARGET.
 /// </summary>
 public sealed class MySqlServer : ITestDatabaseProvider, IAsyncLifetime
 {
@@ -53,8 +53,8 @@ public sealed class MySqlServer : ITestDatabaseProvider, IAsyncLifetime
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
 
         // WHY: Only MariaDB has the variable; with it ON, writing a row changed after the snapshot rolls back the transaction.
-        ConcurrentChangeAbortsTransaction =
-            await reader.ReadAsync(TestContext.Current.CancellationToken) && reader.GetString(1) == "ON";
+        ConcurrentChangeAbortsTransaction = await reader.ReadAsync(TestContext.Current.CancellationToken)
+            && reader.GetString(1) == "ON";
     }
 
     public async ValueTask DisposeAsync()
@@ -102,30 +102,26 @@ public sealed class MySqlImportTests : ImportSpecification
 {
     public MySqlImportTests(
         MySqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class MySqlMultiTargetTests : MultiTargetSpecification
 {
     public MySqlMultiTargetTests(
         MySqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class MySqlJournalTests : JournalSpecification
 {
     public MySqlJournalTests(
         MySqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }
 
 public sealed class MySqlExportTests : ExportSpecification
 {
     public MySqlExportTests(
         MySqlServer server
-    )
-        : base(server) { }
+    ) : base(server) { }
 }

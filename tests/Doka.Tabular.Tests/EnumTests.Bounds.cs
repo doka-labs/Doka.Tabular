@@ -152,13 +152,14 @@ public sealed partial class EnumTests
         ["Int16"] =
             new BaseType<BoundedInt16, HighBitInt16>("-32768", "32767", "-32769", "32768", "-32768", wide: false),
         ["UInt16"] = new BaseType<BoundedUInt16, HighBitUInt16>("0", "65535", "-1", "65536", "32768", wide: false),
-        ["Int32"] = new BaseType<BoundedInt32, HighBitInt32>(
-            "-2147483648",
-            "2147483647",
-            "-2147483649",
-            "2147483648",
-            "-2147483648",
-            wide: false),
+        ["Int32"] =
+            new BaseType<BoundedInt32, HighBitInt32>(
+                "-2147483648",
+                "2147483647",
+                "-2147483649",
+                "2147483648",
+                "-2147483648",
+                wide: false),
         ["UInt32"] =
             new BaseType<BoundedUInt32, HighBitUInt32>(
                 "0",
@@ -211,7 +212,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndLimits))]
-    public async Task BaseTypeLimit_IsReadExactly(
+    public async Task ImportAsync_BaseTypeLimit_IsReadExactly(
         string baseType,
         TabularType type,
         string limit
@@ -229,7 +230,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndOutsideSides))]
-    public async Task NumberNextToABaseTypeLimit_IsARangeError(
+    public async Task ImportAsync_NumberNextToABaseTypeLimit_IsARangeError(
         string baseType,
         TabularType type,
         string side
@@ -250,7 +251,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndOneForms))]
-    public async Task PaddedNumberAndSecondName_AreReadAsTheSameMember(
+    public async Task ImportAsync_PaddedNumberAndSecondName_AreReadAsTheSameMember(
         string baseType,
         TabularType type,
         string text
@@ -268,7 +269,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndInvalidForms))]
-    public async Task NonPlainNumberForms_AreRejectedForEveryBaseType(
+    public async Task ImportAsync_NonPlainNumberForms_AreRejectedForEveryBaseType(
         string baseType,
         TabularType type,
         string text
@@ -284,7 +285,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndLimits))]
-    public async Task BaseTypeLimit_IsWrittenExactlyAsText(
+    public async Task ExportAsync_BaseTypeLimit_IsWrittenExactlyAsText(
         string baseType,
         TabularType type,
         string limit
@@ -302,7 +303,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypes))]
-    public async Task BaseTypeLimitsOfMoreThan15Digits_AreNoNativeExcelNumbers(
+    public async Task ExportAsync_BaseTypeLimitsOfMoreThan15Digits_AreNoNativeExcelNumbers(
         string baseType,
         TabularType type
     )
@@ -323,7 +324,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypesAndFlags))]
-    public async Task FlagsOfEveryBaseType_KeepTheHighestBit(
+    public async Task ImportAsync_FlagsOfEveryBaseType_KeepTheHighestBit(
         string baseType,
         TabularType type,
         string text
@@ -341,7 +342,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(BaseTypeNames))]
-    public async Task HighestFlagsBit_IsWrittenAsTheNumberOfTheBaseType(
+    public async Task ExportAsync_HighestFlagsBit_IsWrittenAsTheNumberOfTheBaseType(
         string baseType
     )
     {
@@ -382,27 +383,42 @@ public sealed partial class EnumTests
     );
 
     /// <summary>The limits of one base type, the texts the specification fixes, and the calls on its enums.</summary>
-    private abstract class BaseType(
-        string minText,
-        string maxText,
-        string belowText,
-        string aboveText,
-        string highText,
-        bool wide
-    )
+    private abstract class BaseType
     {
-        public string HighText => highText;
+        private readonly string _aboveText;
+        private readonly string _belowText;
+        private readonly string _maxText;
+        private readonly string _minText;
 
-        public bool Wide => wide;
+        protected BaseType(
+            string minText,
+            string maxText,
+            string belowText,
+            string aboveText,
+            string highText,
+            bool wide
+        )
+        {
+            _minText = minText;
+            _maxText = maxText;
+            _belowText = belowText;
+            _aboveText = aboveText;
+            HighText = highText;
+            Wide = wide;
+        }
+
+        public string HighText { get; }
+
+        public bool Wide { get; }
 
         public string Text(
             string name
         ) => name switch
         {
-            "Min" => minText,
-            "Max" => maxText,
-            "below" => belowText,
-            _ => aboveText,
+            "Min" => _minText,
+            "Max" => _maxText,
+            "below" => _belowText,
+            _ => _aboveText,
         };
 
         public abstract object Member(
@@ -437,14 +453,7 @@ public sealed partial class EnumTests
         );
     }
 
-    private sealed class BaseType<T, TFlags>(
-        string minText,
-        string maxText,
-        string belowText,
-        string aboveText,
-        string highText,
-        bool wide
-    ) : BaseType(minText, maxText, belowText, aboveText, highText, wide)
+    private sealed class BaseType<T, TFlags> : BaseType
         where T : struct, Enum
         where TFlags : struct, Enum
     {
@@ -460,6 +469,15 @@ public sealed partial class EnumTests
         private static readonly TabularMap<Value<TFlags>> s_flags = Map<TFlags>(c => c
             .AllowNumericInput()
             .ExportAsNumber());
+
+        public BaseType(
+            string minText,
+            string maxText,
+            string belowText,
+            string aboveText,
+            string highText,
+            bool wide
+        ) : base(minText, maxText, belowText, aboveText, highText, wide) { }
 
         public override object Member(
             string name
@@ -487,7 +505,7 @@ public sealed partial class EnumTests
         public override async Task<ReportStatus> ExportLimitsAsNumbersAsync(
             TabularType type
         ) => (await Export.ExportAsync(
-            new[] { new Value<T>(1, Enum.Parse<T>("Min")), new Value<T>(2, Enum.Parse<T>("Max")) },
+            [new Value<T>(1, Enum.Parse<T>("Min")), new Value<T>(2, Enum.Parse<T>("Max"))],
             s_numeric,
             type,
             Token)).Report.Status;
