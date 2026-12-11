@@ -74,7 +74,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R04_TwoSheets_WithoutName_IsAmbiguousAndNamesTheExistingSheets(
+    public async Task ImportAsync_R04TwoSheetsWithoutName_IsAmbiguousAndNamesTheExistingSheets(
         ReferenceSet set
     )
     {
@@ -94,7 +94,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R04_TwoSheets_ByName_ReadsTheNamedSheet(
+    public async Task ImportAsync_R04TwoSheetsByName_ReadsTheNamedSheet(
         ReferenceSet set
     )
     {
@@ -115,7 +115,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R04_TwoSheets_WithAMissingName_IsAMissingSheetThatNamesTheExistingSheets(
+    public async Task ImportAsync_R04TwoSheetsWithAMissingName_IsAMissingSheetThatNamesTheExistingSheets(
         ReferenceSet set
     )
     {
@@ -138,7 +138,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R05_ReadRange_UsesStartRowEndRowAndSkipsEmptyRows(
+    public async Task ImportAsync_R05ReadRange_UsesStartRowEndRowAndSkipsEmptyRows(
         ReferenceSet set
     )
     {
@@ -162,7 +162,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R05_ReadRange_WithoutEndRow_ReadsToTheLastRow(
+    public async Task ImportAsync_R05ReadRangeWithoutEndRow_ReadsToTheLastRow(
         ReferenceSet set
     )
     {
@@ -179,7 +179,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R05_ReadRange_ByIndexWithHeader_ReportsTheSameRowsAsByHeaderName(
+    public async Task ImportAsync_R05ReadRangeByIndexWithHeader_ReportsTheSameRowsAsByHeaderName(
         ReferenceSet set
     )
     {
@@ -218,7 +218,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R06_Visibility_ReadsAllRowsByDefault(
+    public async Task ImportAsync_R06Visibility_ReadsAllRowsByDefault(
         ReferenceSet set
     )
     {
@@ -236,7 +236,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R06_Visibility_VisibleRowsOnly_KeepsTheSheetRowNumbers(
+    public async Task ImportAsync_R06VisibilityVisibleRowsOnly_KeepsTheSheetRowNumbers(
         ReferenceSet set
     )
     {
@@ -254,7 +254,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R06_Visibility_StrictWithAnInvalidVisibleRow_Fails(
+    public async Task ImportAsync_R06VisibilityStrictWithAnInvalidVisibleRow_Fails(
         ReferenceSet set
     )
     {
@@ -279,7 +279,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R07_DateSystem1904_GivesTheSameValuesAs1900(
+    public async Task ImportAsync_R07DateSystem1904_GivesTheSameValuesAs1900(
         ReferenceSet set
     )
     {
@@ -293,8 +293,11 @@ public sealed partial class ReferenceFileTests
             .Build();
 
         // Act
-        var report =
-            await s_format.ImportAsync(path, map, PartialFor(set) with { Strategy = ImportStrategy.Strict }, Token);
+        var report = await s_format.ImportAsync(
+            path,
+            map,
+            PartialFor(set) with { Strategy = ImportStrategy.Strict },
+            Token);
 
         // Assert
         Assert.Equal(
@@ -308,7 +311,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R08_Protected_IsReadLikeAnUnprotectedWorkbookAndStaysUnchanged(
+    public async Task ImportAsync_R08Protected_IsReadLikeAnUnprotectedWorkbookAndStaysUnchanged(
         ReferenceSet set
     )
     {
@@ -331,7 +334,7 @@ public sealed partial class ReferenceFileTests
     [Theory]
     [InlineData(ReferenceSet.MacEnglish)]
     [InlineData(ReferenceSet.WindowsGerman)]
-    public async Task R09_TableObject_IsReadLikeARange(
+    public async Task ImportAsync_R09TableObject_IsReadLikeARange(
         ReferenceSet set
     )
     {
@@ -339,8 +342,11 @@ public sealed partial class ReferenceFileTests
         var path = ReferenceFiles.Path(set, "R09", "R09-table-object.xlsx");
 
         // Act
-        var report =
-            await s_format.ImportAsync(path, s_users, Partial with { Binding = ColumnBinding.ByHeaderName }, Token);
+        var report = await s_format.ImportAsync(
+            path,
+            s_users,
+            Partial with { Binding = ColumnBinding.ByHeaderName },
+            Token);
 
         // Assert
         Assert.Equal(["Müller", "Schmidt", "Weber", "Fischer"], report.Items!.Select(item => item.Name));
@@ -366,7 +372,7 @@ public sealed partial class ReferenceFileTests
 
     [Theory]
     [MemberData(nameof(UnsupportedFiles))]
-    public async Task UnsupportedFormats_AreRejectedAlsoThroughForwardOnlyStreams(
+    public async Task ImportAsync_UnsupportedFormats_AreRejectedAlsoThroughForwardOnlyStreams(
         ReferenceSet set,
         string number,
         string fileName,
@@ -398,7 +404,7 @@ public sealed partial class ReferenceFileTests
     [InlineData(ReferenceSet.WindowsGerman, "R10", "R10-encrypted.xlsx")]
     [InlineData(ReferenceSet.WindowsGerman, "R11", "R11-legacy.xls")]
     [InlineData(ReferenceSet.WindowsGerman, "R12", "R12-binary.xlsb")]
-    public async Task UnsupportedFormats_AreRejectedFromAPath(
+    public async Task ImportAsync_UnsupportedFormats_AreRejectedFromAPath(
         ReferenceSet set,
         string number,
         string fileName

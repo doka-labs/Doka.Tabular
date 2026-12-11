@@ -21,6 +21,8 @@ internal sealed class NodePlan
         Members = members;
         Models = models;
         Creator = creator;
+        TimeZoneSources = TimeZoneSourcesOf(members);
+        ReadOrder = ReadOrderOf(TimeZoneSources, members.Length);
 
         // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
         // ReSharper disable once UseCollectionExpression
@@ -49,6 +51,17 @@ internal sealed class NodePlan
 
     public RecordCreator? Creator { get; }
 
+    /// <summary>
+    /// Gets the position of the zone column of every member, -1 for members without one; <see langword="null" /> when
+    /// no member takes its time zone from a column.
+    /// </summary>
+    public int[]? TimeZoneSources { get; }
+
+    /// <summary>
+    /// Gets the member positions in read order: the zone columns first, then the others in member order.
+    /// </summary>
+    public int[] ReadOrder { get; }
+
     /// <summary>Gets the member slots in member order.</summary>
     public ValueSlot[] Slots { get; }
 
@@ -59,6 +72,73 @@ internal sealed class NodePlan
 
     /// <summary>Gets each rule with the member positions it reads; a rule with an unmapped member is never run.</summary>
     public (CrossRule Rule, int[]? Positions, ValueSlot[] Inputs)[] Rules { get; }
+
+    /// <summary>
+    /// Gives every column with a zone column the slot of that column and returns the zone column positions.
+    /// </summary>
+    private static int[]? TimeZoneSourcesOf(
+        MemberPlan[] members
+    )
+    {
+        int[]? sources = null;
+        for (var index = 0; index < members.Length; index++)
+        {
+            if (members[index] is not
+                {
+                    Reader: { } reader,
+                    Member: ColumnMember { Settings.ConvertedTimeZoneColumn: { } zoneKey },
+                })
+            {
+                continue;
+            }
+
+            // WHY: Build() checked that the zone column is a string column of the same map that is imported wherever
+            // the time column is, so the plan of this node always holds it.
+            var zoneIndex = Array.FindIndex(members, plan => plan.Member is ColumnMember zone && zone.Key == zoneKey);
+            if (zoneIndex < 0
+                || members[zoneIndex] is not { Reader: not null, Member: ColumnMember zoneColumn })
+            {
+                throw new UnreachableException($"The time zone column {zoneKey} is not read with its time column.");
+            }
+
+            reader.ReadTimeZoneFrom((ValueSlot<string>)members[zoneIndex].Slot, zoneColumn.Settings);
+            if (sources is null)
+            {
+                sources = new int[members.Length];
+                Array.Fill(sources, -1);
+            }
+
+            sources[index] = zoneIndex;
+        }
+
+        return sources;
+    }
+
+    /// <summary>
+    /// The read order of the members: a time column reads its zone column in the same row, whatever the order of the
+    /// columns in the map or the file.
+    /// </summary>
+    private static int[] ReadOrderOf(
+        int[]? zoneSources,
+        int count
+    )
+    {
+        var order = new int[count];
+        var next = 0;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            for (var index = 0; index < count; index++)
+            {
+                var isZone = zoneSources is not null && Array.IndexOf(zoneSources, index) >= 0;
+                if (isZone == (pass == 0))
+                {
+                    order[next++] = index;
+                }
+            }
+        }
+
+        return order;
+    }
 
     /// <summary>The slot position of every member ordinal of the model, -1 for members without a slot in this plan.</summary>
     private static int[] Positions(
@@ -130,7 +210,7 @@ internal sealed class NodePlan
 
         var type = node.Model.Type;
         var location = new TabularErrorLocation { PropertyPath = node.Path };
-        var fitting = new List<(ConstructorInfo Constructor, CreatorArgument[] Arguments)>();
+        List<(ConstructorInfo Constructor, CreatorArgument[] Arguments)> fitting = [];
         foreach (var constructor in type.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
         {
             if (Bind(constructor, type, members, location, errors) is { } bound)
@@ -164,7 +244,7 @@ internal sealed class NodePlan
         MapModel[] models
     )
     {
-        var members = new List<MemberPlan>();
+        List<MemberPlan> members = [];
         foreach (var member in node.Members)
         {
             switch (member)
@@ -202,13 +282,7 @@ internal sealed class NodePlan
                     if (Create(nested.Node, readers, errors, models) is { Members.Length: > 0 } inner)
                     {
                         members.Add(
-                            new MemberPlan(
-                                member.Member,
-                                member.Member.Kind.CreateSlot(),
-                                null,
-                                null,
-                                null,
-                                inner));
+                            new MemberPlan(member.Member, member.Member.Kind.CreateSlot(), null, null, null, inner));
                     }
 
                     break;
@@ -257,7 +331,7 @@ internal sealed class NodePlan
         for (var position = 0; position < parameters.Length; position++)
         {
             var parameter = parameters[position];
-            var candidates = new List<int>();
+            List<int> candidates = [];
             for (var index = 0; index < members.Length; index++)
             {
                 if (string.Equals(members[index].Member.Name, parameter.Name, StringComparison.OrdinalIgnoreCase)
@@ -311,7 +385,7 @@ internal sealed class NodePlan
             .Select(argument => argument.Slot!.Value)
             .ToHashSet();
 
-        var setters = new List<(PropertyInfo, int, Type)>();
+        List<(PropertyInfo, int, Type)> setters = [];
         for (var index = 0; index < members.Length; index++)
         {
             if (bound.Contains(index))
@@ -356,13 +430,3 @@ internal sealed class NodePlan
             .ToArray());
     }
 }
-
-/// <summary>One mapped member of a node: a column, a composed value with its parts, or a nested record.</summary>
-internal sealed record MemberPlan(
-    MapMember Member,
-    ValueSlot Slot,
-    FieldReader? Reader,
-    IReadOnlyList<FieldReader>? Parts,
-    ValueSlot[]? PartSlots,
-    NodePlan? Nested
-);

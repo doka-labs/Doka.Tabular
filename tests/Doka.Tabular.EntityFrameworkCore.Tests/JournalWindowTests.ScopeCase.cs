@@ -11,7 +11,7 @@ public sealed partial class JournalWindowTests
     [Theory]
     [InlineData(false, ImportJournalDecision.Processed)]
     [InlineData(true, ImportJournalDecision.Skipped)]
-    public async Task StandardJournal_ComparesImportScopesAsRegistered(
+    public async Task ImportAsync_StandardJournal_ComparesImportScopesAsRegistered(
         bool ignoreImportScopeCase,
         ImportJournalDecision expected
     )

@@ -14,7 +14,7 @@ public sealed partial class BehaviorTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyColumnSelection_GivesAnEmptyTableWithoutReadingTheSource(
+    public async Task ExportAsync_EmptyColumnSelection_GivesAnEmptyTableWithoutReadingTheSource(
         TabularType type
     )
     {
@@ -52,14 +52,14 @@ public sealed partial class BehaviorTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EmptyColumnSelection_ReadsBackAsAnEmptyTable(
+    public async Task ExportAsync_EmptyColumnSelection_ReadsBackAsAnEmptyTable(
         TabularType type
     )
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await Export.ExportAsync(
-            new[] { new Employee("a@example.org", 1, "Berlin", "10115") },
+            [new Employee("a@example.org", 1, "Berlin", "10115")],
             s_employees,
             type,
             new TabularExportOptions
@@ -79,7 +79,7 @@ public sealed partial class BehaviorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task EmptyColumnSelection_GivesAnEmptyCsvLikeAnEmptySource(
+    public async Task ExportAsync_EmptyColumnSelection_GivesAnEmptyCsvLikeAnEmptySource(
         bool bom
     )
     {
@@ -112,7 +112,7 @@ public sealed partial class BehaviorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task EmptyColumnSelection_PublishesAnEmptyCsvFileLikeAnEmptySource(
+    public async Task ExportAsync_EmptyColumnSelection_PublishesAnEmptyCsvFileLikeAnEmptySource(
         bool bom
     )
     {
@@ -153,7 +153,7 @@ public sealed partial class BehaviorTests
     };
 
     [Fact]
-    public async Task EmptyColumnSelection_GivesAValidEmptySheetWithoutFrozenHeader()
+    public async Task ExportAsync_EmptyColumnSelection_GivesAValidEmptySheetWithoutFrozenHeader()
     {
         // Arrange
         var single = new MemoryStream();
@@ -178,7 +178,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task EmptyColumnSelectionOfOneSheet_GivesAnEmptySheetBesideAFullOne()
+    public async Task ExportAsync_EmptyColumnSelectionOfOneSheet_GivesAnEmptySheetBesideAFullOne()
     {
         // Arrange
         var sheets = ExcelExport.Create();
@@ -223,8 +223,7 @@ public sealed partial class BehaviorTests
                 .Descendants<Sheet>()
                 .Select(sheet => Assert
                     .IsType<Worksheet>(
-                        Assert
-                            .IsType<WorksheetPart>(workbookPart.GetPartById(Assert.IsType<string>(sheet.Id?.Value)))
+                        Assert.IsType<WorksheetPart>(workbookPart.GetPartById(Assert.IsType<string>(sheet.Id?.Value)))
                             .Worksheet)
                     .Descendants<Pane>()
                     .Any()),
@@ -232,7 +231,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task EmptyColumnSelection_KeepsTheLayoutRulesOfTheWidth()
+    public async Task ExportAsync_EmptyColumnSelection_KeepsTheLayoutRulesOfTheWidth()
     {
         // Act
         // WHY: An empty selection gives width 0; a frozen column beyond it stays a configuration error.

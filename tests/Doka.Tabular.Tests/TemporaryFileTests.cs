@@ -3,7 +3,7 @@ namespace Doka.Tabular.Tests;
 public sealed class TemporaryFileTests
 {
     [Fact]
-    public async Task SpilledImportBuffer_WhoseDeleteFails_IsReportedByTheCleanupOfTheCall()
+    public async Task CleanupAll_SpilledImportBufferWhoseDeleteFails_IsReported()
     {
         // Arrange
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows does not allow replacing a file that is still open.");
@@ -49,7 +49,7 @@ public sealed class TemporaryFileTests
     }
 
     [Fact]
-    public async Task HandedOverExportFile_WhoseDeleteFails_IsLoggedWithTheOperationId()
+    public async Task DisposeAsync_HandedOverExportFileWhoseDeleteFails_IsLoggedWithTheOperationId()
     {
         // Arrange
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows does not allow replacing a file that is still open.");

@@ -1,0 +1,88 @@
+name: Run tests
+description: >-
+  Runs one test project for one target framework and uploads its TRX results
+  and, where measured, its Cobertura coverage report as one artifact each.
+
+inputs:
+  project:
+    description: The test project under tests/, for example Doka.Tabular.Tests.
+    required: true
+  framework:
+    description: The target framework of the run, net10.0 or net11.0.
+    required: true
+  mysql-target:
+    description: >-
+      The MySQL target of DOKA_TABULAR_MYSQL_TARGET, a service name of
+      docker/compose.yml. Empty for every other test project.
+    required: false
+    default: ""
+  postgres-target:
+    description: >-
+      The PostgreSQL target of DOKA_TABULAR_POSTGRES_TARGET, a service name of
+      docker/compose.yml. Empty for every other test project.
+    required: false
+    default: ""
+  artifact:
+    description: >-
+      The artifact name suffix of this project; the action appends the
+      framework, so the name is unique within the run.
+    required: true
+  coverage:
+    description: Whether the run measures coverage and uploads the report.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    # WHY: The SDK of global.json brings only the .NET 11 runtime. The net10.0 runs also install SDK 10.0.405, the
+    # last .NET 10 SDK of this repository, for its .NET 10 runtime; global.json still selects the SDK.
+    - name: Set up the .NET SDK of global.json and the runtime of the target framework
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+        dotnet-version: ${{ inputs.framework == 'net10.0' && '10.0.405' || '' }}
+
+    - name: Restore the locked dependency graph
+      shell: bash
+      run: dotnet restore Doka.Tabular.slnx --locked-mode
+
+    # WHY: Coverage starts only with the coverlet switch; tests/Shared/testconfig.json sets its format and filter.
+    # xUnit writes the TRX results the release qualification reads with --report-xunit-trx. Both files get a fixed
+    # name per project and framework, so each upload names one file. Inputs reach the shell as environment
+    # variables only.
+    - name: Run the tests with TRX results and, where measured, coverage
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        FRAMEWORK: ${{ inputs.framework }}
+        ARTIFACT: ${{ inputs.artifact }}-${{ inputs.framework }}
+        COVERAGE: ${{ inputs.coverage }}
+        DOKA_TABULAR_MYSQL_TARGET: ${{ inputs.mysql-target }}
+        DOKA_TABULAR_POSTGRES_TARGET: ${{ inputs.postgres-target }}
+      run: |
+        arguments=(--report-xunit-trx --report-xunit-trx-filename "$ARTIFACT.trx")
+        if [ "$COVERAGE" = "true" ]; then
+          arguments+=(--coverlet)
+        fi
+        dotnet test --project "tests/$PROJECT" --framework "$FRAMEWORK" --configuration Release --no-restore \
+          --results-directory "$RUNNER_TEMP/results" -- "${arguments[@]}"
+        if [ "$COVERAGE" = "true" ]; then
+          mv "$RUNNER_TEMP"/results/coverage.cobertura.*.xml "$RUNNER_TEMP/coverage.cobertura.xml"
+        fi
+
+    - name: Upload the TRX results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results-${{ inputs.artifact }}-${{ inputs.framework }}
+        path: ${{ runner.temp }}/results/${{ inputs.artifact }}-${{ inputs.framework }}.trx
+        if-no-files-found: error
+
+    - name: Upload the coverage report
+      if: always() && inputs.coverage == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: coverage-${{ inputs.artifact }}-${{ inputs.framework }}
+        path: ${{ runner.temp }}/coverage.cobertura.xml
+        if-no-files-found: error

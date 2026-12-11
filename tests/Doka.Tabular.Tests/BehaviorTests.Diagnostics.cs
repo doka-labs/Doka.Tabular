@@ -12,16 +12,15 @@ public sealed partial class BehaviorTests
         .Build();
 
     [Fact]
-    public async Task Logging_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues()
+    public async Task ImportAsync_WithALogger_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues()
     {
         // Arrange
         var logger = new CapturingLoggerFactory();
-        var format =
-            new CsvFormat(
-                new CsvFormatOptions
-                {
-                    Diagnostics = new TabularDiagnosticsOptions { LoggerFactory = logger },
-                });
+        var format = new CsvFormat(
+            new CsvFormatOptions
+            {
+                Diagnostics = new TabularDiagnosticsOptions { LoggerFactory = logger },
+            });
 
         var map = TabularMap
             .For<Pair>()
@@ -53,7 +52,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task Logging_TechnicalAbort_LogsTheFailureAndTheCompletionAsErrors()
+    public async Task ImportAsync_TechnicalAbortWithALogger_LogsTheFailureAndTheCompletionAsErrors()
     {
         // Arrange
         var logger = new CapturingLoggerFactory();
@@ -81,7 +80,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task Logging_ThrowingLogger_DoesNotChangeTheResult()
+    public async Task ImportAsync_ThrowingLogger_DoesNotChangeTheResult()
     {
         // Arrange
         var throwing = new CapturingLoggerFactory(throwOnLog: true);
@@ -98,7 +97,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task Logging_MissingLoggerFactory_IsAConfigurationError()
+    public async Task ImportAsync_MissingLoggerFactory_IsAConfigurationError()
     {
         // Act
         var report = await new CsvFormat(
@@ -115,7 +114,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task Tracing_CreatesOneActivityOnlyWithAListener()
+    public async Task ImportAsync_WithTracing_CreatesOneActivityOnlyWithAListener()
     {
         // Arrange
         var map = TabularMap
@@ -124,7 +123,7 @@ public sealed partial class BehaviorTests
             .Column(x => x.NumericId, index: 1)
             .Build();
 
-        var activities = new List<Activity>();
+        List<Activity> activities = [];
 
         // Act
         // WHY: Only the comparison of a call without and a call with a listener shows that the listener creates the

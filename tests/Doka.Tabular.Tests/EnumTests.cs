@@ -7,6 +7,7 @@ namespace Doka.Tabular.Tests;
 /// <summary>Enum texts, aliases, numeric input, and flags.</summary>
 public sealed partial class EnumTests
 {
+    // WHY: The alias tests need two members that share one value, so the duplicate is the fixture under test.
     [SuppressMessage(
         "Design",
         "CA1069:Enums values should not be duplicated",
@@ -192,7 +193,7 @@ public sealed partial class EnumTests
     )
     {
         var (report, file) = await Export.ExportAsync(
-            new[] { new Value<T>(1, value) },
+            [new Value<T>(1, value)],
             map ?? Map<T>(),
             type,
             options ?? new TabularExportOptions(),
@@ -219,7 +220,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(OrderTexts))]
-    public async Task AttributeText_AndMemberName_AreAcceptedCaseInsensitively(
+    public async Task ImportAsync_AttributeTextAndMemberName_AreAcceptedCaseInsensitively(
         TabularType type,
         string text
     )
@@ -233,7 +234,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task NumberText_WithoutNumericInput_IsRejected(
+    public async Task ImportAsync_NumberTextWithoutNumericInput_IsRejected(
         TabularType type
     )
     {
@@ -246,7 +247,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Export_WritesTheAttributeText(
+    public async Task ExportAsync_MemberWithAttributeText_WritesTheAttributeText(
         TabularType type
     )
     {
@@ -259,7 +260,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ExportMemberName_WritesTheMemberName(
+    public async Task ExportAsync_ExportMemberNameOption_WritesTheMemberName(
         TabularType type
     )
     {
@@ -272,7 +273,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ConcurrentTranslatedExports_UseTheTranslationsOfTheirCall(
+    public async Task ExportAsync_ConcurrentTranslatedExports_UseTheTranslationsOfTheirCall(
         TabularType type
     )
     {
@@ -298,7 +299,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task ThrowingTranslationKeyFunction_IsAConfigurationErrorOfTheImport()
+    public async Task ImportAsync_ThrowingTranslationKeyFunction_IsAConfigurationErrorOfTheImport()
     {
         // Act
         var report = await CsvInstance.ImportAsync(
@@ -315,11 +316,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task ThrowingTranslationKeyFunction_IsAConfigurationErrorOfTheExport()
+    public async Task ExportAsync_ThrowingTranslationKeyFunction_IsAConfigurationErrorOfTheExport()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<OrderBy>(1, OrderBy.Ascending) },
+            [new Value<OrderBy>(1, OrderBy.Ascending)],
             s_throwingKeys,
             new MemoryStream(),
             new CsvExportOptions { Translations = s_upTranslation },
@@ -334,7 +335,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task NumericInput_WithoutItsOption_IsRejected(
+    public async Task ImportAsync_NumericInputWithoutItsOption_IsRejected(
         TabularType type
     )
     {
@@ -351,7 +352,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task NumericInput_WithItsOption_IsRead(
+    public async Task ImportAsync_NumericInputWithItsOption_IsRead(
         TabularType type
     )
     {
@@ -369,7 +370,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task NumericInput_OfAnUndefinedValue_IsRejected(
+    public async Task ImportAsync_NumericInputOfAnUndefinedValue_IsRejected(
         TabularType type
     )
     {
@@ -382,7 +383,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ExportAsNumber_WritesTheNumber(
+    public async Task ExportAsync_ExportAsNumberOption_WritesTheNumber(
         TabularType type
     )
     {
@@ -399,7 +400,7 @@ public sealed partial class EnumTests
     [InlineData("+1", Small.One)]
     [InlineData("-1", Small.Minus)]
     [InlineData("1000", Small.Thousand)]
-    public async Task NumericInput_UnderShort_AcceptsPlainIntegers(
+    public async Task ImportAsync_NumericInputUnderShort_AcceptsPlainIntegers(
         string text,
         Small expected
     )
@@ -437,7 +438,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(NonPlainIntegers))]
-    public async Task NumericInput_UnderShort_RejectsEverythingButPlainIntegers(
+    public async Task ImportAsync_NumericInputUnderShort_RejectsEverythingButPlainIntegers(
         string culture,
         string text
     )
@@ -454,7 +455,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void CollidingTexts_AreAConfigurationError()
+    public void Build_CollidingTexts_AreAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => Map<Colliding>());
@@ -464,7 +465,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task NumberShapedText_IsReadAsTheTextOfItsMember()
+    public async Task ImportAsync_NumberShapedText_IsReadAsTheTextOfItsMember()
     {
         // Act
         var report = await ReadAsync<Numbered>(TabularType.Csv, "1");
@@ -474,7 +475,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task NumberShapedText_OfTheSameValue_IsReadWithNumericInput()
+    public async Task ImportAsync_NumberShapedTextOfTheSameValue_IsReadWithNumericInput()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "2", Map<SelfNumbered>(c => c.AllowNumericInput()));
@@ -484,7 +485,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void NumberShapedText_EqualToTheNumberOfAnotherValue_FailsAtBuildWithNumericInput()
+    public void Build_NumberShapedTextEqualToTheNumberOfAnotherValueWithNumericInput_Fails()
     {
         // Act
         var exception = Record.Exception(() => Map<Numbered>(c => c.AllowNumericInput()));
@@ -494,7 +495,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void NumberShapedTextAfterTheTrimOfTheField_OfAnotherValue_FailsAtBuild()
+    public void Build_NumberShapedTextAfterTheTrimOfTheFieldOfAnotherValue_Fails()
     {
         // Act
         var exception = Record.Exception(() => Map<SpacedNumbered>(c => c
@@ -506,7 +507,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task NumberShapedTextAfterTheTrimOfTheCall_OfAnotherValue_FailsBeforeTheFirstRow()
+    public async Task ImportAsync_NumberShapedTextAfterTheTrimOfTheCallOfAnotherValue_FailsBeforeTheFirstRow()
     {
         // Act
         var report = await CsvInstance.ImportAsync(
@@ -523,15 +524,12 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void NumberShapedTextAfterTheTrimOfTheField_InAConversion_IsAConfigurationError()
+    public void Build_NumberShapedTextAfterTheTrimOfTheFieldInAConversion_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => Map<SpacedNumbered>(c => c
             .Trim()
-            .Convert(
-                value => value,
-                value => value,
-                configure: b => b.AllowNumericInput())));
+            .Convert(value => value, value => value, configure: b => b.AllowNumericInput())));
 
         // Assert
         Assert.IsType<TabularConfigurationException>(exception);
@@ -540,7 +538,7 @@ public sealed partial class EnumTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void NumberShapedText_OfAnotherValue_IsAConfigurationErrorWithNumericInput(
+    public void Build_NumberShapedTextOfAnotherValueWithNumericInput_IsAConfigurationError(
         bool withSign
     )
     {
@@ -554,7 +552,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task PaddedNumberText_IsReadAsTheTextOfItsMember()
+    public async Task ImportAsync_PaddedNumberText_IsReadAsTheTextOfItsMember()
     {
         // Act
         var report = await ReadAsync<PaddedNumbered>(TabularType.Csv, "01");
@@ -564,7 +562,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task SignedNumber_OfAValueWithAPaddedTextOfItself_IsReadWithNumericInput()
+    public async Task ImportAsync_SignedNumberOfAValueWithAPaddedTextOfItself_IsReadWithNumericInput()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "+02", Map<SelfPadded>(c => c.AllowNumericInput()));
@@ -574,7 +572,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task NumberShapedTranslation_OfAnotherValue_FailsBeforeTheFirstRowWithNumericInput()
+    public async Task ImportAsync_NumberShapedTranslationOfAnotherValue_FailsBeforeTheFirstRowWithNumericInput()
     {
         // Arrange
         var translated = Map<OrderBy>(c => c
@@ -599,7 +597,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void Aliases_WithoutExportChoice_FailAtBuild()
+    public void Build_AliasesWithoutExportChoice_Fail()
     {
         // Act
         var exception = Record.Exception(() => Map<AliasStatus>());
@@ -611,7 +609,7 @@ public sealed partial class EnumTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Aliases_WithAnExportChoice_Build(
+    public void Build_AliasesWithAnExportChoice_Succeed(
         bool asNumber
     )
     {
@@ -627,7 +625,7 @@ public sealed partial class EnumTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task AliasesWithTranslationKeys_WithoutTheirTranslation_FailBeforeWriting(
+    public async Task ExportAsync_AliasesWithTranslationKeysWithoutTheirTranslation_FailBeforeWriting(
         bool fixedFallback
     )
     {
@@ -650,7 +648,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task AliasesWithTranslationKeys_WriteTheirTranslation()
+    public async Task ExportAsync_AliasesWithTranslationKeys_WriteTheirTranslation()
     {
         // Act
         var (report, file) = await CsvInstance.ExportAsync(
@@ -665,7 +663,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public void ExportAlias_OfAnUnknownMember_FailsAtBuild()
+    public void Build_ExportAliasOfAnUnknownMember_Fails()
     {
         // Act
         var exception = Record.Exception(() => Map<AliasStatus>(c => c.ExportAlias("Unknown")));
@@ -676,7 +674,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Aliases_WriteTheChosenMemberOfTheSameValue(
+    public async Task ExportAsync_Aliases_WriteTheChosenMemberOfTheSameValue(
         TabularType type
     )
     {
@@ -692,7 +690,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Aliases_WriteTheChosenText(
+    public async Task ExportAsync_Aliases_WriteTheChosenText(
         TabularType type
     )
     {
@@ -708,7 +706,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Aliases_WithExportAsNumber_WriteTheNumber(
+    public async Task ExportAsync_AliasesWithExportAsNumber_WriteTheNumber(
         TabularType type
     )
     {
@@ -720,7 +718,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task EmptyEnumField_IsNullForNullable()
+    public async Task ImportAsync_EmptyEnumField_IsNullForNullable()
     {
         // Act
         var report = await ReadAsync<ContactStatus?>(TabularType.Csv, "");
@@ -730,7 +728,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task EmptyEnumField_IsAnErrorForAPlainEnum()
+    public async Task ImportAsync_EmptyEnumField_IsAnErrorForAPlainEnum()
     {
         // Act
         var report = await ReadAsync<ContactStatus>(TabularType.Csv, "");
@@ -740,7 +738,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task ZeroWithoutMember_IsRejectedForAPlainEnumWithNumericInput()
+    public async Task ImportAsync_ZeroWithoutMember_IsRejectedForAPlainEnumWithNumericInput()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "0", Map<OrderBy>(c => c.AllowNumericInput()));
@@ -750,7 +748,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task NumberText_OfAFlagsEnumWithoutNumericInput_IsRejected()
+    public async Task ImportAsync_NumberTextOfAFlagsEnumWithoutNumericInput_IsRejected()
     {
         // Act
         var report = await ReadAsync<NoZero>(TabularType.Csv, "1");

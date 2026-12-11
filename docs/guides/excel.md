@@ -18,6 +18,12 @@ XLS, XLSB, and encrypted workbooks are `tabular.schema.unsupportedFormat`.
 - Rows with only formatting are skipped. Stored formula results are read like
   values; a missing result or an error value is a field error, and
   `RejectFormulas()` rejects every formula in a column.
+- A text field reads a number cell as its number text and a Boolean cell as
+  `TRUE` or `FALSE`; see [Maps and values](maps-and-values.md#conversion).
+
+`IncludeRejectedRecordLocations` in the Excel and workbook import options lists
+the worksheet row of every rejected record; see
+[Errors and reports](errors-and-reports.md#rejected-records).
 
 ## Writing
 
@@ -63,4 +69,7 @@ var customers = report.Get(customerSheet).Items;
 ```
 
 A strict import covers all sheets; `TabularWriteOptions.TransactionPerSheet`
-gives each sheet its own transaction.
+gives each sheet its own transaction. Sheets with a target are written while
+they are read: a strict import checks every sheet of its transaction before the
+first write and then reads them a second time, see
+[memory of imports into a target](resources-and-limits.md#memory-of-imports-into-a-target).

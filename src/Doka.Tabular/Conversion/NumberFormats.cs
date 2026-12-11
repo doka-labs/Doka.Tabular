@@ -63,7 +63,7 @@ internal static class NumberFormats
     {
         var tokens = Tokens(code);
         var sections = Sections(tokens);
-        var negative = sections.Count >= 2 && !tokens.Any(IsCondition)
+        var negative = sections.Count >= 2 && tokens.All(token => !IsCondition(token))
             ? sections[1]
             : tokens;
 
@@ -85,7 +85,7 @@ internal static class NumberFormats
         string code
     )
     {
-        var tokens = new List<Token>();
+        List<Token> tokens = [];
         for (var index = 0; index < code.Length; index++)
         {
             var character = code[index];
@@ -144,7 +144,7 @@ internal static class NumberFormats
         List<Token> tokens
     )
     {
-        var sections = new List<List<Token>> { new() };
+        List<List<Token>> sections = [[]];
         foreach (var token in tokens)
         {
             if (token.Kind == TokenKind.Separator)

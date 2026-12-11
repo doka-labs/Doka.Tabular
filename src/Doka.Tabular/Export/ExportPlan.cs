@@ -2,32 +2,6 @@ using System.Reflection;
 
 namespace Doka.Tabular;
 
-/// <summary>How the value of one output column is read: directly, or as a part of a composed member.</summary>
-internal sealed record ColumnSource(
-    int Role,
-    SlotReader? Reader,
-    int ComposeGroup
-);
-
-/// <summary>One composed member of a role: the reader of its value and the slots of its parts.</summary>
-internal sealed record ComposeGroup(
-    int Role,
-    ComposeMember Compose,
-    SlotReader Reader,
-    ValueSlot Value,
-    ValueSlot[] Parts
-);
-
-/// <summary>A rule over several members that runs on export, with the readers and slots of its members.</summary>
-internal sealed record ExportRule(
-    int Role,
-    CrossRule Rule,
-    SlotReader[] Readers,
-    ValueSlot[] Slots,
-    TabularPropertyPath Path,
-    ColumnKey? Key
-);
-
 /// <summary>
 /// Everything an export needs per call, checked before the first write. The plan owns the slots, root values, and
 /// text buffer it reuses for every record.
@@ -46,6 +20,7 @@ internal sealed partial class ExportPlan<TSource>
     private readonly ValueSlot?[] _slots;
     private readonly ColumnSource?[] _sources;
     private readonly TextBuffer _text = new();
+    private readonly int[]? _timeZonePositions;
 
     private ExportPlan(
         ConversionContext context,
@@ -54,10 +29,12 @@ internal sealed partial class ExportPlan<TSource>
         ColumnSource?[] sources,
         ValueSlot?[] slots,
         ComposeGroup[] composes,
-        ExportRule[] rules
+        ExportRule[] rules,
+        int[]? timeZonePositions
     )
     {
         Context = context;
+        _timeZonePositions = timeZonePositions;
         Columns = columns;
         _roles = roles;
         _sources = sources;
@@ -85,21 +62,23 @@ internal sealed partial class ExportPlan<TSource>
     )
     {
         var access = new Dictionary<FlatField, FieldPath>();
-        var rules = new List<RoleRule>();
-        var allFields = new List<(FlatField Field, ExportRole Role)>();
+        List<RoleRule> rules = [];
+        List<(FlatField Field, ExportRole Role)> allFields = [];
+        var zones = new Dictionary<FlatField, FlatField>();
 
         // WHY: Indexed access reads the list without an enumerator through the interface.
         // ReSharper disable once ForCanBeConvertedToForeach
         for (var roleIndex = 0; roleIndex < shape.Roles.Count; roleIndex++)
         {
             var role = shape.Roles[roleIndex];
-            var fields = new List<FlatField>();
+            List<FlatField> fields = [];
             var embedding = role.Embedding is null
                 ? EmbeddingContext.Root
                 : EmbeddingContext.Root.Enter(role.Embedding, string.Empty);
 
             var root = MapFlattening.Flatten(role.Model, null, embedding, fields);
             Collect(root, [], access, rules, role);
+            CollectTimeZones(root, zones);
             allFields.AddRange(fields.Select(field => (field, role)));
         }
 
@@ -132,12 +111,13 @@ internal sealed partial class ExportPlan<TSource>
                 .Select(column => (column.Field!, column.Header)),
             errors);
 
+        var zonePositions = TimeZonePositions(columns, zones, errors);
         if (errors.Count > 0)
         {
             return null;
         }
 
-        var plan = Create(context, columns, [.. shape.Roles], access, rules);
+        var plan = Create(context, columns, [.. shape.Roles], access, rules, zonePositions);
         plan.ExportKeys = allFields
             .Where(entry => entry.Field.IsExported)
             .Select(entry => entry.Field.Key)
@@ -152,12 +132,13 @@ internal sealed partial class ExportPlan<TSource>
         List<ExportColumn> columns,
         ExportRole[] roles,
         Dictionary<FlatField, FieldPath> access,
-        List<RoleRule> rules
+        List<RoleRule> rules,
+        int[]? zonePositions
     )
     {
         var sources = new ColumnSource?[columns.Count];
         var slots = new ValueSlot?[columns.Count];
-        var composes = new List<ComposeGroup>();
+        List<ComposeGroup> composes = [];
         var groupOf = new Dictionary<(int, IReadOnlyList<PropertyInfo>), int>();
 
         // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
@@ -203,6 +184,8 @@ internal sealed partial class ExportPlan<TSource>
                 .Parts[path.PartIndex];
         }
 
+        ReadTimeZones(columns, slots, zonePositions);
+
         return new ExportPlan<TSource>(
             context,
             columns,
@@ -210,7 +193,8 @@ internal sealed partial class ExportPlan<TSource>
             sources,
             slots,
             [.. composes],
-            ExportRules(columns, roles, rules));
+            ExportRules(columns, roles, rules),
+            zonePositions);
     }
 
     /// <summary>The columns in the order of the selected keys.</summary>
@@ -289,10 +273,9 @@ internal sealed partial class ExportPlan<TSource>
 
         // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
         // ReSharper disable once UseCollectionExpression
-        List<(FlatField Field, ExportRole Role)?> layout =
-            Enumerable
-                .Repeat<(FlatField, ExportRole)?>(null, width)
-                .ToList();
+        List<(FlatField Field, ExportRole Role)?> layout = Enumerable
+            .Repeat<(FlatField, ExportRole)?>(null, width)
+            .ToList();
 
         foreach (var entry in exported.Where(entry => entry.Field.Index >= 0))
         {
@@ -328,7 +311,7 @@ internal sealed partial class ExportPlan<TSource>
         ValueConverter converter;
         if (writeType.IsEnum)
         {
-            var problems = new List<string>();
+            List<string> problems = [];
             converter = EnumConverter.Create(
                 writeType,
                 field.Settings.CheckedConversionSettings(),
@@ -375,167 +358,4 @@ internal sealed partial class ExportPlan<TSource>
             header,
             field.Codec.CreateFormatter(field, converter));
     }
-
-    /// <summary>
-    /// The rules over several fields that run on export and whose fields are all selected in their own role; a member is
-    /// selected when a selected column of the same role lies at or below its path.
-    /// </summary>
-    private static ExportRule[] ExportRules(
-        List<ExportColumn> columns,
-        ExportRole[] roles,
-        List<RoleRule> rules
-    )
-    {
-        var selected = new List<(ExportRole Role, string Path)>();
-
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var position = 0; position < columns.Count; position++)
-        {
-            if (columns[position] is { IsGap: false, Role: { } role, Field: { } field })
-            {
-                selected.Add((role, field.Path.Value));
-            }
-        }
-
-        var result = new List<ExportRule>();
-
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var ruleIndex = 0; ruleIndex < rules.Count; ruleIndex++)
-        {
-            var (role, prefix, rule) = rules[ruleIndex];
-            if (rule.AlsoOnExport
-                && rule.Members.All(member => IsSelected(selected, role, PathOf(prefix, member.Property))))
-            {
-                // WHY: The error names the first member with its full path and the key of its first column, so two
-                // embeddings of the same nested map stay apart.
-                var first = PathOf(prefix, rule.Members[0].Property);
-                var column = FirstColumn(columns, role, first);
-                result.Add(
-                    new ExportRule(
-                        Array.IndexOf(roles, role),
-                        rule,
-                        rule
-                            .Members
-                            .Select(member => member.Kind.CreateReader([.. prefix, member.Property]))
-                            .ToArray(),
-
-                        // ReSharper disable once UseCollectionExpression
-                        rule
-                            .Members
-                            .Select(member => member.Kind.CreateSlot())
-                            .ToArray(),
-                        column?.Path ?? TabularPropertyPath.Of(first),
-                        column?.Key));
-            }
-        }
-
-        // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
-        // ReSharper disable once UseCollectionExpression
-        return result.ToArray();
-    }
-
-    /// <summary>The field of the first selected column of a member path in a role.</summary>
-    private static FlatField? FirstColumn(
-        List<ExportColumn> columns,
-        ExportRole role,
-        string path
-    )
-    {
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var position = 0; position < columns.Count; position++)
-        {
-            if (columns[position] is { IsGap: false, Role: { } columnRole, Field: { } field }
-                && ReferenceEquals(columnRole, role)
-                && (field.Path.Value == path || field.Path.Value.StartsWith(path + ".", StringComparison.Ordinal)))
-            {
-                return field;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool IsSelected(
-        List<(ExportRole Role, string Path)> selected,
-        ExportRole role,
-        string path
-    )
-    {
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var index = 0; index < selected.Count; index++)
-        {
-            var (selectedRole, selectedPath) = selected[index];
-            if (ReferenceEquals(selectedRole, role)
-                && (selectedPath == path || selectedPath.StartsWith(path + ".", StringComparison.Ordinal)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static string PathOf(
-        IReadOnlyList<PropertyInfo> prefix,
-        PropertyInfo property
-    ) => prefix.Count == 0
-        ? property.Name
-        : string.Join('.', prefix.Select(part => part.Name)) + "." + property.Name;
-
-    private static void Collect(
-        MapNode node,
-        IReadOnlyList<PropertyInfo> prefix,
-        Dictionary<FlatField, FieldPath> access,
-        List<RoleRule> rules,
-        ExportRole role
-    )
-    {
-        foreach (var member in node.Members)
-        {
-            IReadOnlyList<PropertyInfo> path = [.. prefix, member.Member.Property];
-            switch (member)
-            {
-                case ColumnNode column:
-                    access[column.Field] = new FieldPath(path, column.Column, null, 0);
-                    break;
-                case ComposeNode compose:
-                    for (var index = 0; index < compose.Parts.Count; index++)
-                    {
-                        access[compose.Parts[index]] = new FieldPath(path, compose.Compose, compose.Compose, index);
-                    }
-
-                    break;
-                case NestedNode nested:
-                    Collect(nested.Node, path, access, rules, role);
-                    break;
-            }
-        }
-
-        // WHY: The rules of a nested map belong to it at every depth; the prefix leads from the role to its members.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (var ruleIndex = 0; ruleIndex < node.Model.Rules.Count; ruleIndex++)
-        {
-            rules.Add(new RoleRule(role, prefix, node.Model.Rules[ruleIndex]));
-        }
-    }
-
-    /// <summary>A rule over several fields with its role and the property path from the role to its map.</summary>
-    private sealed record RoleRule(
-        ExportRole Role,
-        IReadOnlyList<PropertyInfo> Prefix,
-        CrossRule Rule
-    );
-
-    /// <summary>The property path of an exported field and the member it belongs to.</summary>
-    private sealed record FieldPath(
-        IReadOnlyList<PropertyInfo> Path,
-        MapMember Member,
-        ComposeMember? Compose,
-        int PartIndex
-    );
 }

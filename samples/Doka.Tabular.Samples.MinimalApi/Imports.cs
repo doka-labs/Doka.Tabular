@@ -6,5 +6,4 @@ global using System.Net.Http;
 global using System.Threading;
 global using System.Threading.Tasks;
 global using Doka.Tabular.Csv;
-global using Doka.Tabular.Excel;
 global using JetBrains.Annotations;

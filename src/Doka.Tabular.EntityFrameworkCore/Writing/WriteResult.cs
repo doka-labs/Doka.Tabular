@@ -15,6 +15,9 @@ internal sealed class WriteResult
 
     public List<TabularError> Errors { get; } = [];
 
+    /// <summary>Gets the source coordinates of the rows a target rejected.</summary>
+    public List<TabularRejectedRecord> Rejected { get; } = [];
+
     public TabularError? Fatal { get; set; }
 
     public bool Canceled { get; set; }
@@ -29,6 +32,11 @@ internal sealed class WriteResult
     /// <summary>Gets or sets whether a rollback also removed the pending rows of earlier tables of the call.</summary>
     public bool ScopeRolledBack { get; set; }
 
-    /// <summary>Gets the indexes of rows whose commit is confirmed.</summary>
+    /// <summary>
+    /// Gets whether the positions of the committed rows are recorded; only a call that returns items needs them.
+    /// </summary>
+    public bool TracksCommitted { get; init; }
+
+    /// <summary>Gets the positions of rows whose commit is confirmed, when they are tracked.</summary>
     public List<int> Committed { get; } = [];
 }

@@ -58,7 +58,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     [Fact]
-    public void PublicWorkbookOverloads_EachHaveOneCase()
+    public void ExportAsync_PublicWorkbookOverloadsOfExportAndImport_EachHaveOneCase()
     {
         // Arrange
         var exports = s_exports
@@ -80,7 +80,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(ExportOverloads))]
-    public async Task WorkbookExportOverload_WithValidArguments_WritesTheResidentsToItsTarget(
+    public async Task ExportAsync_EveryWorkbookOverloadWithValidArguments_WritesTheResidentsToItsTarget(
         string overload
     )
     {
@@ -105,7 +105,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(StreamExportOverloads))]
-    public async Task WorkbookExportOverload_ToAStream_LeavesTheStreamOpen(
+    public async Task ExportAsync_EveryWorkbookOverloadToAStream_LeavesTheStreamOpen(
         string overload
     )
     {
@@ -122,7 +122,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(ExportOverloads))]
-    public async Task WorkbookExportOverload_WithACanceledToken_ReportsTheCancellation(
+    public async Task ExportAsync_EveryWorkbookOverloadWithACanceledToken_ReportsTheCancellation(
         string overload
     )
     {
@@ -142,7 +142,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(ImportOverloads))]
-    public async Task WorkbookImportOverload_WithValidResidents_ImportsBoth(
+    public async Task ImportAsync_EveryWorkbookOverloadWithValidResidents_ImportsBoth(
         string overload
     )
     {
@@ -161,7 +161,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(ImportOverloads))]
-    public async Task WorkbookImportOverload_WithAResidentWithoutCity_RejectsHimAsItsStrategyRequires(
+    public async Task ImportAsync_EveryWorkbookOverloadWithAResidentWithoutCity_RejectsHimAsItsStrategyRequires(
         string overload
     )
     {
@@ -189,7 +189,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(ImportOverloads))]
-    public async Task WorkbookImportOverload_WithACanceledToken_ReportsTheCancellation(
+    public async Task ImportAsync_EveryWorkbookOverloadWithACanceledToken_ReportsTheCancellation(
         string overload
     )
     {
@@ -210,7 +210,7 @@ public sealed partial class ExcelWorkbookOverloadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(NullArguments))]
-    public async Task WorkbookOverload_WithANullArgument_RejectsItByName(
+    public async Task ExportAsync_EveryWorkbookOverloadOfExportAndImportWithANullArgument_RejectsItByName(
         string overload,
         string parameter
     )

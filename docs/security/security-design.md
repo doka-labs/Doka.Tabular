@@ -69,10 +69,13 @@ millions of characters, so that the process runs out of memory or disk.
 and `MaxTemporaryBytes` bound the input, a field and the temporary files of a
 call; a reached limit ends the call with `tabular.resource.limitExceeded`. The
 [resources and limits guide](../guides/resources-and-limits.md) lists every
-limit.
+limit. An import into a write target holds no rows of the file: it passes each
+row to the target while it reads, or checks the file in a first pass that keeps
+only key values and row coordinates.
 
 **Residual risk.** Only `MaxExpandedBytes` has a default; the other limits are
-unset until the application sets them.
+unset until the application sets them. An import without target returns its
+records in the report, so it holds every valid record of the file.
 
 ### XML entity and external reference attacks
 
@@ -105,13 +108,25 @@ workbook claims; a column that must hold typed input uses `RejectFormulas()`.
 formula when a user opens the file in a spreadsheet program.
 
 **Controls.** The Excel writer writes text as text cells, never as formulas,
-also when the text starts with `=`. CSV has no cell types: the CSV writer
-writes every field unchanged, as RFC 4180 requires
-([CSV guide](../guides/csv.md)).
+also when the text starts with `=`; it needs no further control. CSV has no
+cell types, so the CSV writer writes every field unchanged by default, as
+RFC 4180 requires. With `NeutralizeFormulas` on `CsvExportOptions`, the CSV
+writer puts a single quote before free text that starts with `=`, `+`, `-`,
+`@`, a tab, a carriage return, a line feed, or one of the full-width forms
+U+FF1D, U+FF0B, U+FF0D, and U+FF20, as OWASP recommends; headers, text
+values, labels, and null texts are free text, numbers, dates, and other
+formatted values are not. The same option on `CsvImportOptions` removes that
+quote again ([CSV guide](../guides/csv.md#formula-neutralization),
+[D-030](../decisions/D-030-formula-neutralization-in-csv-fields.md)).
 
-**Residual risk.** A spreadsheet program can treat a CSV field that starts
-with `=`, `+`, `-` or `@` as a formula; neutralizing such values is the task of
-the application (see [Secure deployment requirements](#secure-deployment-requirements)).
+**Residual risk.** The option is off by default; without it, a spreadsheet
+program can treat such a field as a formula. With it, the quote is part of the
+data: other programs that read the file see it, and only an import with the
+option removes it. OWASP names no universal strategy: a spreadsheet program
+can lose the protection when a user saves and reopens the file. A
+formatted value is never prefixed, so a custom number or date format that
+writes a formula start stays the application's responsibility (see
+[Secure deployment requirements](#secure-deployment-requirements)).
 
 ### Disclosure of file content
 
@@ -140,7 +155,10 @@ imported twice and recovers the outcome from its commit evidence
 [journals guide](../guides/journals.md)).
 
 **Residual risk.** Without an import journal, the application clarifies an
-uncertain outcome itself.
+uncertain outcome itself. A batch destination stores through code of the
+application: Tabular completes or abandons it per the strategy and reports
+uncertain outcomes, but has no journal for it
+([custom destinations guide](../guides/custom-destinations.md)).
 
 ### Tampered packages
 
@@ -152,9 +170,18 @@ Publishing and an immutable GitHub release
 ([release process](../release-process.md),
 [release verification](release-verification.md)).
 
+The runtime dependencies are official Microsoft packages only:
+`Doka.Tabular` depends on `Microsoft.Extensions.Logging.Abstractions` and
+`Microsoft.Extensions.DependencyInjection.Abstractions`, and
+`Doka.Tabular.EntityFrameworkCore` adds
+`Microsoft.EntityFrameworkCore.Relational`. Versions are pinned centrally,
+restored in locked mode from committed lock files in CI, audited by NuGet on
+every restore and checked by dependency review on every pull request.
+
 **Residual risk.** A compromised signing key or GitHub account of the
 maintainer; the [publication runbook](../operations/release-publication.md#signing-key-compromised)
-describes the response.
+describes the response. A compromised dependency release reaches an
+application only through a reviewed version update.
 
 ## Abuse cases
 
@@ -184,7 +211,7 @@ setting that prohibits DTD processing and has no resolver; a DTD ends the read
 with an error before any entity is expanded.
 
 **Evidence.** [ExcelXml.cs](../../src/Doka.Tabular/Excel/ExcelXml.cs) defines
-the settings; `Dtd_InPackageXml_IsRejected` in
+the settings; `ImportAsync_DtdInPackageXml_IsRejected` in
 [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs)
 reads a package with a DTD.
 
@@ -201,7 +228,7 @@ exceeded, before the bytes are processed further.
 
 **Evidence.** [ExpansionBudget.cs](../../src/Doka.Tabular/Excel/ExpansionBudget.cs)
 and [ExpansionCountingStream.cs](../../src/Doka.Tabular/Excel/ExpansionCountingStream.cs);
-`ExpandedBytes_AreLimitedWhileUnpacking` in
+`ImportAsync_ExpandedBytes_AreLimitedWhileUnpacking` in
 [ExcelReadTests.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelReadTests.cs).
 
 **Assumptions.** The application keeps the default or sets a limit that its
@@ -215,7 +242,7 @@ process can afford.
 only; text is always written as a string cell.
 
 **Evidence.** [ExcelSheetWriter.cs](../../src/Doka.Tabular/Excel/ExcelSheetWriter.cs);
-`TextCells_StayTextAlsoWhenTheyLookLikeFormulas` in
+`ExportAsync_TextCells_StayTextAlsoWhenTheyLookLikeFormulas` in
 [ExcelExportTests.Limits.cs](../../tests/Doka.Tabular.Excel.Tests/ExcelExportTests.Limits.cs).
 
 **Assumptions.** None.
@@ -230,9 +257,9 @@ text is copied into an error only when its column was released with
 `IncludeSourceValue()`, and log events carry identifiers, counters and status
 only.
 
-**Evidence.** `SourceValue_AppearsOnlyForReleasedColumns` in
+**Evidence.** `ImportAsync_SourceValue_AppearsOnlyForReleasedColumns` in
 [BehaviorTests.Errors.cs](../../tests/Doka.Tabular.Tests/BehaviorTests.Errors.cs);
-`Logging_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues` in
+`ImportAsync_WithALogger_WritesStartAndCompletionWithTheOperationIdAndNoSourceValues` in
 [BehaviorTests.Diagnostics.cs](../../tests/Doka.Tabular.Tests/BehaviorTests.Diagnostics.cs).
 
 **Assumptions.** Functions of the application do not put source values into
@@ -242,9 +269,10 @@ their exception messages, which Doka.Tabular does not copy into errors either.
 
 - Set `MaxInputBytes`, `MaxFieldCharacters` and `MaxTemporaryBytes` for input
   from untrusted sources, because only `MaxExpandedBytes` has a default.
-- Neutralize values that start with `=`, `+`, `-` or `@` before a CSV export
-  that people open in a spreadsheet program, because CSV has no text type and
-  the writer keeps values unchanged.
+- Set `NeutralizeFormulas` on CSV exports that people open in a spreadsheet
+  program, because CSV has no text type and the writer keeps fields unchanged
+  by default; set it on the import of such files too, so the quote does not
+  stay in the values.
 - Use `RejectFormulas()` for columns that must contain entered values, because
   a stored formula result is taken over as the workbook states it.
 - Keep `TemporaryDirectory` on a volume that only the application can read,

@@ -5,7 +5,7 @@ namespace Doka.Tabular.Tests;
 public sealed partial class StructureTests
 {
     [Fact]
-    public async Task RowMap_GivesEveryRoleItsOwnInstanceAndRejectsTheWholeRow()
+    public async Task ImportAsync_RowMap_GivesEveryRoleItsOwnInstanceAndRejectsTheWholeRow()
     {
         // Arrange
         var rows = RowMap.Create();
@@ -43,7 +43,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task RowMap_ItemsOfARow_CannotBeChanged()
+    public async Task ImportAsync_RowMapItemsOfARow_CannotBeChanged()
     {
         // Arrange
         var rows = RowMap.Create();
@@ -76,7 +76,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task RowMap_RolesOfTheSameTypeExportAndReimportByHeaderName(
+    public async Task ExportAsync_RowMapRolesOfTheSameType_ExportAndReimportByHeaderName(
         TabularType type
     )
     {
@@ -103,18 +103,30 @@ public sealed partial class StructureTests
             .Bind(shipping, x => x.Shipping)
             .Build();
 
-        var source = new[] { new OrderExportRow(new Located("Dresden", "01067"), new Located("Bonn", "53111")) };
+        OrderExportRow[] source = [new(new Located("Dresden", "01067"), new Located("Bonn", "53111"))];
 
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
-        var (_, file) =
-            await Export.ExportAsync(source, export, type, new TabularExportOptions { WriteHeader = true }, Token);
+        var (_, file) = await Export.ExportAsync(
+            source,
+            export,
+            type,
+            new TabularExportOptions
+            {
+                WriteHeader = true,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
+            },
+            Token);
 
         var reimport = await Import.ImportAsync(
             file!,
             type,
             map,
-            new TabularImportOptions { Binding = ColumnBinding.ByHeaderName },
+            new TabularImportOptions
+            {
+                Binding = ColumnBinding.ByHeaderName,
+                MissingTranslation = MissingTranslationBehavior.UseFixedText,
+            },
             Token);
 
         // Assert
@@ -128,7 +140,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task RowMap_LayoutOfAFullyDeselectedRole_IsAKnownKeyWithoutAColumn()
+    public async Task ExportAsync_RowMapLayoutOfAFullyDeselectedRole_IsAKnownKeyWithoutAColumn()
     {
         // Arrange
         var rows = RowMap.Create();
@@ -148,7 +160,7 @@ public sealed partial class StructureTests
 
         // Act
         var report = await ExcelInstance.Format.ExportAsync(
-            new[] { new OrderExportRow(new Located("Dresden", "01067"), new Located("Bonn", "53111")) },
+            [new OrderExportRow(new Located("Dresden", "01067"), new Located("Bonn", "53111"))],
             export,
             new MemoryStream(),
             new ExcelExportOptions
@@ -170,7 +182,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task RowMap_RolesAreReadInRegistrationOrderWhateverTheirIndexes(
+    public async Task ImportAsync_RowMapRoles_AreReadInRegistrationOrderWhateverTheirIndexes(
         TabularType type
     )
     {
@@ -210,7 +222,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task RowMap_SharedSourceColumn_ImportsBothRoles(
+    public async Task ImportAsync_RowMapSharedSourceColumn_ImportsBothRoles(
         TabularType type
     )
     {
@@ -233,7 +245,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task RowMap_SharedSourceColumn_WrittenByTwoRoles_IsAConfigurationError(
+    public async Task ExportAsync_RowMapSharedSourceColumnWrittenByTwoRoles_IsAConfigurationError(
         TabularType type
     )
     {
@@ -251,7 +263,7 @@ public sealed partial class StructureTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task RowMap_SharedSourceColumn_WithAnImportOnlyRole_Exports(
+    public async Task ExportAsync_RowMapSharedSourceColumnWithAnImportOnlyRole_Exports(
         TabularType type
     )
     {

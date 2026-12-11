@@ -13,6 +13,7 @@ internal sealed partial class ExportRun
     private readonly string _formatName;
     private readonly ResourceLimits _limits;
     private readonly Func<Stream, CancellationToken, Task<ProduceResult>> _produce;
+    private readonly ProgressReporter? _reporter;
     private readonly OperationScope _scope;
     private Stream? _file;
     private Guid? _fileId;
@@ -26,8 +27,7 @@ internal sealed partial class ExportRun
         ErrorCollector errors,
         OperationScope scope,
         ResourceLimits limits,
-        string formatName,
-        string contentType,
+        ExportOutput output,
         CancellationToken cancellationToken
     )
     {
@@ -35,8 +35,9 @@ internal sealed partial class ExportRun
         _errors = errors;
         _scope = scope;
         _limits = limits;
-        _formatName = formatName;
-        _contentType = contentType;
+        _formatName = output.FormatName;
+        _contentType = output.ContentType;
+        _reporter = output.Progress;
         _cancellationToken = cancellationToken;
         _files = new TemporaryFiles(limits);
     }
@@ -74,8 +75,10 @@ internal sealed partial class ExportRun
         await EndJournalAsync(status)
             .ConfigureAwait(false);
 
-        var report = await CompleteJournalAsync(BuildReport(status), status)
-            .ConfigureAwait(false);
+        var report = CompleteProgress(
+            await CompleteJournalAsync(BuildReport(status), status)
+                .ConfigureAwait(false),
+            status);
 
         _scope.Completed(
             report.Status,
@@ -152,6 +155,25 @@ internal sealed partial class ExportRun
 
         _errors.Add(completion);
         _scope.CompletionFailed();
+
+        return BuildReport(status);
+    }
+
+    /// <summary>
+    /// Reports the end with the counters of the report; an exception of the callback is added to the errors without
+    /// changing the decided outcome, like an error of the completion function.
+    /// </summary>
+    private ExportReport CompleteProgress(
+        ExportReport report,
+        ReportStatus status
+    )
+    {
+        if (_reporter?.Complete(report.RowsRead, 0, report.RowsWritten) is not { } failure)
+        {
+            return report;
+        }
+
+        _errors.Add(failure);
 
         return BuildReport(status);
     }

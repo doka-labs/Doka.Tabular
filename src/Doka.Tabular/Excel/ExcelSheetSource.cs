@@ -9,6 +9,7 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
     private readonly char[] _chunk = new char[1024];
     private readonly ExcelPackage _package;
     private readonly SourceRecord _record = new(0, []);
+    private readonly bool _rereads;
     private readonly ExcelReadSettings _settings;
     private readonly ExcelSheetInfo _sheet;
 
@@ -27,15 +28,25 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
     private int _valueLength;
     private int _valueStart;
 
+    /// <summary>Creates the source of one worksheet.</summary>
+    /// <param name="package">The opened workbook.</param>
+    /// <param name="sheet">The worksheet to read.</param>
+    /// <param name="settings">The rows and columns to read.</param>
+    /// <param name="rereads">
+    /// Whether a first pass of the same call already read the same rows of this worksheet under the expansion budget,
+    /// so that this second read is not counted again.
+    /// </param>
     public ExcelSheetSource(
         ExcelPackage package,
         ExcelSheetInfo sheet,
-        ExcelReadSettings settings
+        ExcelReadSettings settings,
+        bool rereads
     )
     {
         _package = package;
         _sheet = sheet;
         _settings = settings;
+        _rereads = rereads;
         _headerPending = settings.EmitHeaderRow;
     }
 
@@ -54,6 +65,10 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
 
     public bool MissingIsStructural => false;
 
+    public char? Delimiter => null;
+
+    // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
+    // Task vs 25,308 KB with ValueTask for this contract (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET 10.0.16).
     public async ValueTask<RecordReadResult> ReadAsync(
         CancellationToken cancellationToken
     )
@@ -98,6 +113,9 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
         }
     }
 
+    // WHY: ValueTask; reads complete synchronously per row. FormatImportBenchmarks xlsx-medium (100,000 rows) allocated
+    // 187,938 KB with Task vs 88,723 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET
+    // 10.0.16).
     private async ValueTask<RecordReadResult> ReadRowAsync(
         CancellationToken cancellationToken
     )
@@ -194,9 +212,13 @@ internal sealed partial class ExcelSheetSource : IRecordSource, IAsyncDisposable
 
         if (_reader is null)
         {
-            _stream = await _package
-                .OpenPartAsync(_sheet.PartPath, cancellationToken)
-                .ConfigureAwait(false);
+            _stream = _rereads
+                ? await _package
+                    .ReopenPartAsync(_sheet.PartPath, cancellationToken)
+                    .ConfigureAwait(false)
+                : await _package
+                    .OpenPartAsync(_sheet.PartPath, cancellationToken)
+                    .ConfigureAwait(false);
 
             _reader = XmlReader.Create(_stream, ExcelXml.ReaderSettings);
         }

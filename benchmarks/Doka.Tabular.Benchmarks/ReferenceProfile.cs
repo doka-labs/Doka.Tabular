@@ -1,43 +1,5 @@
 namespace Doka.Tabular.Benchmarks;
 
-/// <summary>The file format of a profile; Strict and XLSM are import formats only.</summary>
-public enum ProfileFormat
-{
-    Csv,
-    Xlsx,
-    XlsxStrict,
-    Xlsm,
-}
-
-/// <summary>The kind of data of a profile.</summary>
-public enum ProfileShape
-{
-    /// <summary>Seven columns of common types.</summary>
-    Standard,
-
-    /// <summary>Sixteen embedded standard records, 112 columns.</summary>
-    Wide,
-
-    /// <summary>The standard columns with a distinct text of random length and characters in every row.</summary>
-    Texts,
-
-    /// <summary>Culture-dependent numbers, percent, offsets, durations, flags, and labels.</summary>
-    Conversions,
-}
-
-/// <summary>Where the imported records go, or where the exported file is stored.</summary>
-public enum ProfileTarget
-{
-    /// <summary>Format processing only.</summary>
-    None,
-
-    /// <summary>Import into an EF Core target on SQLite.</summary>
-    EntityFramework,
-
-    /// <summary>Export into a file store.</summary>
-    FileStore,
-}
-
 /// <summary>
 /// A generated, reproducible data set: identifier, version, and every parameter are fixed, so input and expected
 /// result follow from the profile alone and never adapt to the machine.
@@ -109,6 +71,7 @@ public sealed record ReferenceProfile(
         Of("xlsx-errors", ProfileFormat.Xlsx, Medium) with { ErrorsPerThousand = 10 },
         Of("ef-csv-medium", ProfileFormat.Csv, Medium) with { Target = ProfileTarget.EntityFramework },
         Of("ef-xlsx-medium", ProfileFormat.Xlsx, Medium) with { Target = ProfileTarget.EntityFramework },
+        Of("ef-csv-large", ProfileFormat.Csv, Large) with { Target = ProfileTarget.EntityFramework },
         Of("store-csv-medium", ProfileFormat.Csv, Medium) with { Target = ProfileTarget.FileStore },
         Of("store-xlsx-medium", ProfileFormat.Xlsx, Medium) with { Target = ProfileTarget.FileStore },
     ];

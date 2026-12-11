@@ -5,11 +5,11 @@ internal sealed class RowContext
 {
     public RowContext(
         TabularSheetName? sheetName,
-        CancellationToken callCancellation
+        CancellationToken callCancellationToken
     )
     {
         SheetName = sheetName;
-        CallCancellation = callCancellation;
+        CallCancellation = callCancellationToken;
     }
 
     /// <summary>Gets the token of the call; it tells whether a cancellation in application code is its own.</summary>

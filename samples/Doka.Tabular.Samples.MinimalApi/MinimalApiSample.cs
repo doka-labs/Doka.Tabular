@@ -27,27 +27,11 @@ public static class MinimalApiSample
 
         builder.Services.AddSingleton<ContactStore>();
 
-        // The format instances carry defaults, limits, and logging; the application registers them itself.
-        builder.Services.AddSingleton(provider => new CsvFormat(
-            new CsvFormatOptions
-            {
-                Diagnostics =
-                    new TabularDiagnosticsOptions { LoggerFactory = provider.GetRequiredService<ILoggerFactory>() },
-                Export = new CsvExportOptions { Delimiter = ';' },
-            }));
-
-        builder.Services.AddSingleton(provider => new ExcelFormat(
-            new ExcelFormatOptions
-            {
-                Diagnostics =
-                    new TabularDiagnosticsOptions { LoggerFactory = provider.GetRequiredService<ILoggerFactory>() },
-            }));
-
-        builder.Services.AddSingleton(provider
-            => new TabularExport(provider.GetRequiredService<CsvFormat>(), provider.GetRequiredService<ExcelFormat>()));
-
-        builder.Services.AddSingleton(provider
-            => new TabularImport(provider.GetRequiredService<CsvFormat>(), provider.GetRequiredService<ExcelFormat>()));
+        // The formats and entry points are singletons; the formats take the logger factory of the host.
+        builder.Services.AddTabular(options => options.Csv = new CsvFormatOptions
+        {
+            Export = new CsvExportOptions { Delimiter = ';' },
+        });
 
         var app = builder.Build();
         app.MapPost("/contacts/export", ExportBufferedAsync);
@@ -100,24 +84,31 @@ public static class MinimalApiSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Buffered CSV export: {(int)valid.StatusCode} {valid.Content.Headers.ContentType}");
-
-        await output.WriteLineAsync(await valid.Content.ReadAsStringAsync(cancellationToken));
-
-        var invalid = await client.PostAsJsonAsync(
-            "/contacts/export",
-            new ContactExportRequest(TabularType.Excel, ["number", "postCode"], "de"),
-            cancellationToken);
-
-        await output.WriteLineAsync($"Export with an unknown column: {(int)invalid.StatusCode}");
-
-        var streamed = await client.PostAsJsonAsync(
-            "/contacts/export/stream",
-            new ContactExportRequest(TabularType.Excel, ["email", "since"], "de"),
+            $"Buffered CSV export: {(int)valid.StatusCode} {valid.Content.Headers.ContentType}".AsMemory(),
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Streamed Excel export: {(int)streamed.StatusCode}, {(await streamed.Content.ReadAsByteArrayAsync(cancellationToken)).Length} bytes");
+            (await valid.Content.ReadAsStringAsync(cancellationToken)).AsMemory(),
+            cancellationToken);
+
+        var invalid = await client.PostAsJsonAsync(
+            "/contacts/export",
+            new ContactExportRequest(TabularType.Excel, ["number", "postCode"], "codes"),
+            cancellationToken);
+
+        await output.WriteLineAsync(
+            $"Export with an unknown column: {(int)invalid.StatusCode}".AsMemory(),
+            cancellationToken);
+
+        var streamed = await client.PostAsJsonAsync(
+            "/contacts/export/stream",
+            new ContactExportRequest(TabularType.Excel, ["email", "since"], "codes"),
+            cancellationToken);
+
+        await output.WriteLineAsync(
+            $"Streamed Excel export: {(int)streamed.StatusCode}, {(await streamed.Content.ReadAsByteArrayAsync(cancellationToken)).Length} bytes"
+                .AsMemory(),
+            cancellationToken);
 
         using var upload = new MultipartFormDataContent();
         upload.Add(new StringContent("Csv"), "type");
@@ -128,7 +119,9 @@ public static class MinimalApiSample
 
         var imported = await client.PostAsync("/contacts/import", upload, cancellationToken);
         await output.WriteLineAsync(
-            $"Upload import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}");
+            $"Upload import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}"
+                .AsMemory(),
+            cancellationToken);
     }
 
     private static async Task<IResult> ExportBufferedAsync(
@@ -221,10 +214,19 @@ public static class MinimalApiSample
 
     private static TabularExportOptions Options(
         ContactExportRequest request
-    ) => new()
+    )
     {
-        ColumnKeys = [.. request.Columns.Select(ColumnKey.Create)],
-        Translations = ContactCatalog.Headers(request.Language),
-        WriteHeader = true,
-    };
+        var headers = ContactCatalog.Headers(request.Language);
+
+        // A language without texts writes the fixed column codes; a language with texts must have all of them.
+        return new TabularExportOptions
+        {
+            ColumnKeys = [.. request.Columns.Select(ColumnKey.Create)],
+            Translations = headers,
+            MissingTranslation = headers is null
+                ? MissingTranslationBehavior.UseFixedText
+                : MissingTranslationBehavior.Error,
+            WriteHeader = true,
+        };
+    }
 }

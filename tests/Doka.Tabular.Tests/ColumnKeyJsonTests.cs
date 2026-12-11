@@ -19,7 +19,7 @@ public sealed class ColumnKeyJsonTests
     };
 
     [Fact]
-    public void Deserialize_ReadsKeysFromJsonStrings()
+    public void Deserialize_ColumnKeySelection_ReadsKeysFromJsonStrings()
     {
         // Act
         var request = JsonSerializer.Deserialize<ExportRequest>("""{"Columns":["personnelNumber","Email"]}""")!;
@@ -32,7 +32,7 @@ public sealed class ColumnKeyJsonTests
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"Columns":null}""")]
-    public void Deserialize_KeepsAMissingAndANullSelection(
+    public void Deserialize_MissingAndNullSelection_AreKept(
         string json
     )
     {
@@ -44,7 +44,7 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public void Serialize_WritesKeysAsStrings()
+    public void Serialize_ColumnKeySelection_WritesKeysAsStrings()
     {
         // Arrange
         var request = new ExportRequest([ColumnKey.Create("personnelNumber"), ColumnKey.Create("email")]);
@@ -60,7 +60,7 @@ public sealed class ColumnKeyJsonTests
     [InlineData("""{"Columns":[""]}""")]
     [InlineData("""{"Columns":[" email"]}""")]
     [InlineData("""{"Columns":["email "]}""")]
-    public void Deserialize_RejectsTextThatIsNoKey(
+    public void Deserialize_TextThatIsNoKey_IsRejected(
         string json
     )
     {
@@ -76,7 +76,7 @@ public sealed class ColumnKeyJsonTests
     [InlineData("""{"Columns":[1]}""")]
     [InlineData("""{"Columns":[true]}""")]
     [InlineData("""{"Columns":[{"Value":"email"}]}""")]
-    public void Deserialize_RejectsValuesThatAreNoString(
+    public void Deserialize_ValuesThatAreNoString_AreRejected(
         string json
     )
     {
@@ -88,7 +88,7 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public void DictionaryKeys_AreWrittenAsPropertyNames()
+    public void Serialize_DictionaryKeys_AreWrittenAsPropertyNames()
     {
         // Act
         var json = JsonSerializer.Serialize(s_widths);
@@ -98,7 +98,7 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public void DictionaryKeys_AreReadFromPropertyNamesIgnoringCase()
+    public void Deserialize_DictionaryKeys_AreReadFromPropertyNamesIgnoringCase()
     {
         // Act
         var read = JsonSerializer.Deserialize<Dictionary<ColumnKey, int>>("""{"email":30,"city":12}""")!;
@@ -108,7 +108,7 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public void DictionaryKey_ThatIsNoValidColumnKey_IsAJsonError()
+    public void Deserialize_DictionaryKeyThatIsNoValidColumnKey_IsAJsonError()
     {
         // Act
         var exception =
@@ -119,11 +119,11 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public async Task Export_UsesASelectionReadFromJson()
+    public async Task ExportAsync_SelectionReadFromJson_IsUsed()
     {
         // Arrange
         var request = JsonSerializer.Deserialize<ExportRequest>("""{"Columns":["email","personnelNumber"]}""")!;
-        var people = new[] { new Person("P-7", "ada@example.org", "Halle") };
+        Person[] people = [new("P-7", "ada@example.org", "Halle")];
 
         // Act
         var (report, file) = await CsvInstance.ExportAsync(
@@ -138,7 +138,7 @@ public sealed class ColumnKeyJsonTests
     }
 
     [Fact]
-    public async Task Export_ReportsANullEntryOfASelectionReadFromJson()
+    public async Task ExportAsync_SelectionReadFromJsonWithANullEntry_IsReported()
     {
         // Arrange
         var request = JsonSerializer.Deserialize<ExportRequest>("""{"Columns":["email",null]}""")!;
@@ -146,7 +146,7 @@ public sealed class ColumnKeyJsonTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Person("P-7", "ada@example.org", "Halle") },
+            [new Person("P-7", "ada@example.org", "Halle")],
             s_people,
             target,
             new CsvExportOptions { ColumnKeys = request.Columns },
@@ -157,9 +157,7 @@ public sealed class ColumnKeyJsonTests
         Assert.Equal(0, target.Length);
     }
 
-    public sealed record ExportRequest(
-        IReadOnlyList<ColumnKey>? Columns
-    );
+    public sealed record ExportRequest(IReadOnlyList<ColumnKey>? Columns);
 
     private sealed record Person(
         string PersonnelNumber,

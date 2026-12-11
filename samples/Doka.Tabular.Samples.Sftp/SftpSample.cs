@@ -1,41 +1,5 @@
 namespace Doka.Tabular.Samples.Sftp;
 
-/// <summary>A customer of the agreed file layout without header.</summary>
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed record Customer(
-    int Number,
-    string Name,
-    string City
-);
-
-/// <summary>The application's SFTP service; its streams are forward-only, like real SFTP streams.</summary>
-public interface ISftpService
-{
-    IReadOnlyCollection<string> Files { get; }
-
-    Task<Stream> OpenReadAsync(
-        string path,
-        CancellationToken cancellationToken
-    );
-
-    Task<Stream> OpenWriteAsync(
-        string path,
-        CancellationToken cancellationToken
-    );
-
-    Task UploadAsync(
-        string path,
-        Stream content,
-        CancellationToken cancellationToken
-    );
-
-    Task MoveAsync(
-        string path,
-        string target,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>
 /// SFTP import and export through the application's own service. Tabular never opens a connection; it reads or writes
 /// the stream it is given and leaves it open.
@@ -57,7 +21,7 @@ public static class SftpSample
         ISftpService sftp = new InMemorySftpService();
         await sftp.UploadAsync(
             "/in/customers.csv",
-            new MemoryStream(Encoding.Latin1.GetBytes("1;Müller;x;Köln\n0;Schmidt;x;Bonn\n3;Weber;x;Essen")),
+            new MemoryStream(Encoding.Latin1.GetBytes("1;Zo\u00EB;x;Qu\u00E9bec\n0;Smith;x;Boston\n3;Taylor;x;Austin")),
             cancellationToken);
 
         var csv = new CsvFormat(
@@ -70,7 +34,9 @@ public static class SftpSample
         var import = await ImportAsync(sftp, csv, output, cancellationToken);
         await ExportBufferedAsync(sftp, csv, import.Items!, output, cancellationToken);
         await ExportStreamedAsync(sftp, csv, import.Items!, cancellationToken);
-        await output.WriteLineAsync($"Server files: {string.Join(", ", sftp.Files.Order(StringComparer.Ordinal))}");
+        await output.WriteLineAsync(
+            $"Server files: {string.Join(", ", sftp.Files.Order(StringComparer.Ordinal))}".AsMemory(),
+            cancellationToken);
     }
 
     private static async Task<ImportReport<Customer>> ImportAsync(
@@ -103,7 +69,8 @@ public static class SftpSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Import {import.Status}: {import.RowsImported} imported, {import.RowsRejected} rejected");
+            $"Import {import.Status}: {import.RowsImported} imported, {import.RowsRejected} rejected".AsMemory(),
+            cancellationToken);
 
         return import;
     }
@@ -126,7 +93,7 @@ public static class SftpSample
             }
         }
 
-        await output.WriteLineAsync($"Buffered export {report.Status}");
+        await output.WriteLineAsync($"Buffered export {report.Status}".AsMemory(), cancellationToken);
     }
 
     private static async Task ExportStreamedAsync(

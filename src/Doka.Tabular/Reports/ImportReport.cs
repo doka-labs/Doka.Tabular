@@ -15,6 +15,7 @@ public sealed class ImportReport<T>
         RowsRead = data.RowsRead;
         RowsImported = data.RowsImported;
         RowsRejected = data.RowsRejected;
+        RejectedRecordLocations = data.RejectedRecordLocations;
         RowsSkipped = data.RowsSkipped;
         RowsPendingCommit = data.RowsPendingCommit;
         RowsUncertain = data.RowsUncertain;
@@ -24,6 +25,7 @@ public sealed class ImportReport<T>
         FatalError = data.FatalError;
         Diagnostics = data.Diagnostics;
         Journal = data.Journal;
+        CsvDelimiter = data.CsvDelimiter;
 
         // WHY: The report is immutable; a list handed out as IReadOnlyList could still be cast back and changed.
         Items = items switch
@@ -48,6 +50,14 @@ public sealed class ImportReport<T>
 
     /// <summary>Gets the rows rejected because of their own data errors.</summary>
     public long RowsRejected { get; }
+
+    /// <summary>
+    /// Gets the coordinates of the records rejected because of their own data errors or by the write target, an EF
+    /// Core target or the writer of a <see cref="TabularBatchDestination" />, when the call requested them. Per table
+    /// the records rejected while reading come first, then those the target rejected; an error that ended the run is
+    /// not listed.
+    /// </summary>
+    public IReadOnlyList<TabularRejectedRecord> RejectedRecordLocations { get; }
 
     /// <summary>Gets existing records skipped by an insert rule; not an error.</summary>
     public long RowsSkipped { get; }
@@ -77,25 +87,15 @@ public sealed class ImportReport<T>
     public ImportJournalResult? Journal { get; }
 
     /// <summary>
+    /// Gets the field delimiter a CSV import read the records with: the set or default delimiter, or the candidate
+    /// detected from <c>DelimiterCandidates</c>. It is <see langword="null" /> for Excel and when the import ended
+    /// before the records were opened, for example after a configuration error or an ambiguous delimiter.
+    /// </summary>
+    public char? CsvDelimiter { get; }
+
+    /// <summary>
     /// Gets the imported records without write target; empty after a strict failure. With EF it is <see langword="null" />
     /// unless requested, then only confirmed committed rows.
     /// </summary>
     public IReadOnlyList<T>? Items { get; }
 }
-
-internal sealed record ImportReportData(
-    ReportStatus Status,
-    bool IsComplete,
-    long RowsRead,
-    long RowsImported,
-    long RowsRejected,
-    long RowsSkipped,
-    long RowsPendingCommit,
-    long RowsUncertain,
-    IReadOnlyList<TabularError> Errors,
-    long TotalErrorCount,
-    long OmittedErrorCount,
-    TabularError? FatalError,
-    TabularReportDiagnostics Diagnostics,
-    ImportJournalResult? Journal
-);

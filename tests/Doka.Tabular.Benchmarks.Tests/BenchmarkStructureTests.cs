@@ -18,7 +18,7 @@ public sealed class BenchmarkStructureTests
         .ToArray();
 
     [Fact]
-    public void Inventory_SeparatesFormatProcessingEfStorageAndFileStorage()
+    public void Types_BenchmarkInventory_SeparatesFormatProcessingEfStorageAndFileStorage()
     {
         // Act
         var types = Types;
@@ -34,24 +34,36 @@ public sealed class BenchmarkStructureTests
 
     [Theory]
     [MemberData(nameof(Workloads))]
-    public void Workload_HasNoCriticalValidationError(
+    public async Task GetValidators_EveryWorkload_HasNoCriticalValidationError(
         Type type
     )
     {
         // Arrange
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(type);
+        await using var discovery = await BenchmarkConverter.TypeToBenchmarksAsync(
+            type,
+            null,
+            TestContext.Current.CancellationToken);
+
         var validation = new ValidationParameters(discovery.BenchmarksCases, discovery.Config);
+        var errors = new List<string>();
 
         // Act
         // WHY: Tests build Debug; the optimization check belongs to the explicit Release run of the benchmarks.
-        var errors = discovery
+        foreach (var validator in discovery
             .Config
             .GetValidators()
-            .Where(validator => validator is not JitOptimizationsValidator)
-            .SelectMany(validator => validator.Validate(validation))
-            .Where(error => error.IsCritical)
-            .Select(error => error.Message)
-            .ToList();
+            .Where(validator => validator is not JitOptimizationsValidator))
+        {
+            await foreach (var error in validator
+                .ValidateAsync(validation)
+                .WithCancellation(TestContext.Current.CancellationToken))
+            {
+                if (error.IsCritical)
+                {
+                    errors.Add(error.Message);
+                }
+            }
+        }
 
         // Assert
         Assert.False(type.IsSealed);

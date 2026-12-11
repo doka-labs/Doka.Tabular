@@ -5,7 +5,7 @@ public sealed class ProfileExportTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Exports), MemberType = typeof(ProfileRuns))]
-    public async Task Export_WritesEveryRecordAndReadsBack(
+    public async Task ExportAsync_Profile_WritesEveryRecordAndReadsBack(
         string id
     )
     {

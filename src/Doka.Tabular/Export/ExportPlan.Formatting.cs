@@ -158,6 +158,12 @@ internal sealed partial class ExportPlan<TSource>
                 return composeError;
             }
 
+            // WHY: A time column reads the zone of the record from its zone column, wherever that column is written.
+            if (_timeZonePositions?[position] is >= 0 and var zonePosition)
+            {
+                ValueOf(source, Columns[zonePosition]);
+            }
+
             if (formatter.HasExportRules
                 && FieldRuleError(column, ValueOf(source, column), record, cells.AsSpan(0, column.Position)) is
                     { } ruleError)

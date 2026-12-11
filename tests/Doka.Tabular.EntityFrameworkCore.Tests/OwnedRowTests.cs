@@ -20,13 +20,12 @@ public sealed class OwnedRowTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task RejectedUpdate_DoesNotSaveTheChangeOfAnOwnedValue()
+    public async Task ImportAsync_RejectedUpdate_DoesNotSaveTheChangeOfAnOwnedValue()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
         var connection = database.Connection;
-        var options = new DbContextOptionsBuilder<OwnerContext>()
-            .UseSqlite(connection)
+        var options = new DbContextOptionsBuilder<OwnerContext>().UseSqlite(connection)
             .Options;
 
         await using (var setup = new OwnerContext(options))
@@ -91,16 +90,15 @@ public sealed class OwnedRowTests
             .ToListAsync(Token);
 
         var tags = (await check
-                .Owners
-                .Include(owner => owner.Tags)
-                .OrderBy(owner => owner.Number)
-                .ToListAsync(Token))
-            .Select(owner => string.Join(
-                "|",
-                owner
-                    .Tags
-                    .Select(tag => tag.Name)
-                    .Order(StringComparer.Ordinal)));
+            .Owners
+            .Include(owner => owner.Tags)
+            .OrderBy(owner => owner.Number)
+            .ToListAsync(Token)).Select(owner => string.Join(
+            "|",
+            owner
+                .Tags
+                .Select(tag => tag.Name)
+                .Order(StringComparer.Ordinal)));
 
         Assert.Equal((1L, 1L), (report.RowsImported, report.RowsRejected));
         Assert.Equal(["child-old", "saved"], stored);
@@ -108,7 +106,7 @@ public sealed class OwnedRowTests
     }
 
     [Fact]
-    public async Task DatabaseErrorOfAnOwnedEntityOnly_BelongsToTheTargetThatOwnsIt()
+    public async Task ImportAsync_DatabaseErrorOfAnOwnedEntityOnly_BelongsToTheTargetThatOwnsIt()
     {
         // Arrange
         await using var database = await SqliteFile.OpenAsync(Token);
@@ -181,7 +179,7 @@ public sealed class OwnedRowTests
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public async Task DatabaseError_BelongsToTheTargetThatWroteTheEntity_NotToOneThatOnlyFoundIt(
+    public async Task ImportAsync_DatabaseErrorBelongsToTheTargetThatWroteTheEntity_NotToOneThatOnlyFoundIt(
         bool lookup,
         bool writerFirst
     )
@@ -305,8 +303,7 @@ public sealed class OwnedRowTests
             CancellationToken cancellationToken = default
         )
         {
-            var tracker = Assert
-                .IsType<OwnerContext>(eventData.Context)
+            var tracker = Assert.IsType<OwnerContext>(eventData.Context)
                 .ChangeTracker;
 
             var profiles = tracker
@@ -362,9 +359,7 @@ public sealed class OwnedRowTests
     }
 
     [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-    private sealed record NoteDto(
-        string Text
-    );
+    private sealed record NoteDto(string Text);
 
     [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class NoteEntry
@@ -420,8 +415,7 @@ public sealed class OwnedRowTests
     {
         public OwnerContext(
             DbContextOptions<OwnerContext> options
-        )
-            : base(options) { }
+        ) : base(options) { }
 
         public DbSet<Owner> Owners => Set<Owner>();
 

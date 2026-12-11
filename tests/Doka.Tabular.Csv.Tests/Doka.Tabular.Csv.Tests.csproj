@@ -17,9 +17,18 @@
 
   <!-- WHY: Topic partials stay listed under their main file in the IDE; one wildcard per partial family. -->
   <ItemGroup>
+    <Compile Update="CsvDelimiterDetectionTests.*.cs">
+      <DependentUpon>CsvDelimiterDetectionTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="CsvOverloadTests.*.cs">
       <DependentUpon>CsvOverloadTests.cs</DependentUpon>
     </Compile>
+
+    <Compile Update="CsvStreamAndResourceTests.*.cs">
+      <DependentUpon>CsvStreamAndResourceTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="CsvTargetTests.*.cs">
       <DependentUpon>CsvTargetTests.cs</DependentUpon>
     </Compile>

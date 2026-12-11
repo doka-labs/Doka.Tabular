@@ -44,8 +44,7 @@ internal sealed class TabularJournalOptionsExtension : IDbContextOptionsExtensio
     {
         public ExtensionInfo(
             TabularJournalOptionsExtension extension
-        )
-            : base(extension) { }
+        ) : base(extension) { }
 
         public override bool IsDatabaseProvider => false;
 

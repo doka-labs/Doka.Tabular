@@ -11,7 +11,7 @@ public sealed partial class CsvTargetTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task CanceledFinalFlush_IsACanceledReport()
+    public async Task ExportAsync_CanceledFinalFlush_IsACanceledReport()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -19,7 +19,7 @@ public sealed partial class CsvTargetTests
 
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             target,
             cancellation.Token);
@@ -30,7 +30,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task CanceledWriteAfterTheFirstByte_IsNotReportedAsNotWritten()
+    public async Task ExportAsync_CanceledWriteAfterTheFirstByte_IsNotReportedAsNotWritten()
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
@@ -38,7 +38,7 @@ public sealed partial class CsvTargetTests
 
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             target,
             cancellation.Token);
@@ -49,7 +49,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task SeekableInputThatGrows_IsHeldToTheByteLimit()
+    public async Task ImportAsync_SeekableInputThatGrows_IsHeldToTheByteLimit()
     {
         // Arrange
         var input = new MemoryStream();
@@ -65,17 +65,17 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task DelimiterTheEncodingCannotWrite_IsAConfigurationError()
+    public async Task ExportAsync_DelimiterTheEncodingCannotWrite_IsAConfigurationError()
     {
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             new MemoryStream(),
             new CsvExportOptions
             {
                 Encoding = Encoding.Latin1,
-                Delimiter = '\u674E',
+                Delimiter = '李',
             },
             Token);
 

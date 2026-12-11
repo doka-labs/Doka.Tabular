@@ -1,0 +1,81 @@
+name: Unit tests
+
+# Runs the test projects that need no database server of their own: the core,
+# CSV and Excel tests, the EF Core tests on SQLite, and the sample and
+# benchmark tests, once per target framework. CI and the release candidate call
+# it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }} (${{ matrix.framework }})
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the benchmark tests run their profiles at full size.
+    timeout-minutes: 30
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        # WHY: Both packages target net10.0 and net11.0, and each framework resolves its own EF Core and
+        # Microsoft.Extensions versions, so every project runs once per framework.
+        framework:
+          - net10.0
+          - net11.0
+        artifact:
+          - core
+          - csv
+          - excel
+          - entityframeworkcore
+          - samples
+          - benchmarks
+        # WHY: Each row matches one artifact value and expands every framework of it with the name, the project and
+        # the coverage switch. Every row states coverage: a row without the key would pass an empty string instead
+        # of the action's default, and the run would measure nothing and upload no report.
+        # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#expanding-or-adding-matrix-configurations
+        include:
+          - artifact: core
+            name: Core
+            project: Doka.Tabular.Tests
+            coverage: true
+          - artifact: csv
+            name: Csv
+            project: Doka.Tabular.Csv.Tests
+            coverage: true
+          - artifact: excel
+            name: Excel
+            project: Doka.Tabular.Excel.Tests
+            coverage: true
+          - artifact: entityframeworkcore
+            name: EF Core
+            project: Doka.Tabular.EntityFrameworkCore.Tests
+            coverage: true
+          - artifact: samples
+            name: Samples
+            project: Doka.Tabular.Samples.Tests
+            coverage: true
+          # WHY: The profile tests run the benchmark work at full size, up to one million rows. Measured
+          # coverage made the project run 374 instead of 86 seconds with four threads, and every line and
+          # branch it reached is reached by the unit test projects as well.
+          - artifact: benchmarks
+            name: Benchmarks
+            project: Doka.Tabular.Benchmarks.Tests
+            coverage: false
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          project: ${{ matrix.project }}
+          framework: ${{ matrix.framework }}
+          artifact: ${{ matrix.artifact }}
+          coverage: ${{ matrix.coverage }}

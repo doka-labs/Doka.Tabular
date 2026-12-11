@@ -25,12 +25,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.TabularMap,
             true,
             c => DestinationOutcome.Of(
-                s_csv.ImportAsync(
-                    c.Source,
-                    c.Map,
-                    c.Destination,
-                    c.CsvOptions,
-                    c.Cancellation))),
+                s_csv.ImportAsync(c.Source, c.Map, c.Destination, c.CsvOptions, c.Cancellation))),
         new(
             "Csv",
             ImportSourceKind.Stream,
@@ -43,12 +38,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_csv.ImportAsync(
-                    c.Source,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.CsvOptions,
-                    c.Cancellation))),
+                s_csv.ImportAsync(c.Source, c.RowMap, c.RowDestination, c.CsvOptions, c.Cancellation))),
         new(
             "Csv",
             ImportSourceKind.Path,
@@ -73,12 +63,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_csv.ImportAsync(
-                    c.Path,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.CsvOptions,
-                    c.Cancellation))),
+                s_csv.ImportAsync(c.Path, c.RowMap, c.RowDestination, c.CsvOptions, c.Cancellation))),
         new(
             "Excel",
             ImportSourceKind.Stream,
@@ -91,12 +76,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.TabularMap,
             true,
             c => DestinationOutcome.Of(
-                s_excel.ImportAsync(
-                    c.Source,
-                    c.Map,
-                    c.Destination,
-                    c.ExcelOptions,
-                    c.Cancellation))),
+                s_excel.ImportAsync(c.Source, c.Map, c.Destination, c.ExcelOptions, c.Cancellation))),
         new(
             "Excel",
             ImportSourceKind.Stream,
@@ -109,12 +89,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_excel.ImportAsync(
-                    c.Source,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.ExcelOptions,
-                    c.Cancellation))),
+                s_excel.ImportAsync(c.Source, c.RowMap, c.RowDestination, c.ExcelOptions, c.Cancellation))),
         new(
             "Excel",
             ImportSourceKind.Path,
@@ -140,12 +115,7 @@ public sealed partial class DestinationOverloadTests
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_excel.ImportAsync(
-                    c.Path,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.ExcelOptions,
-                    c.Cancellation))),
+                s_excel.ImportAsync(c.Path, c.RowMap, c.RowDestination, c.ExcelOptions, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Stream,
@@ -158,38 +128,21 @@ public sealed partial class DestinationOverloadTests
             ImportShape.TabularMap,
             true,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Source,
-                    c.Type,
-                    c.Map,
-                    c.Destination,
-                    c.TabularOptions,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Source, c.Type, c.Map, c.Destination, c.TabularOptions, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Stream,
             ImportShape.RowMap,
             false,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Source,
-                    c.Type,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Source, c.Type, c.RowMap, c.RowDestination, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Stream,
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Source,
-                    c.Type,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.TabularOptions,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Source, c.Type, c.RowMap, c.RowDestination, c.TabularOptions, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Path,
@@ -202,37 +155,20 @@ public sealed partial class DestinationOverloadTests
             ImportShape.TabularMap,
             true,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Path,
-                    c.Type,
-                    c.Map,
-                    c.Destination,
-                    c.TabularOptions,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Path, c.Type, c.Map, c.Destination, c.TabularOptions, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Path,
             ImportShape.RowMap,
             false,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Path,
-                    c.Type,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Path, c.Type, c.RowMap, c.RowDestination, c.Cancellation))),
         new(
             "Tabular",
             ImportSourceKind.Path,
             ImportShape.RowMap,
             true,
             c => DestinationOutcome.Of(
-                s_import.ImportAsync(
-                    c.Path,
-                    c.Type,
-                    c.RowMap,
-                    c.RowDestination,
-                    c.TabularOptions,
-                    c.Cancellation))),
+                s_import.ImportAsync(c.Path, c.Type, c.RowMap, c.RowDestination, c.TabularOptions, c.Cancellation))),
     ];
 }

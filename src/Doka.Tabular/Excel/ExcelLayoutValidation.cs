@@ -85,8 +85,13 @@ internal static class ExcelLayoutValidation
         List<TabularError> errors
     )
     {
-        var problems = new[]
-        {
+        string?[] problems =
+        [
+            DefinedEnum.Problem(layout.Mode, nameof(layout.Mode)),
+            DefinedEnum.Problem(layout.TableStyle, nameof(layout.TableStyle)),
+            DefinedEnum.Problem(layout.Filter, nameof(layout.Filter)),
+            DefinedEnum.Problem(layout.FreezeHeader, nameof(layout.FreezeHeader)),
+            DefinedEnum.Problem(layout.HeaderVerticalAlignment, nameof(layout.HeaderVerticalAlignment)),
             layout is { Mode: ExcelLayoutMode.Range }
             && (layout.TableName is not null || layout.TableStyle is not null || layout.BandedRows is not null)
                 ? "TableName, TableStyle, and BandedRows are allowed in table mode only."
@@ -104,7 +109,7 @@ internal static class ExcelLayoutValidation
             layout.HeaderHeight is { } height && (!double.IsFinite(height) || height <= 0 || height > 409)
                 ? "HeaderHeight must be positive and at most 409 points."
                 : null,
-        };
+        ];
 
         errors.AddRange(
             problems
@@ -142,6 +147,11 @@ internal static class ExcelLayoutValidation
                 && (!double.IsFinite(width) || width <= 0 || width > 255))
             {
                 errors.Add(TabularError.Configuration("A column width must be positive and at most 255.", location));
+            }
+
+            if (DefinedEnum.Problem(column.HorizontalAlignment, nameof(column.HorizontalAlignment)) is { } problem)
+            {
+                errors.Add(TabularError.Configuration(problem, location));
             }
         }
     }
@@ -197,8 +207,8 @@ internal static class ExcelLayoutValidation
             .Select(column => column.Header)
             .ToList();
 
-        var problems = new[]
-        {
+        string?[] problems =
+        [
             writeHeader
                 ? null
                 : "Table mode requires a header row.",
@@ -217,52 +227,11 @@ internal static class ExcelLayoutValidation
                 .Any(group => group.Count() > 1)
                 ? "Table headers must be unique (ignoring case)."
                 : null,
-        };
+        ];
 
         errors.AddRange(
             problems
                 .OfType<string>()
                 .Select(problem => TabularError.Configuration(problem, location)));
-    }
-}
-
-/// <summary>Assigns table names workbook-wide: explicit names must be unique, automatic ones count up.</summary>
-internal sealed class ExcelTableNames
-{
-    private readonly HashSet<ExcelTableName> _used = [];
-    private int _automatic;
-
-    public ExcelTableName Assign(
-        ExcelTableName? requested,
-        TabularErrorLocation location,
-        List<TabularError> errors
-    )
-    {
-        if (requested is not null)
-        {
-            if (!_used.Add(requested))
-            {
-                errors.Add(
-                    TabularError.Configuration(
-                        $"The table name {requested} is used more than once in the workbook.",
-                        location));
-            }
-
-            return requested;
-        }
-
-        while (true)
-        {
-            _automatic++;
-            var candidate = ExcelTableName.Automatic(
-                _automatic == 1
-                    ? "TabularExport"
-                    : $"TabularExport_{_automatic.ToString(CultureInfo.InvariantCulture)}");
-
-            if (_used.Add(candidate))
-            {
-                return candidate;
-            }
-        }
     }
 }

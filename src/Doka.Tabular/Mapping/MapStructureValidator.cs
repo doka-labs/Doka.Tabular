@@ -8,8 +8,8 @@ internal static class MapStructureValidator
         MapModel model
     )
     {
-        var errors = new List<TabularError>();
-        var fields = new List<FlatField>();
+        List<TabularError> errors = [];
+        List<FlatField> fields = [];
         MapFlattening.Flatten(model, null, EmbeddingContext.Root, fields);
         ValidateMembers(model, null, errors);
 
@@ -98,7 +98,100 @@ internal static class MapStructureValidator
             {
                 AddUnknownTargets(nested.Map, nested.Embedding, memberPath, errors);
             }
+
+            ValidateTimeZoneColumn(model, member, memberPath, errors);
         }
+    }
+
+    /// <summary>
+    /// Checks the zone column of a field with <c>FileTimeZoneFrom</c>. A nested map was checked by its own
+    /// <c>Build()</c>, so each map checks only its own columns.
+    /// </summary>
+    private static void ValidateTimeZoneColumn(
+        MapModel model,
+        MapMember member,
+        TabularPropertyPath memberPath,
+        List<TabularError> errors
+    )
+    {
+        if (member is ComposeMember compose)
+        {
+            // WHY: Each part with a zone column adds one configuration error; the loop keeps that side effect explicit.
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            foreach (var part in compose.Parts.Where(part => part.Settings.ConvertedTimeZoneColumn is not null))
+            {
+                errors.Add(
+                    TabularError.Configuration(
+                        "FileTimeZoneFrom is not supported on a part of a composed value.",
+                        new TabularErrorLocation
+                        {
+                            PropertyPath = memberPath,
+                            ColumnKey = part.Key,
+                        }));
+            }
+
+            return;
+        }
+
+        if (member is ColumnMember { Settings.ConvertedTimeZoneColumn: { } zoneKey } column
+            && TimeZoneColumnProblem(model, column, zoneKey) is { } problem)
+        {
+            errors.Add(
+                TabularError.Configuration(
+                    problem,
+                    new TabularErrorLocation
+                    {
+                        PropertyPath = memberPath,
+                        ColumnKey = column.Key,
+                    }));
+        }
+    }
+
+    /// <summary>
+    /// The problem of a zone column: it must be another column of the same map that maps a string and is imported
+    /// and exported wherever the time column is, because the time column reads it in the same row.
+    /// </summary>
+    private static string? TimeZoneColumnProblem(
+        MapModel model,
+        ColumnMember column,
+        ColumnKey zoneKey
+    )
+    {
+        if (zoneKey == column.Key)
+        {
+            return $"The column {column.Key} cannot take its time zone from itself.";
+        }
+
+        var zone = model
+            .Members
+            .OfType<ColumnMember>()
+            .FirstOrDefault(member => member.Key == zoneKey);
+
+        if (zone is null)
+        {
+            return
+                $"The time zone column {zoneKey} is not a column of the same map; parts of composed values and columns of other maps cannot name a time zone.";
+        }
+
+        if (zone.Kind.Type != typeof(string))
+        {
+            return $"The time zone column {zoneKey} maps {zone.Kind.Type.Name}; a time zone column maps string.";
+        }
+
+        var direction = column.Settings.Direction;
+        var zoneDirection = zone.Settings.Direction;
+
+        return (Imports(direction) && !Imports(zoneDirection)) || (Exports(direction) && !Exports(zoneDirection))
+            ? $"The time zone column {zoneKey} must be imported and exported wherever the column {column.Key} is."
+            : null;
+
+        static bool Imports(
+            FieldDirection value
+        ) => value is FieldDirection.Both or FieldDirection.ImportOnly;
+
+        static bool Exports(
+            FieldDirection value
+        ) => value is FieldDirection.Both or FieldDirection.ExportOnly;
     }
 
     /// <summary>
@@ -112,7 +205,7 @@ internal static class MapStructureValidator
         List<TabularError> errors
     )
     {
-        var fields = new List<FlatField>();
+        List<FlatField> fields = [];
         MapFlattening.Flatten(map, null, EmbeddingContext.Root, fields);
         var known = fields
             .Select(field => field.Path.Value)

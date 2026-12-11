@@ -90,16 +90,20 @@ internal sealed class PreparedInput : IAsyncDisposable
         var buffer = new SpillBuffer(limits.ImportBufferBytes, limits.AllowSpill, files, "the import buffer");
         try
         {
-            await using var counting = new CountingReadStream(input, limits.MaxInputBytes, needsHash);
-            await CopyAsync(counting, buffer, cancellationToken)
-                .ConfigureAwait(false);
+            var counting = new CountingReadStream(input, limits.MaxInputBytes, needsHash);
 
-            var hash = counting.Hash();
-            var view = await buffer
-                .CompleteAsync(cancellationToken)
-                .ConfigureAwait(false);
+            await using (counting.ConfigureAwait(false))
+            {
+                await CopyAsync(counting, buffer, cancellationToken)
+                    .ConfigureAwait(false);
 
-            return new PreparedInput(view, hash, counting.BytesRead, view);
+                var hash = counting.Hash();
+                var view = await buffer
+                    .CompleteAsync(cancellationToken)
+                    .ConfigureAwait(false);
+
+                return new PreparedInput(view, hash, counting.BytesRead, view);
+            }
         }
         catch
         {

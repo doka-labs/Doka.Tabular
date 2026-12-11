@@ -70,7 +70,7 @@ public sealed partial class MapConstructionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ConcurrentCallsWithOneNestedAndComposedMap_GiveWhatEachGivesAlone(
+    public async Task ExportAsync_ConcurrentCallsWithOneNestedAndComposedMap_GiveWhatEachGivesAlone(
         TabularType type
     )
     {
@@ -79,8 +79,10 @@ public sealed partial class MapConstructionTests
         [
             .. Enumerable
                 .Range(1, 200)
-                .Select(number
-                    => new Invoice($"u{number}@example.org", new Place($"City {number}"), new Price(number, "EUR"))),
+                .Select(number => new Invoice(
+                    $"u{number}@example.org",
+                    new Place($"City {number}"),
+                    new Price(number, "EUR"))),
         ];
 
         var german = new TabularExportOptions
@@ -152,9 +154,7 @@ public sealed partial class MapConstructionTests
         Price Amount
     );
 
-    public sealed record Place(
-        string City
-    );
+    public sealed record Place(string City);
 
     public sealed record Price(
         long Minor,

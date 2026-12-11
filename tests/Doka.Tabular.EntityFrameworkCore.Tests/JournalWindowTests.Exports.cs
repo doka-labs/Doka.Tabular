@@ -10,7 +10,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Tests;
 public sealed partial class JournalWindowTests
 {
     [Fact]
-    public async Task FailingStoringUpdate_IsReportedWithoutStoringAndCompletesOnce()
+    public async Task ExportAsync_FailingStoringUpdate_IsReportedWithoutStoringAndCompletesOnce()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync(new FailExportLogStoring());
@@ -21,11 +21,7 @@ public sealed partial class JournalWindowTests
             .WithExportLog(TabularJournal.ForFactory(database.Hooked), Completing(() => completions++));
 
         // Act
-        var report = await s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
-            TestMaps.Users,
-            target,
-            Token);
+        var report = await s_csv.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
 
         // Assert
         Assert.Equal(
@@ -36,7 +32,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task KnownConfigurationError_WritesNoExportLogAndRunsNoCompletion()
+    public async Task ExportAsync_KnownConfigurationError_WritesNoExportLogAndRunsNoCompletion()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -48,7 +44,7 @@ public sealed partial class JournalWindowTests
 
         // Act
         var report = await s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
+            [new UserDto(1, "a@example.org", "Ada")],
             TestMaps.Users,
             target,
             new CsvExportOptions { ColumnKeys = [ColumnKey.Create("unknown")] },
@@ -65,7 +61,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingReleaseAfterTheStartOfTheLog_EndsTheLogAndCompletes()
+    public async Task ExportAsync_FailingReleaseAfterTheStartOfTheLog_EndsTheLogAndCompletes()
     {
         // Arrange
         await using var database = await FileDatabase.CreateAsync();
@@ -78,11 +74,7 @@ public sealed partial class JournalWindowTests
                 Completing(() => completions++));
 
         // Act
-        var report = await s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "Ada") },
-            TestMaps.Users,
-            target,
-            Token);
+        var report = await s_csv.ExportAsync([new UserDto(1, "a@example.org", "Ada")], TestMaps.Users, target, Token);
 
         // Assert
         Assert.Equal(
@@ -93,7 +85,7 @@ public sealed partial class JournalWindowTests
     }
 
     [Fact]
-    public async Task FailingLogOfOneExpiredExport_LeavesTheOtherCandidates()
+    public async Task DeleteExpiredExportsAsync_FailingLogOfOneExpiredExport_LeavesTheOtherCandidates()
     {
         // Arrange
         var failing = new FailExportLogOf();
@@ -105,11 +97,11 @@ public sealed partial class JournalWindowTests
             .WithOptions(new TabularJournalOptions { TimeProvider = time });
 
         var store = new MemoryFileStore();
-        var ids = new List<Guid>();
+        List<Guid> ids = [];
         for (var number = 1; number <= 3; number++)
         {
             var report = await format.ExportAsync(
-                new[] { new UserDto(number, $"u{number}@example.org", "U") },
+                [new UserDto(number, $"u{number}@example.org", "U")],
                 TestMaps.Users,
                 TabularFileTarget
                     .To(store, $"users{number}.csv")
@@ -173,8 +165,7 @@ public sealed partial class JournalWindowTests
 
         public StartReleaseContext(
             DbContextOptions<StartReleaseContext> options
-        )
-            : base(options) { }
+        ) : base(options) { }
 
         public override async Task<int> SaveChangesAsync(
             bool acceptAllChangesOnSuccess,
@@ -208,8 +199,7 @@ public sealed partial class JournalWindowTests
             DbContextEventData eventData,
             InterceptionResult<int> result,
             CancellationToken cancellationToken = default
-        ) => eventData
-            .Context!
+        ) => eventData.Context!
             .ChangeTracker
             .Entries<TabularExportLog>()
             .Any(entry => entry is { State: EntityState.Modified, Entity.Status: TabularExportLogStatus.Storing })
@@ -226,8 +216,7 @@ public sealed partial class JournalWindowTests
             DbContextEventData eventData,
             InterceptionResult<int> result,
             CancellationToken cancellationToken = default
-        ) => eventData
-            .Context!
+        ) => eventData.Context!
             .ChangeTracker
             .Entries<TabularExportLog>()
             .Any(entry => entry.State == EntityState.Modified && entry.Entity.Id == ExportId)

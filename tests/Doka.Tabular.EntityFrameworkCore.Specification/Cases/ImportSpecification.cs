@@ -19,7 +19,7 @@ public abstract partial class ImportSpecification
     private static CsvImportOptions Partial => new() { Strategy = ImportStrategy.Partial };
 
     [Fact]
-    public async Task Strict_ValidFile_StoresAllRowsInOneTransaction()
+    public async Task ImportAsync_StrictValidFile_StoresAllRowsInOneTransaction()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -39,7 +39,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Strict_TwoIndependentDatabaseErrors_ReportsBothAndStoresNothing()
+    public async Task ImportAsync_StrictTwoIndependentDatabaseErrors_ReportsBothAndStoresNothing()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -66,7 +66,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Partial_AssignedDatabaseError_RejectsRowAndStoresTheNext()
+    public async Task ImportAsync_PartialAssignedDatabaseError_RejectsRowAndStoresTheNext()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -95,7 +95,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Partial_UnassignedDatabaseError_EndsTheRunAndKeepsConfirmedGroups()
+    public async Task ImportAsync_PartialUnassignedDatabaseError_EndsTheRunAndKeepsConfirmedGroups()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -121,7 +121,7 @@ public abstract partial class ImportSpecification
     [Theory]
     [InlineData(100, 99, 0)]
     [InlineData(50, 99, 50)]
-    public async Task Partial_ParserAbortWithoutKey_KeepsOnlyConfirmedGroups(
+    public async Task ImportAsync_PartialParserAbortWithoutKey_KeepsOnlyConfirmedGroups(
         int groupSize,
         int validRows,
         int expected
@@ -152,7 +152,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Partial_CancellationBeforeLastCommit_KeepsConfirmedGroups()
+    public async Task ImportAsync_PartialCancellationBeforeLastCommit_KeepsConfirmedGroups()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -189,7 +189,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task InsertWithMatch_ExistingRecord_IsSkippedWithoutError()
+    public async Task ImportAsync_InsertWithMatchExistingRecord_IsSkippedWithoutError()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -212,7 +212,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Upsert_ExistingRecord_RunsOnlyUpdateAndKeepsTheEntityId()
+    public async Task ImportAsync_UpsertExistingRecord_RunsOnlyUpdateAndKeepsTheEntityId()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -243,7 +243,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Update_AssignedExceptionAfterFirstChange_LeavesTheRecordUnchanged()
+    public async Task ImportAsync_UpdateAssignedExceptionAfterFirstChange_LeavesTheRecordUnchanged()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -271,7 +271,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Create_UnassignedException_EndsTheRunAsTechnicalError()
+    public async Task ImportAsync_CreateUnassignedException_EndsTheRunAsTechnicalError()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -282,8 +282,12 @@ public abstract partial class ImportSpecification
                 create: _ => throw new FormatException("unexpected"));
 
         // Act
-        var report =
-            await s_csv.ImportAsync(TestMaps.Csv([.. TestMaps.Rows(2)]), TestMaps.Users, target, Partial, Token);
+        var report = await s_csv.ImportAsync(
+            TestMaps.Csv([.. TestMaps.Rows(2)]),
+            TestMaps.Users,
+            target,
+            Partial,
+            Token);
 
         // Assert
         Assert.Equal(ReportStatus.Failed, report.Status);
@@ -293,7 +297,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task SourceKey_RepeatedInFile_RejectsAllOccurrences()
+    public async Task ImportAsync_SourceKeyRepeatedInFile_RejectsAllOccurrences()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -314,7 +318,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task ReturnItems_ContainsOnlyCommittedRows()
+    public async Task ImportAsync_ReturnItems_ContainsOnlyCommittedRows()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);

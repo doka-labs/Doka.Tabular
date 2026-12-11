@@ -18,7 +18,7 @@ public sealed partial class ConversionTests
     [InlineData("symbol .")]
     [InlineData("minus sign")]
     [InlineData("negative pattern 2")]
-    public void EveryTextTheCultureParserAccepts_ReadsAsTheSameNumber(
+    public void DigitsOf_EveryTextTheCultureParserAccepts_ReadsAsTheSameNumber(
         string kind
     )
     {
@@ -64,7 +64,7 @@ public sealed partial class ConversionTests
 
     private static IEnumerable<string> GrammarTexts()
     {
-        var texts = new List<string> { "" };
+        List<string> texts = [""];
         for (var length = 1; length <= 5; length++)
         {
             texts = [.. texts.SelectMany(text => GrammarAlphabet.Select(character => text + character))];

@@ -24,6 +24,10 @@
 
   <!-- WHY: Topic partials stay listed under their main file in the IDE; one wildcard per partial family. -->
   <ItemGroup>
+    <Compile Update="ExcelConfigurationTests.*.cs">
+      <DependentUpon>ExcelConfigurationTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="ExcelExportTests.*.cs">
       <DependentUpon>ExcelExportTests.cs</DependentUpon>
     </Compile>
@@ -31,9 +35,11 @@
     <Compile Update="ExcelOverloadTests.*.cs">
       <DependentUpon>ExcelOverloadTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="ExcelWorkbookOverloadTests.*.cs">
       <DependentUpon>ExcelWorkbookOverloadTests.cs</DependentUpon>
     </Compile>
+
     <Compile Update="ReferenceFileTests.*.cs">
       <DependentUpon>ReferenceFileTests.cs</DependentUpon>
     </Compile>

@@ -5,7 +5,7 @@ public sealed class SpillingTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Large), MemberType = typeof(ProfileRuns))]
-    public async Task WithSpillingToTemporaryFiles_TheResultsEqualThoseOfARunInMemoryOnly(
+    public async Task ExportBufferedAsync_WithSpillingToTemporaryFiles_GivesTheResultsOfARunInMemoryOnly(
         string id
     )
     {
@@ -51,8 +51,9 @@ public sealed class SpillingTests
         // WHY: The comparison of both runs is the checked contract, so both runs form one action.
         var spilledExport = await spilled.ExportBufferedAsync(ProfileRuns.Token);
         var heldExport = await held.ExportBufferedAsync(ProfileRuns.Token);
-        var spilledImport =
-            await spilled.ImportAsync(new ProfileRuns.ForwardOnly(spilledExport.File), ProfileRuns.Token);
+        var spilledImport = await spilled.ImportAsync(
+            new ProfileRuns.ForwardOnly(spilledExport.File),
+            ProfileRuns.Token);
 
         var heldImport = await held.ImportAsync(new ProfileRuns.ForwardOnly(heldExport.File), ProfileRuns.Token);
 

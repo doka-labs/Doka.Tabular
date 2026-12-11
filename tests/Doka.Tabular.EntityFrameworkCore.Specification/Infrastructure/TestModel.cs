@@ -131,16 +131,14 @@ public sealed class InvalidUserException : Exception
 {
     public InvalidUserException(
         string message
-    )
-        : base(message) { }
+    ) : base(message) { }
 }
 
 public sealed class InvalidAddressException : Exception
 {
     public InvalidAddressException(
         string message
-    )
-        : base(message) { }
+    ) : base(message) { }
 }
 
 public sealed record UserDto(
@@ -172,8 +170,7 @@ public sealed class TabularTestContext : DbContext
 {
     public TabularTestContext(
         DbContextOptions<TabularTestContext> options
-    )
-        : base(options) { }
+    ) : base(options) { }
 
     public DbSet<User> Users => Set<User>();
 

@@ -1,23 +1,5 @@
 namespace Doka.Tabular.Benchmarks;
 
-/// <summary>The formats a profile runs with; buffers below the file size make import and export spill to disk.</summary>
-public sealed record ProfileFormats(
-    CsvFormat Csv,
-    ExcelFormat Excel
-)
-{
-    public static ProfileFormats Default { get; } =
-        new(new CsvFormat(new CsvFormatOptions()), new ExcelFormat(new ExcelFormatOptions()));
-}
-
-/// <summary>What an import of a profile produced: status, rows, records in order, and invalid record numbers.</summary>
-public sealed record ProfileOutcome(
-    ReportStatus Status,
-    long RowsRead,
-    IReadOnlyList<object> Items,
-    IReadOnlyList<long> ErrorRecords
-);
-
 /// <summary>
 /// One profile prepared for measurement: the input file is generated once; export and import are the measured work,
 /// and the expected result follows from the profile.
@@ -43,13 +25,19 @@ public sealed class ProfileRun
 
     private bool IsExcel => Profile.Format != ProfileFormat.Csv;
 
+    /// <summary>Prepares the profile with the default formats.</summary>
+    public static Task<ProfileRun> PrepareAsync(
+        ReferenceProfile profile,
+        CancellationToken cancellationToken
+    ) => PrepareAsync(profile, ProfileFormats.Default, cancellationToken);
+
     public static async Task<ProfileRun> PrepareAsync(
         ReferenceProfile profile,
-        ProfileFormats? formats = null,
-        CancellationToken cancellationToken = default
+        ProfileFormats formats,
+        CancellationToken cancellationToken
     )
     {
-        var run = new ProfileRun(profile, formats ?? ProfileFormats.Default);
+        var run = new ProfileRun(profile, formats);
         using var file = new MemoryStream();
         var report = await run.WriteAsync(file, profile.Format == ProfileFormat.Csv, cancellationToken);
         if (report.Status != ReportStatus.Succeeded)
@@ -92,7 +80,7 @@ public sealed class ProfileRun
     /// <summary>Exports the records of the profile in its format; the measured export work.</summary>
     public Task<ExportReport> ExportAsync(
         Stream target,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     ) => Profile.Exports
         ? WriteAsync(target, Profile.Format == ProfileFormat.Csv, cancellationToken)
         : throw new InvalidOperationException($"{Profile} is an import profile; Tabular writes Transitional only.");
@@ -100,7 +88,7 @@ public sealed class ProfileRun
     /// <summary>Exports the standard records from an asynchronous source that keeps generating them.</summary>
     public Task<ExportReport> ExportStreamingAsync(
         Stream target,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     ) => Profile.Format == ProfileFormat.Csv
         ? _formats.Csv.ExportAsync(
             ProfileData.StandardAsync(Profile, cancellationToken),
@@ -120,7 +108,7 @@ public sealed class ProfileRun
     /// temporary file when the format allows it and the file exceeds the buffer.
     /// </summary>
     public async Task<(ReportStatus Status, byte[] File)> ExportBufferedAsync(
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     )
     {
         var (report, file) = Profile.Format == ProfileFormat.Csv
@@ -151,7 +139,7 @@ public sealed class ProfileRun
 
     /// <summary>Exports the standard records into a file target with a store in memory; the measured store work.</summary>
     public async Task<(ExportReport Report, MemoryStore Store)> ExportToStoreAsync(
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     )
     {
         var store = new MemoryStore();
@@ -181,13 +169,13 @@ public sealed class ProfileRun
 
     /// <summary>Imports the generated input; the measured import work.</summary>
     public Task<ProfileOutcome> ImportAsync(
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     ) => ImportAsync(new MemoryStream(Input, writable: false), cancellationToken);
 
     /// <summary>Imports a file of the profile, for example one written by <see cref="ExportAsync" />.</summary>
     public Task<ProfileOutcome> ImportAsync(
         Stream input,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     ) => Profile switch
     {
         { Sheets: > 1 } => ImportWorkbookAsync(input, cancellationToken),
@@ -221,7 +209,8 @@ public sealed class ProfileRun
     /// <summary>Imports the standard records of the input into a destination, such as an EF target.</summary>
     public async Task<ProfileOutcome> ImportIntoAsync(
         TabularImportDestination<ProfileRow> destination,
-        CancellationToken cancellationToken = default
+        ImportStrategy strategy,
+        CancellationToken cancellationToken
     )
     {
         var input = new MemoryStream(Input, writable: false);
@@ -230,13 +219,21 @@ public sealed class ProfileRun
                 input,
                 ProfileMaps.Standard,
                 destination,
-                new ExcelImportOptions { Binding = Binding },
+                new ExcelImportOptions
+                {
+                    Binding = Binding,
+                    Strategy = strategy,
+                },
                 cancellationToken)
             : await _formats.Csv.ImportAsync(
                 input,
                 ProfileMaps.Standard,
                 destination,
-                new CsvImportOptions { Binding = Binding },
+                new CsvImportOptions
+                {
+                    Binding = Binding,
+                    Strategy = strategy,
+                },
                 cancellationToken);
 
         return new ProfileOutcome(report.Status, report.RowsImported, [], ErrorRecords(report.Errors));

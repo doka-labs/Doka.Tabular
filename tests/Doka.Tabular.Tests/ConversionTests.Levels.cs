@@ -6,7 +6,7 @@ namespace Doka.Tabular.Tests;
 public sealed partial class ConversionTests
 {
     [Fact]
-    public void BuilderOfTheBaseType_OffersNoSettingOfTheColumn()
+    public void Convert_BaseTypeBuilder_OffersNoSettingOfTheColumn()
     {
         // Arrange
         string[] columnOnly =
@@ -26,15 +26,13 @@ public sealed partial class ConversionTests
         Assert.All(
             columnOnly,
             name => Assert.NotNull(
-                typeof(TabularColumnBuilder<string>).GetMethod(
-                    name,
-                    BindingFlags.Public | BindingFlags.Instance)));
+                typeof(TabularColumnBuilder<string>).GetMethod(name, BindingFlags.Public | BindingFlags.Instance)));
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ConversionSettingOfAColumnWithACustomConversion_IsAConfigurationError(
+    public void Build_ConversionSettingOfAColumnWithACustomConversion_IsAConfigurationError(
         bool boolText
     )
     {
@@ -56,7 +54,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public void ConversionSettingOfTheBaseTypeOfACustomConversion_Builds()
+    public void Build_ConversionSettingOfTheBaseTypeOfACustomConversion_Succeeds()
     {
         // Act
         var exception = Record.Exception(() => KeyedMap<Wrapped>(c => c.Convert(

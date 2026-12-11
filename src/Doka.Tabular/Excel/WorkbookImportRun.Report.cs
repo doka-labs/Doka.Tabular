@@ -4,19 +4,26 @@ internal sealed partial class WorkbookImportRun
 {
     private async Task<ExcelWorkbookImportReport> FinishAsync()
     {
+        // WHY: A write target keeps a failure of the progress callback after a commit; it ends the run like a
+        // failure that reading threw, before the outcome is decided.
+        if (_reporter?.TakeFailure() is { } progressFailure)
+        {
+            _errors.AddFatal(progressFailure);
+        }
+
         var anyErrors = _errors.TotalCount > 0;
         var overall = new ImportStatusFacts(
-                Canceled: _canceled && _errors.Fatal is null,
-                Failed: _configurationFailed || _errors.Fatal is not null,
-                GateStopped: _gateStop,
-                Skipped: _journal is { Decision: ImportJournalDecision.Skipped },
-                HadErrors: anyErrors,
-                ErrorsFail: Shared)
-            .Decide();
+            Canceled: _canceled && _errors.Fatal is null,
+            Failed: _configurationFailed || _errors.Fatal is not null,
+            GateStopped: _gateStop,
+            Skipped: _journal is { Decision: ImportJournalDecision.Skipped },
+            HadErrors: anyErrors,
+            ErrorsFail: Shared).Decide();
 
         var (sheetReports, released) = SheetReports(!anyErrors && !_canceled);
-        var data = await CompleteSinksAsync(ReportData(overall, released))
-            .ConfigureAwait(false);
+        var data = CompleteProgress(
+            await CompleteSinksAsync(ReportData(overall, released))
+                .ConfigureAwait(false));
 
         _scope.Completed(
             data.Status,
@@ -46,6 +53,29 @@ internal sealed partial class WorkbookImportRun
                 .ToArray());
     }
 
+    /// <summary>
+    /// Reports the end with the counters of the workbook report; an exception of the callback is added to the errors
+    /// without changing the decided outcome, like an error of a completion function.
+    /// </summary>
+    private ImportReportData CompleteProgress(
+        ImportReportData data
+    )
+    {
+        if (_reporter?.Complete(data.RowsRead, data.RowsRejected, data.RowsImported) is not { } failure)
+        {
+            return data;
+        }
+
+        _errors.Add(failure);
+
+        return data with
+        {
+            Errors = _errors.Snapshot(),
+            TotalErrorCount = _errors.TotalCount,
+            OmittedErrorCount = _errors.OmittedCount,
+        };
+    }
+
     /// <summary>The sheet reports and the number of valid rows released without a write target.</summary>
     private (List<object> Reports, long Released) SheetReports(
         bool allValid
@@ -63,8 +93,7 @@ internal sealed partial class WorkbookImportRun
                     && _runs[index] is { Counts.Aborted: true } or { Counts.Canceled: true })
                 : allValid;
 
-            if (release
-                && _prepared[index].Sink is null)
+            if (release && _prepared[index].Sink is null)
             {
                 released += _runs[index]?.Counts.ValidRows ?? 0;
             }

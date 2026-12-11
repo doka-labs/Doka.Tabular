@@ -19,7 +19,7 @@ public abstract partial class JournalSpecification
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task FirstImportOfAFile_IsProcessed()
+    public async Task ImportAsync_FirstImportOfAFile_IsProcessed()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -34,12 +34,12 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task SameBytesUnderAnotherName_AreSkippedAndReferToTheFirstImport()
+    public async Task ImportAsync_SameBytesUnderAnotherName_AreSkippedAndReferToTheFirstImport()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
         var journal = TabularJournal.ForFactory(database.Factory);
-        var completed = new List<TabularImportCompleted>();
+        List<TabularImportCompleted> completed = [];
         var first = await ImportAsync(database, journal, "users", "first.csv", completed);
 
         // Act
@@ -56,7 +56,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task LogOfTheFirstImport_StaysImportedAfterASkippedDuplicate()
+    public async Task QueryImports_LogOfTheFirstImportAfterASkippedDuplicate_StaysImported()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -76,7 +76,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task SameBytesInAnotherScope_AreImportedAgain()
+    public async Task ImportAsync_SameBytesInAnotherScope_AreImportedAgain()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -93,7 +93,7 @@ public abstract partial class JournalSpecification
     [Theory]
     [InlineData("default", false)]
     [InlineData("caseless", true)]
-    public async Task ScopeCase_IsComparedAsRegistered(
+    public async Task ImportAsync_ScopeCase_IsComparedAsRegistered(
         string journalName,
         bool sameScope
     )
@@ -118,7 +118,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task RejectBehavior_ReportsAValidationErrorForTheDuplicate()
+    public async Task ImportAsync_RejectBehavior_ReportsAValidationErrorForTheDuplicate()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -144,7 +144,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task StrictRollback_ReleasesTheClaimForANewAttempt()
+    public async Task ImportAsync_StrictRollback_ReleasesTheClaimForANewAttempt()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -167,7 +167,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task NamedJournal_DoesNotRecordInTheStandardJournal()
+    public async Task ImportAsync_NamedJournal_DoesNotRecordInTheStandardJournal()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -191,7 +191,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task UnknownJournalName_IsAConfigurationErrorWithoutWriting()
+    public async Task ImportAsync_UnknownJournalName_IsAConfigurationErrorWithoutWriting()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -215,7 +215,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task Journal_WithJoinExistingTransaction_IsAConfigurationError()
+    public async Task ImportAsync_JournalWithJoinExistingTransaction_IsAConfigurationError()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -239,7 +239,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task CompletionFunction_Exception_KeepsTheCommitAndIsReportedSeparately()
+    public async Task ImportAsync_CompletionFunctionException_KeepsTheCommitAndIsReportedSeparately()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -267,7 +267,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task Recover_ClaimWithoutEvidence_IsUnresolved()
+    public async Task RecoverImportAsync_ClaimWithoutEvidence_IsUnresolved()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -284,7 +284,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ImportOfAFileWithAnUnresolvedClaim_IsRunning()
+    public async Task ImportAsync_FileWithAnUnresolvedClaim_IsRunning()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -299,7 +299,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveNoChanges_OfAClaimWithoutEvidence_Succeeds()
+    public async Task ResolveImportAsync_NoChangesOfAClaimWithoutEvidence_Succeeds()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -322,7 +322,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task SecondResolution_OfAResolvedClaim_IsAConflict()
+    public async Task ResolveImportAsync_SecondResolutionOfAResolvedClaim_IsAConflict()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -353,7 +353,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ImportAfterAResolutionWithNoChanges_IsProcessedAgain()
+    public async Task ImportAsync_AfterAResolutionWithNoChanges_IsProcessedAgain()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -377,7 +377,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task Recover_ClaimWithEvidence_IsImported()
+    public async Task RecoverImportAsync_ClaimWithEvidence_IsImported()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -392,7 +392,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveNoChanges_OfAClaimWithEvidence_IsAConflict()
+    public async Task ResolveImportAsync_NoChangesOfAClaimWithEvidence_IsAConflict()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -415,7 +415,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveImported_OfACrashedImportWithEvidence_EndsItsLog()
+    public async Task ResolveImportAsync_ImportedOfACrashedImportWithEvidence_EndsItsLog()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -424,8 +424,10 @@ public abstract partial class JournalSpecification
         await journal.RecoverImportAsync(importId, Token);
 
         // Act
-        var resolution =
-            await journal.ResolveImportAsync(importId, Imported("The server crashed after a commit."), Token);
+        var resolution = await journal.ResolveImportAsync(
+            importId,
+            Imported("The server crashed after a commit."),
+            Token);
 
         // Assert
         await using var context = await database.ContextAsync();
@@ -443,7 +445,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task CrashedImportWithEvidence_ResolvedAsImported_IsDeletedWithTheEndedLogs()
+    public async Task DeleteImportLogsAsync_CrashedImportWithEvidenceResolvedAsImported_IsDeletedWithTheEndedLogs()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -459,7 +461,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveImported_ASecondTime_IsAConflict()
+    public async Task ResolveImportAsync_ImportedASecondTime_IsAConflict()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -475,7 +477,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveImported_OfAnImportThatEndedItself_IsAConflict()
+    public async Task ResolveImportAsync_ImportedOfAnImportThatEndedItself_IsAConflict()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -496,7 +498,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolveImported_WhileTheImportRunsInThisProcess_IsAConflictAndTheImportEnds()
+    public async Task ImportAsync_ResolveImportedWhileTheImportRunsInThisProcess_IsAConflictAndTheImportEnds()
     {
         // Arrange
         Assert.SkipUnless(
@@ -559,7 +561,7 @@ public abstract partial class JournalSpecification
     [Theory]
     [InlineData(1, ImportResolutionOutcome.NoChanges)]
     [InlineData(2, ImportResolutionOutcome.Imported)]
-    public async Task ResolveOfAnUnresolvedClaim_WhileTheImportRunsInThisProcess_IsAConflictAndTheImportEnds(
+    public async Task ImportAsync_ResolveOfAnUnresolvedClaimWhileTheImportRunsInThisProcess_IsAConflictAndTheImportEnds(
         int atRow,
         ImportResolutionOutcome outcome
     )
@@ -649,7 +651,7 @@ public abstract partial class JournalSpecification
     };
 
     [Fact]
-    public async Task ImportOfAFileWithAClaimWithEvidence_IsSkipped()
+    public async Task ImportAsync_FileWithAClaimWithEvidence_IsSkipped()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -673,7 +675,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task DeleteImportLogs_DeletesTheEndedLogs()
+    public async Task DeleteImportLogsAsync_EndedLogs_AreDeleted()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -688,7 +690,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task DeleteImportLogs_KeepsTheClaimSoTheFileStaysADuplicate()
+    public async Task ImportAsync_DeleteImportLogs_KeepsTheClaimSoTheFileStaysADuplicate()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -744,7 +746,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task CrashedImportWithEvidence_StaysAfterTheRecovery_SinceTheEvidenceIsNoEnd()
+    public async Task DeleteImportLogsAsync_CrashedImportWithEvidenceAfterTheRecovery_StaysSinceTheEvidenceIsNoEnd()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -760,7 +762,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task CrashedImportWithoutEvidence_IsDeletedAfterTheApplicationResolvedIt()
+    public async Task DeleteImportLogsAsync_CrashedImportWithoutEvidenceResolvedByTheApplication_IsDeleted()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -784,7 +786,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task CrashedImportWithoutEvidence_StaysUntilTheApplicationResolvesIt()
+    public async Task DeleteImportLogsAsync_CrashedImportWithoutEvidence_StaysUntilTheApplicationResolvesIt()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -800,7 +802,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ResolvedCrashedImport_IsEndedInItsLog()
+    public async Task QueryImports_ResolvedCrashedImport_IsEndedInItsLog()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -832,7 +834,7 @@ public abstract partial class JournalSpecification
     [InlineData(ImportStrategy.Partial, true, new[] { 1 })]
     [InlineData(ImportStrategy.Strict, false, new int[0])]
     [InlineData(ImportStrategy.Strict, true, new int[0])]
-    public async Task RunningImportWhoseLogAnotherCallEnded_RollsBackItsNextGroup(
+    public async Task ImportAsync_RunningImportWhoseLogAnotherCallEnded_RollsBackItsNextGroup(
         ImportStrategy strategy,
         bool deleted,
         int[] stored

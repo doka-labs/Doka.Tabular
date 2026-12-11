@@ -31,6 +31,10 @@ Doka.Tabular.Csv.CsvExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Csv.CsvExportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Csv.CsvExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Csv.CsvExportOptions.MissingTranslation.init -> void
+Doka.Tabular.Csv.CsvExportOptions.NeutralizeFormulas.get -> bool?
+Doka.Tabular.Csv.CsvExportOptions.NeutralizeFormulas.init -> void
+Doka.Tabular.Csv.CsvExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Csv.CsvExportOptions.Progress.init -> void
 Doka.Tabular.Csv.CsvExportOptions.Translations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 Doka.Tabular.Csv.CsvExportOptions.Translations.init -> void
 Doka.Tabular.Csv.CsvExportOptions.WriteBom.get -> bool?
@@ -156,17 +160,25 @@ Doka.Tabular.Csv.CsvImportOptions.Culture.get -> System.Globalization.CultureInf
 Doka.Tabular.Csv.CsvImportOptions.Culture.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Delimiter.get -> char?
 Doka.Tabular.Csv.CsvImportOptions.Delimiter.init -> void
+Doka.Tabular.Csv.CsvImportOptions.DelimiterCandidates.get -> System.Collections.Generic.IReadOnlyList<char>?
+Doka.Tabular.Csv.CsvImportOptions.DelimiterCandidates.init -> void
 Doka.Tabular.Csv.CsvImportOptions.EmptyLinesAsRecords.get -> bool?
 Doka.Tabular.Csv.CsvImportOptions.EmptyLinesAsRecords.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Encoding.get -> System.Text.Encoding?
 Doka.Tabular.Csv.CsvImportOptions.Encoding.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Equals(Doka.Tabular.Csv.CsvImportOptions? other) -> bool
+Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Csv.CsvImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Csv.CsvImportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Csv.CsvImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Csv.CsvImportOptions.MissingTranslation.init -> void
+Doka.Tabular.Csv.CsvImportOptions.NeutralizeFormulas.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.NeutralizeFormulas.init -> void
 Doka.Tabular.Csv.CsvImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
 Doka.Tabular.Csv.CsvImportOptions.NormalizeHeader.init -> void
+Doka.Tabular.Csv.CsvImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Csv.CsvImportOptions.Progress.init -> void
 Doka.Tabular.Csv.CsvImportOptions.RequireCrLf.get -> bool?
 Doka.Tabular.Csv.CsvImportOptions.RequireCrLf.init -> void
 Doka.Tabular.Csv.CsvImportOptions.SourceKey.get -> Doka.Tabular.TabularSourceKey?
@@ -208,6 +220,8 @@ Doka.Tabular.Excel.ExcelExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelExportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelExportOptions.MissingTranslation.init -> void
+Doka.Tabular.Excel.ExcelExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelExportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.SheetName.get -> Doka.Tabular.TabularSheetName?
 Doka.Tabular.Excel.ExcelExportOptions.SheetName.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.Translations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
@@ -363,12 +377,16 @@ Doka.Tabular.Excel.ExcelImportOptions.Equals(Doka.Tabular.Excel.ExcelImportOptio
 Doka.Tabular.Excel.ExcelImportOptions.ExcelImportOptions() -> void
 Doka.Tabular.Excel.ExcelImportOptions.ExpectedVariant.get -> Doka.Tabular.Excel.ExcelVariant?
 Doka.Tabular.Excel.ExcelImportOptions.ExpectedVariant.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelImportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelImportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
 Doka.Tabular.Excel.ExcelImportOptions.NormalizeHeader.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelImportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.SheetName.get -> Doka.Tabular.TabularSheetName?
 Doka.Tabular.Excel.ExcelImportOptions.SheetName.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.SourceKey.get -> Doka.Tabular.TabularSourceKey?
@@ -543,6 +561,8 @@ Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MissingTranslation.init -> void
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Translations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Translations.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.WriteHeader.get -> bool?
@@ -558,12 +578,16 @@ Doka.Tabular.Excel.ExcelWorkbookImportOptions.Equals(Doka.Tabular.Excel.ExcelWor
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExcelWorkbookImportOptions() -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExpectedVariant.get -> Doka.Tabular.Excel.ExcelVariant?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExpectedVariant.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.NormalizeHeader.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Strategy.get -> Doka.Tabular.ImportStrategy?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Strategy.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Translations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
@@ -606,6 +630,10 @@ Doka.Tabular.ExportReport.RowsWritten.get -> long
 Doka.Tabular.ExportReport.Status.get -> Doka.Tabular.ReportStatus
 Doka.Tabular.ExportReport.StreamOutput.get -> Doka.Tabular.StreamOutputState?
 Doka.Tabular.ExportReport.TotalErrorCount.get -> long
+Doka.Tabular.ITabularBatchWriter<T>
+Doka.Tabular.ITabularBatchWriter<T>.AbandonAsync() -> System.Threading.Tasks.Task!
+Doka.Tabular.ITabularBatchWriter<T>.CompleteAsync() -> System.Threading.Tasks.Task!
+Doka.Tabular.ITabularBatchWriter<T>.WriteAsync(System.Collections.Generic.IReadOnlyList<T>! batch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Doka.Tabular.TabularBatchResult!>!
 Doka.Tabular.ITabularFileStore
 Doka.Tabular.ITabularFileStore.DeleteAsync(System.Guid exportId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Doka.Tabular.ITabularFileStore.SaveAsync(Doka.Tabular.TabularFileWriteRequest! request, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Doka.Tabular.TabularStoredFile!>!
@@ -619,6 +647,7 @@ Doka.Tabular.ImportJournalResult.Decision.get -> Doka.Tabular.ImportJournalDecis
 Doka.Tabular.ImportJournalResult.EntryId.get -> System.Guid
 Doka.Tabular.ImportJournalResult.ExistingImportId.get -> System.Guid?
 Doka.Tabular.ImportReport<T>
+Doka.Tabular.ImportReport<T>.CsvDelimiter.get -> char?
 Doka.Tabular.ImportReport<T>.Diagnostics.get -> Doka.Tabular.TabularReportDiagnostics!
 Doka.Tabular.ImportReport<T>.Errors.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularError!>!
 Doka.Tabular.ImportReport<T>.FatalError.get -> Doka.Tabular.TabularError?
@@ -626,6 +655,7 @@ Doka.Tabular.ImportReport<T>.IsComplete.get -> bool
 Doka.Tabular.ImportReport<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>?
 Doka.Tabular.ImportReport<T>.Journal.get -> Doka.Tabular.ImportJournalResult?
 Doka.Tabular.ImportReport<T>.OmittedErrorCount.get -> long
+Doka.Tabular.ImportReport<T>.RejectedRecordLocations.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularRejectedRecord>!
 Doka.Tabular.ImportReport<T>.RowsImported.get -> long
 Doka.Tabular.ImportReport<T>.RowsPendingCommit.get -> long
 Doka.Tabular.ImportReport<T>.RowsRead.get -> long
@@ -672,6 +702,20 @@ Doka.Tabular.StreamOutputState.NotWritten = 0 -> Doka.Tabular.StreamOutputState
 Doka.Tabular.StreamOutputState.Partial = 1 -> Doka.Tabular.StreamOutputState
 Doka.Tabular.StreamOutputState.Unknown = 3 -> Doka.Tabular.StreamOutputState
 Doka.Tabular.TabularBaseTypeBuilder<TBase>
+Doka.Tabular.TabularBatchDestination
+Doka.Tabular.TabularBatchOptions
+Doka.Tabular.TabularBatchOptions.<Clone>$() -> Doka.Tabular.TabularBatchOptions!
+Doka.Tabular.TabularBatchOptions.BatchSize.get -> int
+Doka.Tabular.TabularBatchOptions.BatchSize.init -> void
+Doka.Tabular.TabularBatchOptions.Equals(Doka.Tabular.TabularBatchOptions? other) -> bool
+Doka.Tabular.TabularBatchOptions.TabularBatchOptions() -> void
+Doka.Tabular.TabularBatchOptions.TransactionPerSheet.get -> bool
+Doka.Tabular.TabularBatchOptions.TransactionPerSheet.init -> void
+Doka.Tabular.TabularBatchRejection
+Doka.Tabular.TabularBatchRejection.Code.get -> Doka.Tabular.TabularErrorCode!
+Doka.Tabular.TabularBatchRejection.Index.get -> int
+Doka.Tabular.TabularBatchRejection.TabularBatchRejection(int index, Doka.Tabular.TabularErrorCode! code) -> void
+Doka.Tabular.TabularBatchResult
 Doka.Tabular.TabularBooleanColumnExtensions
 Doka.Tabular.TabularBooleanColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<bool, TBuilder!>!)
 Doka.Tabular.TabularBooleanColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<bool, TBuilder!>!).FalseText(string! text) -> TBuilder!
@@ -857,6 +901,8 @@ Doka.Tabular.TabularExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.TabularExportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.TabularExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.TabularExportOptions.MissingTranslation.init -> void
+Doka.Tabular.TabularExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.TabularExportOptions.Progress.init -> void
 Doka.Tabular.TabularExportOptions.TabularExportOptions() -> void
 Doka.Tabular.TabularExportOptions.Translations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 Doka.Tabular.TabularExportOptions.Translations.init -> void
@@ -912,12 +958,16 @@ Doka.Tabular.TabularImportOptions.Culture.init -> void
 Doka.Tabular.TabularImportOptions.Equals(Doka.Tabular.TabularImportOptions? other) -> bool
 Doka.Tabular.TabularImportOptions.Excel.get -> Doka.Tabular.Excel.ExcelImportOptions?
 Doka.Tabular.TabularImportOptions.Excel.init -> void
+Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.get -> bool?
+Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.TabularImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.TabularImportOptions.MaxErrorDetails.init -> void
 Doka.Tabular.TabularImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.TabularImportOptions.MissingTranslation.init -> void
 Doka.Tabular.TabularImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
 Doka.Tabular.TabularImportOptions.NormalizeHeader.init -> void
+Doka.Tabular.TabularImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.TabularImportOptions.Progress.init -> void
 Doka.Tabular.TabularImportOptions.SourceKey.get -> Doka.Tabular.TabularSourceKey?
 Doka.Tabular.TabularImportOptions.SourceKey.init -> void
 Doka.Tabular.TabularImportOptions.Strategy.get -> Doka.Tabular.ImportStrategy?
@@ -964,17 +1014,47 @@ Doka.Tabular.TabularNumberColumnExtensions.extension<TNumber, TBuilder>(Doka.Tab
 Doka.Tabular.TabularNumberColumnExtensions.extension<TNumber, TBuilder>(Doka.Tabular.TabularValueBuilder<TNumber?, TBuilder!>!).Rounding(int decimals, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
 Doka.Tabular.TabularNumberColumnExtensions.extension<TNumber, TBuilder>(Doka.Tabular.TabularValueBuilder<TNumber?, TBuilder!>!).SignificantDigitsRounding(int digits, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
 Doka.Tabular.TabularNumberColumnExtensions.extension<TNumber, TBuilder>(Doka.Tabular.TabularValueBuilder<TNumber?, TBuilder!>!).TextStyle(Doka.Tabular.NumberTextStyle style) -> TBuilder!
+Doka.Tabular.TabularProgress
+Doka.Tabular.TabularProgress.BytesRead.get -> long?
+Doka.Tabular.TabularProgress.Phase.get -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgress.RowsRead.get -> long
+Doka.Tabular.TabularProgress.RowsRejected.get -> long
+Doka.Tabular.TabularProgress.RowsWritten.get -> long
+Doka.Tabular.TabularProgress.SheetName.get -> Doka.Tabular.TabularSheetName?
+Doka.Tabular.TabularProgress.TabularProgress() -> void
+Doka.Tabular.TabularProgress.TotalBytes.get -> long?
+Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Checking = 1 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Completed = 3 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Reading = 0 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Writing = 2 -> Doka.Tabular.TabularProgressPhase
 Doka.Tabular.TabularPropertyPath
 Doka.Tabular.TabularPropertyPath.Equals(Doka.Tabular.TabularPropertyPath? other) -> bool
 Doka.Tabular.TabularPropertyPath.Value.get -> string!
 Doka.Tabular.TabularPropertyPathJsonConverter
 Doka.Tabular.TabularPropertyPathJsonConverter.TabularPropertyPathJsonConverter() -> void
+Doka.Tabular.TabularRejectedRecord
+Doka.Tabular.TabularRejectedRecord.RecordNumber.get -> long
+Doka.Tabular.TabularRejectedRecord.RowNumber.get -> long?
+Doka.Tabular.TabularRejectedRecord.TabularRejectedRecord() -> void
 Doka.Tabular.TabularReportDiagnostics
 Doka.Tabular.TabularReportDiagnostics.OperationId.get -> System.Guid
 Doka.Tabular.TabularRole<T>
 Doka.Tabular.TabularRow
 Doka.Tabular.TabularRow.Get<T>(Doka.Tabular.TabularRole<T>! role) -> T
 Doka.Tabular.TabularRow.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Doka.Tabular.TabularServiceCollectionExtensions
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddTabular() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddTabular(System.Action<Doka.Tabular.TabularServiceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Doka.Tabular.TabularServiceOptions
+Doka.Tabular.TabularServiceOptions.Csv.get -> Doka.Tabular.Csv.CsvFormatOptions!
+Doka.Tabular.TabularServiceOptions.Csv.set -> void
+Doka.Tabular.TabularServiceOptions.Excel.get -> Doka.Tabular.Excel.ExcelFormatOptions!
+Doka.Tabular.TabularServiceOptions.Excel.set -> void
+Doka.Tabular.TabularServiceOptions.TabularServiceOptions() -> void
+Doka.Tabular.TabularServiceOptions.UseContainerServices.get -> bool
+Doka.Tabular.TabularServiceOptions.UseContainerServices.set -> void
 Doka.Tabular.TabularSheetName
 Doka.Tabular.TabularSheetName.Equals(Doka.Tabular.TabularSheetName? other) -> bool
 Doka.Tabular.TabularSheetName.Value.get -> string!
@@ -1002,6 +1082,7 @@ Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.Tabula
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).AllowExcelSerialNumbers() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).ExcelAsUtc() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).FileTimeZone(System.TimeZoneInfo! timeZone) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).Format(string! format) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).ResolveAmbiguousTime(Doka.Tabular.AmbiguousTimeResolution resolution) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).Rounding(System.TimeSpan step, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
@@ -1010,18 +1091,21 @@ Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.Tabula
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).AllowExcelSerialNumbers() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).ExcelAsUtc() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).FileTimeZone(System.TimeZoneInfo! timeZone) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).Format(string! format) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).ResolveAmbiguousTime(Doka.Tabular.AmbiguousTimeResolution resolution) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).Rounding(System.TimeSpan step, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).ShiftInvalidTime() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!)
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).FileTimeZone(System.TimeZoneInfo! timeZone) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).Format(string! format) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).ResolveAmbiguousTime(Doka.Tabular.AmbiguousTimeResolution resolution) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).Rounding(System.TimeSpan step, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).ShiftInvalidTime() -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!)
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).FileTimeZone(System.TimeZoneInfo! timeZone) -> TBuilder!
+Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).Format(string! format) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).ResolveAmbiguousTime(Doka.Tabular.AmbiguousTimeResolution resolution) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).Rounding(System.TimeSpan step, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
@@ -1062,6 +1146,7 @@ Doka.Tabular.TabularValueBuilder<TValue, TBuilder>.Validate(System.Func<TValue, 
 Doka.Tabular.TabularValues<T>
 Doka.Tabular.TabularValues<T>.Get<TValue>(Doka.Tabular.TabularField<T, TValue>! field) -> TValue
 const Doka.Tabular.TabularDiagnostics.ActivitySourceName = "Doka.Tabular" -> string!
+const Doka.Tabular.TabularProgress.RowInterval = 1000 -> int
 override Doka.Tabular.ColumnKey.Equals(object? obj) -> bool
 override Doka.Tabular.ColumnKey.GetHashCode() -> int
 override Doka.Tabular.ColumnKey.ToString() -> string!
@@ -1114,6 +1199,9 @@ override Doka.Tabular.Excel.ExcelWorkbookImportOptions.ToString() -> string!
 override Doka.Tabular.Sha256Hash.Equals(object? obj) -> bool
 override Doka.Tabular.Sha256Hash.GetHashCode() -> int
 override Doka.Tabular.Sha256Hash.ToString() -> string!
+override Doka.Tabular.TabularBatchOptions.Equals(object? obj) -> bool
+override Doka.Tabular.TabularBatchOptions.GetHashCode() -> int
+override Doka.Tabular.TabularBatchOptions.ToString() -> string!
 override Doka.Tabular.TabularDiagnosticsOptions.Equals(object? obj) -> bool
 override Doka.Tabular.TabularDiagnosticsOptions.GetHashCode() -> int
 override Doka.Tabular.TabularDiagnosticsOptions.ToString() -> string!
@@ -1172,6 +1260,13 @@ static Doka.Tabular.Excel.ExcelWorkbookImportOptions.operator ==(Doka.Tabular.Ex
 static Doka.Tabular.RowMap.Create() -> Doka.Tabular.RowMapBuilder!
 static Doka.Tabular.Sha256Hash.FromBytes(System.ReadOnlySpan<byte> digest) -> Doka.Tabular.Sha256Hash!
 static Doka.Tabular.Sha256Hash.Parse(string! value) -> Doka.Tabular.Sha256Hash!
+static Doka.Tabular.TabularBatchDestination.For<T>(Doka.Tabular.ITabularBatchWriter<T>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.For<T>(System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchOptions.operator !=(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
+static Doka.Tabular.TabularBatchOptions.operator ==(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
+static Doka.Tabular.TabularBatchResult.Rejected(System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularBatchRejection!>! rejections) -> Doka.Tabular.TabularBatchResult!
+static Doka.Tabular.TabularBatchResult.Uncertain.get -> Doka.Tabular.TabularBatchResult!
+static Doka.Tabular.TabularBatchResult.Written.get -> Doka.Tabular.TabularBatchResult!
 static Doka.Tabular.TabularBooleanColumnExtensions.FalseText<TBuilder>(this Doka.Tabular.TabularValueBuilder<bool, TBuilder!>! builder, string! text) -> TBuilder!
 static Doka.Tabular.TabularBooleanColumnExtensions.FalseText<TBuilder>(this Doka.Tabular.TabularValueBuilder<bool?, TBuilder!>! builder, string! text) -> TBuilder!
 static Doka.Tabular.TabularBooleanColumnExtensions.TranslationKeys<TBuilder>(this Doka.Tabular.TabularValueBuilder<bool, TBuilder!>! builder, string! trueKey, string! falseKey) -> TBuilder!
@@ -1205,6 +1300,7 @@ static Doka.Tabular.TabularErrorCodes.Conversion.MissingRepresentation.get -> Do
 static Doka.Tabular.TabularErrorCodes.Conversion.MissingValue.get -> Doka.Tabular.TabularErrorCode!
 static Doka.Tabular.TabularErrorCodes.Conversion.OutOfRange.get -> Doka.Tabular.TabularErrorCode!
 static Doka.Tabular.TabularErrorCodes.Conversion.PrecisionLoss.get -> Doka.Tabular.TabularErrorCode!
+static Doka.Tabular.TabularErrorCodes.Conversion.UnknownTimeZone.get -> Doka.Tabular.TabularErrorCode!
 static Doka.Tabular.TabularErrorCodes.Conversion.UnsupportedValue.get -> Doka.Tabular.TabularErrorCode!
 static Doka.Tabular.TabularErrorCodes.Io.Failed.get -> Doka.Tabular.TabularErrorCode!
 static Doka.Tabular.TabularErrorCodes.Key.Duplicate.get -> Doka.Tabular.TabularErrorCode!
@@ -1261,6 +1357,8 @@ static Doka.Tabular.TabularNumberColumnExtensions.SignificantDigitsRounding<TNum
 static Doka.Tabular.TabularNumberColumnExtensions.SignificantDigitsRounding<TNumber, TBuilder>(this Doka.Tabular.TabularValueBuilder<TNumber?, TBuilder!>! builder, int digits, System.MidpointRounding mode = System.MidpointRounding.ToEven) -> TBuilder!
 static Doka.Tabular.TabularNumberColumnExtensions.TextStyle<TNumber, TBuilder>(this Doka.Tabular.TabularValueBuilder<TNumber, TBuilder!>! builder, Doka.Tabular.NumberTextStyle style) -> TBuilder!
 static Doka.Tabular.TabularNumberColumnExtensions.TextStyle<TNumber, TBuilder>(this Doka.Tabular.TabularValueBuilder<TNumber?, TBuilder!>! builder, Doka.Tabular.NumberTextStyle style) -> TBuilder!
+static Doka.Tabular.TabularServiceCollectionExtensions.AddTabular(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Doka.Tabular.TabularServiceCollectionExtensions.AddTabular(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Doka.Tabular.TabularServiceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Doka.Tabular.TabularSheetName.Create(string! value) -> Doka.Tabular.TabularSheetName!
 static Doka.Tabular.TabularSheetName.operator !=(Doka.Tabular.TabularSheetName? left, Doka.Tabular.TabularSheetName? right) -> bool
 static Doka.Tabular.TabularSheetName.operator ==(Doka.Tabular.TabularSheetName? left, Doka.Tabular.TabularSheetName? right) -> bool
@@ -1280,6 +1378,10 @@ static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZone<TBuilder>(this Doka
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZone<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>! builder, System.TimeZoneInfo! timeZone) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZone<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>! builder, System.TimeZoneInfo! timeZone) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZone<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>! builder, System.TimeZoneInfo! timeZone) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.Format<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateOnly, TBuilder!>! builder, string! format) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.Format<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateOnly?, TBuilder!>! builder, string! format) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.Format<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>! builder, string! format) -> TBuilder!

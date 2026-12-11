@@ -1,6 +1,8 @@
 namespace Doka.Tabular;
 
-/// <summary>Behavior when <c>Translations</c> are given but a needed key is missing.</summary>
+/// <summary>
+/// Behavior when a needed key is missing from <c>Translations</c>; a call without translations misses every key.
+/// </summary>
 [PublicAPI]
 public enum MissingTranslationBehavior
 {

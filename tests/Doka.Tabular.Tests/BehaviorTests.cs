@@ -89,26 +89,25 @@ public sealed partial class BehaviorTests
         .Build();
 
     [Fact]
-    public async Task CommonEntry_UsesTheInstanceDefaultsOfTheFormat()
+    public async Task ExportAsync_CommonEntry_UsesTheInstanceDefaultsOfTheFormat()
     {
         // Act
-        var (_, file) =
-            await new TabularExport(s_semicolonCsv).ExportAsync(
-                new[] { new Pair("a", 1) },
-                s_pairs,
-                TabularType.Csv,
-                Token);
+        var (_, file) = await new TabularExport(s_semicolonCsv).ExportAsync(
+            [new Pair("a", 1)],
+            s_pairs,
+            TabularType.Csv,
+            Token);
 
         // Assert
         Assert.Equal("a;1", TestInput.Utf8Text(file!));
     }
 
     [Fact]
-    public async Task CommonEntry_CallOptionsOverrideTheInstanceDefaults()
+    public async Task ExportAsync_CommonEntryWithCallOptions_OverrideTheInstanceDefaults()
     {
         // Act
         var (_, file) = await new TabularExport(s_semicolonCsv).ExportAsync(
-            new[] { new Pair("a", 1) },
+            [new Pair("a", 1)],
             s_pairs,
             TabularType.Csv,
             new TabularExportOptions { Csv = new CsvExportOptions { Delimiter = ',' } },
@@ -119,14 +118,14 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task CommonEntry_WithoutTheRequestedFormat_IsAConfigurationErrorBeforeWriting()
+    public async Task ExportAsync_CommonEntryWithoutTheRequestedFormat_IsAConfigurationErrorBeforeWriting()
     {
         // Arrange
         var target = new MemoryStream();
 
         // Act
         var report = await new TabularExport(s_semicolonCsv).ExportAsync(
-            new[] { new Pair("a", 1) },
+            [new Pair("a", 1)],
             s_pairs,
             target,
             TabularType.Excel,
@@ -138,10 +137,10 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task CommonEntry_WorkbookReadAsCsv_IsAFormatMismatch()
+    public async Task ImportAsync_CommonEntryWorkbookReadAsCsv_IsAFormatMismatch()
     {
         // Arrange
-        var (_, workbook) = await ExcelInstance.ExportAsync(new[] { new Pair("a", 1) }, s_pairs, Token);
+        var (_, workbook) = await ExcelInstance.ExportAsync([new Pair("a", 1)], s_pairs, Token);
 
         // Act
         var report =
@@ -159,7 +158,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task CommonEntry_CommonStrategyAppliesToAFormatWithoutItsOwn()
+    public async Task ImportAsync_CommonEntryWithAFormatWithoutItsOwnStrategy_AppliesTheCommonStrategy()
     {
         // Act
         var report = await new TabularImport(s_semicolonCsv, ExcelInstance.Format).ImportAsync(
@@ -174,7 +173,7 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task CommonEntry_StrategyOfTheFormatOptionsTakesPrecedence()
+    public async Task ImportAsync_CommonEntryWithAStrategyInTheFormatOptions_GivesItPrecedence()
     {
         // Act
         var report = await new TabularImport(s_semicolonCsv, ExcelInstance.Format).ImportAsync(
@@ -189,22 +188,28 @@ public sealed partial class BehaviorTests
     }
 
     [Fact]
-    public async Task CommonImport_UndefinedTypeThrowsBeforeAccess()
+    public async Task ImportAsync_CommonEntryWithAnUndefinedType_ThrowsBeforeAccess()
     {
         // Act
-        var exception = await Record.ExceptionAsync(()
-            => Import.ImportAsync(TestInput.Utf8("a"), (TabularType)7, s_emailOnly, Token));
+        var exception = await Record.ExceptionAsync(() => Import.ImportAsync(
+            TestInput.Utf8("a"),
+            (TabularType)7,
+            s_emailOnly,
+            Token));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
     }
 
     [Fact]
-    public async Task CommonExport_UndefinedTypeThrowsBeforeAccess()
+    public async Task ExportAsync_CommonEntryWithAnUndefinedType_ThrowsBeforeAccess()
     {
         // Act
-        var exception = await Record.ExceptionAsync(()
-            => Export.ExportAsync(Array.Empty<Employee>(), s_emailOnly, (TabularType)7, Token));
+        var exception = await Record.ExceptionAsync(() => Export.ExportAsync(
+            Array.Empty<Employee>(),
+            s_emailOnly,
+            (TabularType)7,
+            Token));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
@@ -213,7 +218,7 @@ public sealed partial class BehaviorTests
     [Theory]
     [InlineData(TabularType.Csv, "text/csv", ".csv")]
     [InlineData(TabularType.Excel, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx")]
-    public void TabularType_ProvidesContentTypeAndExtension(
+    public void ContentType_EveryTabularType_ProvidesContentTypeAndExtension(
         TabularType type,
         string contentType,
         string extension
@@ -228,7 +233,7 @@ public sealed partial class BehaviorTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ContinuousExample_PartialImportKeepsTheValidArticles(
+    public async Task ImportAsync_ContinuousExamplePartial_KeepsTheValidArticles(
         TabularType type
     )
     {
@@ -253,7 +258,7 @@ public sealed partial class BehaviorTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task ContinuousExample_ExportedArticlesReadBack(
+    public async Task ExportAsync_ContinuousExampleArticles_ReadBack(
         TabularType type
     )
     {

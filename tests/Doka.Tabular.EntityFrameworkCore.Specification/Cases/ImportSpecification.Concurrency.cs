@@ -11,7 +11,7 @@ public abstract partial class ImportSpecification
     private static readonly TabularErrorCode s_duplicate = TabularErrorCode.Create("user.duplicate");
 
     [Fact]
-    public async Task ConcurrentInsertsOfTheSameKeys_StoreEachRecordOnce()
+    public async Task ImportAsync_ConcurrentInsertsOfTheSameKeys_StoreEachRecordOnce()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -30,7 +30,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task TwoInsertsOfTheSameKeyAfterBothFoundNoMatch_AreOneStoredRecordAndOneRowError()
+    public async Task ImportAsync_TwoInsertsOfTheSameKeyAfterBothFoundNoMatch_AreOneStoredRecordAndOneRowError()
     {
         // Arrange
         Assert.SkipUnless(

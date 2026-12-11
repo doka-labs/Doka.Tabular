@@ -19,15 +19,19 @@ The stages run in this order:
    dated section and that tag and version are unused; resumes with the
    publication when a complete draft exists. Started by `workflow_dispatch`
    with the version.
-2. **Tests and pack** (`.github/workflows/tests.yml`,
+2. **Tests, coverage and pack** (`.github/workflows/tests-unit.yml`,
+   `tests-mysql.yml` and `tests-postgres.yml` as the jobs `unit`, `mysql` and
+   `postgres`, `coverage-gate.yml` as the job `coverage`,
    `.github/workflows/pack.yml`): run every test project and engine with TRX
-   results, and pack both packages with the version. Started by the
-   preflight.
+   results, measure the coverage of the run against
+   `.github/coverage-policy.json`, and pack both packages with the version.
+   Started by the preflight.
 3. **Qualification** (`release-qualification.yml`): checks the TRX results of
    every test project, the toolchain of the line and the gates of
    `.github/release-policy.json`, here `required / Required` of the pull
-   request that produced the commit, and attests the qualified commit. Started
-   after tests and pack.
+   request that produced the commit and `coverage / Gate` of this run, binds
+   the coverage evidence, and attests the qualified commit. Started after
+   tests, coverage and pack.
 4. **Candidate as draft release** (`release-candidate.yml` of
    `doka-labs/workflows`): checks identity and source binding of the
    packages and the exact pin of the EF package on the core package, restores
@@ -37,10 +41,10 @@ The stages run in this order:
 5. **Check before the tag** (`Tag check` job of the same workflow): checks the
    changelog section, the unused tag and version again, and that the draft
    holds this run's candidate and passes the publish verification. Started
-   after the SBOM attestations. Before the run, the maintainer has checked
-   the release line with `./eng/pre-tag-check.sh`, which runs the same
-   checks without the draft, plus the pull request qualification and the
-   local signing setup.
+   after the SBOM attestations. After this check and before the tag, the
+   maintainer checks the release line with `./eng/pre-tag-check.sh`, which
+   runs the same checks without the draft, plus the pull request
+   qualification and the local signing setup.
 6. **Tag**: the maintainer creates the SSH-signed annotated tag of the version
    on the candidate commit in the checkout of the line, verifies it with
    `git tag -v` and pushes only that tag.

@@ -20,7 +20,7 @@ public sealed partial class ConversionTests
     };
 
     [Fact]
-    public async Task TrimOfTheColumn_AppliesToTheLabelsOfTheBaseTypeOnReadBack()
+    public async Task ExportAsync_TrimOfTheColumn_AppliesToTheLabelsOfTheBaseTypeOnReadBack()
     {
         // Act
         var report = await ReadBackAsync("y", TrimmedYesFlag());
@@ -30,7 +30,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task TrimOfTheColumn_AppliesToTheLabelsOfTheBaseTypeOnImport()
+    public async Task ImportAsync_TrimOfTheColumn_AppliesToTheLabelsOfTheBaseTypeOnImport()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, " yes ", TrimmedYesFlag());
@@ -55,7 +55,7 @@ public sealed partial class ConversionTests
     [InlineData("enum label")]
     [InlineData("null marker")]
     [InlineData("conversion null marker")]
-    public void BlankLabelOrNullMarker_WithTrimOfTheColumn_IsAConfigurationError(
+    public void Build_BlankLabelOrNullMarkerWithTrimOfTheColumn_IsAConfigurationError(
         string kind
     )
     {
@@ -84,7 +84,7 @@ public sealed partial class ConversionTests
     [InlineData("null marker")]
     [InlineData("bool translation")]
     [InlineData("empty translation")]
-    public async Task BlankLabelOrNullMarker_WithTrimOfTheCall_IsAConfigurationReport(
+    public async Task ImportAsync_BlankLabelOrNullMarkerWithTrimOfTheCall_IsAConfigurationReport(
         string kind
     )
     {
@@ -104,11 +104,10 @@ public sealed partial class ConversionTests
         var errors = kind switch
         {
             "bool text" => (await CsvInstance.ImportAsync(
-                    TestInput.Utf8("x"),
-                    Map<bool>(c => c.TrueText(" ")),
-                    options,
-                    Token))
-                .Errors,
+                TestInput.Utf8("x"),
+                Map<bool>(c => c.TrueText(" ")),
+                options,
+                Token)).Errors,
             "enum label" => (await CsvInstance.ImportAsync(TestInput.Utf8("x"), Map<Blank>(), options, Token)).Errors,
             "null marker" => (await CsvInstance.ImportAsync(
                 TestInput.Utf8("x"),
@@ -134,7 +133,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task EmptyTranslationOfABoolTextOrNullMarker_WithoutTrim_IsAConfigurationErrorOfTheImport(
+    public async Task ImportAsync_EmptyTranslationOfABoolTextOrNullMarkerWithoutTrim_IsAConfigurationErrorOfTheImport(
         bool marker
     )
     {
@@ -159,14 +158,14 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task EmptyTranslationOfABoolText_WithoutTrim_FailsTheExportBeforeWriting()
+    public async Task ExportAsync_EmptyTranslationOfABoolTextWithoutTrim_FailsTheExportBeforeWriting()
     {
         // Arrange
         var target = new MemoryStream();
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<bool>(false), new Value<bool>(true) },
+            [new Value<bool>(false), new Value<bool>(true)],
             Map<bool>(c => c.TranslationKeys("yes", "no")),
             target,
             new CsvExportOptions { Translations = s_emptyTranslations },
@@ -182,14 +181,14 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task EmptyTranslationOfANullMarker_WithoutTrim_FailsTheExportBeforeWriting()
+    public async Task ExportAsync_EmptyTranslationOfANullMarkerWithoutTrim_FailsTheExportBeforeWriting()
     {
         // Arrange
         var target = new MemoryStream();
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<string?>("x"), new Value<string?>(null) },
+            [new Value<string?>("x"), new Value<string?>(null)],
             Map<string?>(c => c.EmptyTranslationKey("null")),
             target,
             new CsvExportOptions { Translations = s_emptyTranslations },
@@ -205,7 +204,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BlankBoolText_WithoutTrim_ReadsBack()
+    public async Task ExportAsync_BlankBoolTextWithoutTrim_ReadsBack()
     {
         // Act
         var report = await ReadBackAsync(true, Map<bool>(c => c.TrueText(" ")));
@@ -215,7 +214,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BlankEnumLabel_WithoutTrim_ReadsBack()
+    public async Task ExportAsync_BlankEnumLabelWithoutTrim_ReadsBack()
     {
         // Act
         var report = await ReadBackAsync(Blank.Ready, Map<Blank>());
@@ -225,7 +224,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task BlankNullMarker_WithoutTrim_ReadsBack()
+    public async Task ExportAsync_BlankNullMarkerWithoutTrim_ReadsBack()
     {
         // Act
         var report = await ReadBackAsync(null, Map<string?>(c => c.NullText(" ")));

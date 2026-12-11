@@ -7,8 +7,7 @@ internal sealed class JournalModelCustomizer : RelationalModelCustomizer
 {
     public JournalModelCustomizer(
         ModelCustomizerDependencies dependencies
-    )
-        : base(dependencies) { }
+    ) : base(dependencies) { }
 
     public override void Customize(
         ModelBuilder modelBuilder,

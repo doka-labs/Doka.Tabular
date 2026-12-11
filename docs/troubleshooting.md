@@ -70,9 +70,11 @@ case-insensitively while the match does not.
 
 **Symptom.** A call ends with [`tabular.callback.failed`](https://doka-labs.github.io/Doka.Tabular/api/Doka.Tabular.TabularErrorCodes.Callback.html).
 
-**Cause.** A rule, constructor, factory, conversion, comparer, export source
-or completion function threw an exception that the map did not assign to a
-code, or a completion function exceeded `CompletionTimeout`.
+**Cause.** A rule, constructor, factory, conversion, comparer, export source,
+batch writer, progress callback, or completion function threw an exception that
+the map did not assign to a code, or a completion function exceeded
+`CompletionTimeout`. A failing progress callback has the message
+`The progress callback threw an exception.`
 
 **Fix.**
 
@@ -84,8 +86,9 @@ code, or a completion function exceeded `CompletionTimeout`.
 
 **Symptom.** A call ends with [`tabular.callback.invalidResult`](https://doka-labs.github.io/Doka.Tabular/api/Doka.Tabular.TabularErrorCodes.Callback.html).
 
-**Cause.** A function or an `ITabularFileStore` returned a result its contract
-does not allow, such as `null` instead of a value or wrong file metadata.
+**Cause.** A function, an `ITabularBatchWriter<T>`, or an `ITabularFileStore`
+returned a result its contract does not allow, such as `null` instead of a
+value, a rejected row outside the batch, or wrong file metadata.
 
 **Fix.**
 
@@ -138,8 +141,9 @@ context failed, for example because of a lost connection.
 **Symptom.** An import ends with [`tabular.persistence.commitUnknown`](https://doka-labs.github.io/Doka.Tabular/api/Doka.Tabular.TabularErrorCodes.Persistence.html) and counts
 rows in `RowsUncertain`.
 
-**Cause.** A commit of a group failed, and no signal of the provider tells
-whether the data was stored.
+**Cause.** A commit of a group or the completion of a batch writer failed, and
+no signal tells whether the data was stored, or a batch writer answered
+`TabularBatchResult.Uncertain`.
 
 **Fix.**
 
@@ -152,9 +156,10 @@ whether the data was stored.
 
 **Symptom.** An import ends with [`tabular.persistence.rollbackUnknown`](https://doka-labs.github.io/Doka.Tabular/api/Doka.Tabular.TabularErrorCodes.Persistence.html).
 
-**Cause.** A reset to a savepoint or a rollback was not confirmed, for
-example because the connection failed, or because MariaDB rolled back the
-whole transaction under `innodb_snapshot_isolation`.
+**Cause.** A reset to a savepoint, a rollback, or the abandonment of a batch
+writer was not confirmed, for example because the connection failed, or
+because MariaDB rolled back the whole transaction under
+`innodb_snapshot_isolation`.
 
 **Fix.**
 

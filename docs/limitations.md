@@ -14,7 +14,9 @@
 | A workbook with several sheets needs a sheet choice | Without `SheetName`, a single-sheet import of such a workbook is `tabular.schema.ambiguousSheet` | [Excel](guides/excel.md#reading) |
 | Conversions are exact | A value that the target type cannot hold exactly is a field error unless rounding is configured | [Maps and values](guides/maps-and-values.md#conversion) |
 | Most resource limits have no default | Only `MaxExpandedBytes` (1 GiB) bounds an input by default | [Resources and limits](guides/resources-and-limits.md) |
-| No registration in a dependency container | The application creates and registers the format instances itself | [Getting started](guides/getting-started.md#prepare-the-formats-once) |
+| The container registration holds one instance per format | `AddTabular()` registers one `CsvFormat` and one `ExcelFormat`; further instances with other settings are created and registered by the application | [Getting started](guides/getting-started.md#register-the-formats-in-a-dependency-container) |
+| A batch destination has no import journal | No duplicate-file protection and no recovery from commit evidence; `Items` is `null` | [Custom destinations](guides/custom-destinations.md#not-supported) |
+| A function destination cannot take a batch back | A strict import that fails while writing keeps the batches written before; a failed batch counts as `RowsUncertain` | [Custom destinations](guides/custom-destinations.md#write-batches-with-a-function) |
 
 ### EF Core
 
@@ -32,7 +34,7 @@
 | Limitation | Effect | Details |
 | --- | --- | --- |
 | A worksheet holds 1,048,576 rows, 16,384 columns and 32,767 characters per cell | Larger exports end with `tabular.schema.limitExceeded` | [Excel](guides/excel.md#writing) |
-| CSV has no cell types | A CSV field that starts with `=`, `+`, `-` or `@` can run as a formula in a spreadsheet program | [Security design](security/security-design.md#formula-injection-in-exported-files) |
+| CSV has no cell types | A CSV field that starts with `=`, `+`, `-`, `@`, a tab, CR, LF, or a full-width form of the first four can run as a formula in a spreadsheet program; `NeutralizeFormulas` prefixes free text with a single quote that stays part of the data and can be lost when a spreadsheet program saves the file again | [Security design](security/security-design.md#formula-injection-in-exported-files) |
 | Windows-1252 and other code pages are not built into .NET | The application passes an `Encoding` from `CodePagesEncodingProvider` | [CSV](guides/csv.md#dialect) |
 
 ### Application

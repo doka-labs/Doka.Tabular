@@ -34,18 +34,3 @@ public sealed class TabularComposeFields
         return new TabularComposeField<TPart>(new ComposePart(index, key, ValueKind<TPart>.Instance, settings.Clone()));
     }
 }
-
-/// <summary>One part column of a composed value.</summary>
-/// <typeparam name="TPart">The part type.</typeparam>
-[PublicAPI]
-public sealed class TabularComposeField<TPart>
-{
-    internal TabularComposeField(
-        ComposePart part
-    )
-    {
-        Part = part;
-    }
-
-    internal ComposePart Part { get; }
-}

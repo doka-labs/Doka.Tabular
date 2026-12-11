@@ -1,65 +1,5 @@
 namespace Doka.Tabular;
 
-/// <summary>Synchronous or asynchronous export source; each source is enumerated exactly once.</summary>
-internal sealed class ExportSource<T>
-{
-    private readonly IAsyncEnumerable<T>? _async;
-    private readonly IEnumerable<T>? _sync;
-
-    private ExportSource(
-        IEnumerable<T>? sync,
-        IAsyncEnumerable<T>? asynchronous
-    )
-    {
-        _sync = sync;
-        _async = asynchronous;
-    }
-
-    public static ExportSource<T> From(
-        IEnumerable<T> rows
-    ) => new(rows, null);
-
-    public static ExportSource<T> From(
-        IAsyncEnumerable<T> rows
-    ) => new(null, rows);
-
-    /// <summary>Uses the asynchronous enumeration of a query; <see langword="null" /> when the provider offers none.</summary>
-    public static ExportSource<T>? FromQuery(
-        IQueryable<T> rows
-    ) => rows is IAsyncEnumerable<T> asynchronous
-        ? new ExportSource<T>(null, asynchronous)
-        : null;
-
-    public async IAsyncEnumerable<T> EnumerateAsync(
-        [EnumeratorCancellation] CancellationToken cancellationToken
-    )
-    {
-        if (_async is not null)
-        {
-            await foreach (var row in _async
-                .WithCancellation(cancellationToken)
-                .ConfigureAwait(false))
-            {
-                yield return row;
-            }
-
-            yield break;
-        }
-
-        foreach (var row in _sync!)
-        {
-            yield return row;
-        }
-    }
-}
-
-internal sealed record TableExportOutcome(
-    bool Success,
-    bool Canceled,
-    long RowsRead,
-    long RowsWritten
-);
-
 internal static class ExportEngine
 {
     public static Task<TableExportOutcome> WriteTableAsync<TSource>(
@@ -69,10 +9,18 @@ internal static class ExportEngine
         ITableWriter writer,
         ErrorCollector errors,
         TabularSheetName? sheetName,
+        ProgressReporter? reporter,
         CancellationToken cancellationToken
     ) => cancellationToken.IsCancellationRequested
         ? Task.FromResult(new TableExportOutcome(false, true, 0, 0))
-        : new TableWrite<TSource>(source, plan, writer, errors, sheetName, cancellationToken).RunAsync(writeHeader);
+        : new TableWrite<TSource>(
+            source,
+            plan,
+            writer,
+            errors,
+            sheetName,
+            reporter,
+            cancellationToken).RunAsync(writeHeader);
 
     /// <summary>One table write: the rows of the source, formatted by the plan, into the writer.</summary>
     private sealed class TableWrite<TSource>
@@ -80,6 +28,7 @@ internal static class ExportEngine
         private readonly CancellationToken _cancellationToken;
         private readonly ErrorCollector _errors;
         private readonly ExportPlan<TSource> _plan;
+        private readonly ProgressReporter? _reporter;
         private readonly TabularSheetName? _sheetName;
         private readonly ExportSource<TSource> _source;
         private readonly ITableWriter _writer;
@@ -92,6 +41,7 @@ internal static class ExportEngine
             ITableWriter writer,
             ErrorCollector errors,
             TabularSheetName? sheetName,
+            ProgressReporter? reporter,
             CancellationToken cancellationToken
         )
         {
@@ -100,6 +50,7 @@ internal static class ExportEngine
             _writer = writer;
             _errors = errors;
             _sheetName = sheetName;
+            _reporter = reporter;
             _cancellationToken = cancellationToken;
         }
 
@@ -204,7 +155,7 @@ internal static class ExportEngine
         /// Releases the source; an exception of its cleanup ends the export with a report instead of escaping, and an
         /// earlier error stays the fatal error.
         /// </summary>
-        private async ValueTask<SourceRelease> TryReleaseAsync(
+        private async Task<SourceRelease> TryReleaseAsync(
             IAsyncEnumerator<TSource> enumerator
         )
         {
@@ -269,13 +220,14 @@ internal static class ExportEngine
                 }
 
                 _written++;
+                _reporter?.Exported(_read, _written);
             }
 
             return Canceled;
         }
 
         /// <summary>Moves the source on; an exception of the source ends the export.</summary>
-        private async ValueTask<SourceStep> MoveNextAsync(
+        private async Task<SourceStep> MoveNextAsync(
             IAsyncEnumerator<TSource> enumerator
         )
         {
@@ -308,7 +260,7 @@ internal static class ExportEngine
             }
         }
 
-        private async ValueTask<bool> WriteRecordAsync(
+        private async Task<bool> WriteRecordAsync(
             TSource record,
             OutputCell[] cells
         )
@@ -358,134 +310,4 @@ internal static class ExportEngine
         Canceled,
         Failed,
     }
-}
-
-internal abstract record ExportTarget;
-
-internal sealed record StreamExportTarget(Stream Stream) : ExportTarget;
-
-internal sealed record PathExportTarget(string Path) : ExportTarget;
-
-internal sealed record BufferedExportTarget : ExportTarget;
-
-internal sealed record FileStoreExportTarget(TabularFileTarget Target) : ExportTarget;
-
-/// <summary>Result of producing the document for a target.</summary>
-internal sealed record ProduceResult(
-    bool Success,
-    bool Canceled,
-    long RowsRead,
-    long RowsWritten
-);
-
-internal sealed record ExportRunResult(
-    ExportReport Report,
-    Stream? File
-);
-
-/// <summary>Entry point of one export against its target: publication, buffering, storage, journal, and report.</summary>
-internal static class ExportRunner
-{
-    /// <summary>The producer of an export that a configuration error stopped before the first row.</summary>
-    public static Task<ProduceResult> NothingProduced(
-        Stream output,
-        CancellationToken cancellationToken
-    ) => Task.FromResult(new ProduceResult(false, false, 0, 0));
-
-    public static Task<ExportRunResult> RunAsync(
-        ExportTarget target,
-        Func<Stream, CancellationToken, Task<ProduceResult>> produce,
-        ErrorCollector errors,
-        OperationScope scope,
-        ResourceLimits limits,
-        string formatName,
-        string contentType,
-        CancellationToken cancellationToken
-    ) => new ExportRun(
-            produce,
-            errors,
-            scope,
-            limits,
-            formatName,
-            contentType,
-            cancellationToken)
-        .RunAsync(target);
-}
-
-/// <summary>Write stream over an own temporary file that accounts its size against the temporary budget.</summary>
-internal sealed class AccountingStream : Stream
-{
-    private readonly TemporaryFile _file;
-
-    public AccountingStream(
-        TemporaryFile file
-    )
-    {
-        _file = file;
-    }
-
-    public override bool CanRead => false;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => true;
-
-    public override long Length => _file.Stream.Length;
-
-    public override long Position
-    {
-        get => _file.Stream.Position;
-        set => throw new NotSupportedException();
-    }
-
-    public override void Flush() => _file.Stream.Flush();
-
-    public override Task FlushAsync(
-        CancellationToken cancellationToken
-    ) => _file.Stream.FlushAsync(cancellationToken);
-
-    public override int Read(
-        byte[] buffer,
-        int offset,
-        int count
-    ) => throw new NotSupportedException();
-
-    public override long Seek(
-        long offset,
-        SeekOrigin origin
-    ) => throw new NotSupportedException();
-
-    public override void SetLength(
-        long value
-    ) => throw new NotSupportedException();
-
-    public override void Write(
-        byte[] buffer,
-        int offset,
-        int count
-    )
-    {
-        _file.Account(_file.Stream.Position + count);
-        _file.Stream.Write(buffer, offset, count);
-    }
-
-    public override async ValueTask WriteAsync(
-        ReadOnlyMemory<byte> buffer,
-        CancellationToken cancellationToken = default
-    )
-    {
-        _file.Account(_file.Stream.Position + buffer.Length);
-        await _file
-            .Stream
-            .WriteAsync(buffer, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    public override Task WriteAsync(
-        byte[] buffer,
-        int offset,
-        int count,
-        CancellationToken cancellationToken
-    ) => WriteAsync(buffer.AsMemory(offset, count), cancellationToken)
-        .AsTask();
 }

@@ -16,7 +16,7 @@ public sealed partial class ConversionTests
     [InlineData("P1", "0.125", "12.5%")]
     [InlineData("N2", "1234.5", "1,234.50")]
     [InlineData("F3", "12.5", "12.500")]
-    public async Task ExportFormatThatKeepsTheValue_IsWrittenWhateverTheInputProfile(
+    public async Task ExportAsync_ExportFormatThatKeepsTheValue_IsWrittenWhateverTheInputProfile(
         string format,
         string value,
         string expected
@@ -24,7 +24,7 @@ public sealed partial class ConversionTests
     {
         // Act
         var (report, file) = await Export.ExportAsync(
-            new[] { new Value<decimal>(decimal.Parse(value, CultureInfo.InvariantCulture)) },
+            [new Value<decimal>(decimal.Parse(value, CultureInfo.InvariantCulture))],
             Map<decimal>(c => c
                 .Culture(s_english)
                 .ExportFormat(format)),
@@ -41,14 +41,14 @@ public sealed partial class ConversionTests
     [InlineData("P1", "0.125")]
     [InlineData("N2", "1234.5")]
     [InlineData("F3", "12.5")]
-    public async Task ExportFormatThatKeepsTheValue_IsWrittenForADouble(
+    public async Task ExportAsync_ExportFormatThatKeepsTheValue_IsWrittenForADouble(
         string format,
         string value
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<double>(double.Parse(value, CultureInfo.InvariantCulture)) },
+            [new Value<double>(double.Parse(value, CultureInfo.InvariantCulture))],
             Map<double>(c => c
                 .Culture(s_english)
                 .ExportFormat(format)),
@@ -63,14 +63,14 @@ public sealed partial class ConversionTests
     [InlineData(0, "($12.50)")]
     [InlineData(3, "$12.50-")]
     [InlineData(15, "(12.50 $)")]
-    public async Task NegativeCurrencyInAnyPatternOfTheCulture_KeepsTheValue(
+    public async Task ExportAsync_NegativeCurrencyInAnyPatternOfTheCulture_KeepsTheValue(
         int pattern,
         string expected
     )
     {
         // Act
         var (report, file) = await Export.ExportAsync(
-            new[] { new Value<decimal>(-12.5m) },
+            [new Value<decimal>(-12.5m)],
             Map<decimal>(c => c
                 .Culture(NegativeCurrency(pattern))
                 .ExportFormat("C2")),
@@ -86,13 +86,13 @@ public sealed partial class ConversionTests
     [InlineData(0)]
     [InlineData(3)]
     [InlineData(15)]
-    public async Task NegativeCurrencyInAnyPatternOfTheCulture_KeepsAnInteger(
+    public async Task ExportAsync_NegativeCurrencyInAnyPatternOfTheCulture_KeepsAnInteger(
         int pattern
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<int>(-12) },
+            [new Value<int>(-12)],
             Map<int>(c => c
                 .Culture(NegativeCurrency(pattern))
                 .ExportFormat("C0")),
@@ -107,13 +107,13 @@ public sealed partial class ConversionTests
     [InlineData(0)]
     [InlineData(3)]
     [InlineData(15)]
-    public async Task NegativeCurrencyInAnyPatternOfTheCulture_KeepsADouble(
+    public async Task ExportAsync_NegativeCurrencyInAnyPatternOfTheCulture_KeepsADouble(
         int pattern
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<double>(-12.5) },
+            [new Value<double>(-12.5)],
             Map<double>(c => c
                 .Culture(NegativeCurrency(pattern))
                 .ExportFormat("C2")),
@@ -128,13 +128,13 @@ public sealed partial class ConversionTests
     [InlineData(0)]
     [InlineData(3)]
     [InlineData(15)]
-    public async Task NegativeCurrencyInAnyPatternOfTheCulture_ThatChangesTheValue_IsAPrecisionLoss(
+    public async Task ExportAsync_NegativeCurrencyInAnyPatternOfTheCultureThatChangesTheValue_IsAPrecisionLoss(
         int pattern
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<decimal>(-12.5m) },
+            [new Value<decimal>(-12.5m)],
             Map<decimal>(c => c
                 .Culture(NegativeCurrency(pattern))
                 .ExportFormat("C0")),
@@ -179,7 +179,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(CurrencyPatterns))]
-    public async Task CurrencyTextInEveryPatternOfTheCulture_ReadsBackUnderTheCurrencyStyle(
+    public async Task ExportAsync_CurrencyTextInEveryPatternOfTheCulture_ReadsBackUnderTheCurrencyStyle(
         int negativePattern,
         int positivePattern
     )
@@ -193,7 +193,7 @@ public sealed partial class ConversionTests
             .TextStyle(NumberTextStyle.Currency)
             .ExportFormat("C2"));
 
-        var values = new[] { -1234.5m, 12.25m, 0m };
+        decimal[] values = [-1234.5m, 12.25m, 0m];
 
         // Act
         var report = await ReadBackAllAsync(values, map);
@@ -204,7 +204,7 @@ public sealed partial class ConversionTests
 
     [Theory]
     [MemberData(nameof(PercentPatterns))]
-    public async Task PercentTextInEveryPatternOfTheCulture_ReadsBackUnderThePercentStyle(
+    public async Task ExportAsync_PercentTextInEveryPatternOfTheCulture_ReadsBackUnderThePercentStyle(
         int negativePattern,
         int positivePattern
     )
@@ -218,7 +218,7 @@ public sealed partial class ConversionTests
             .TextStyle(NumberTextStyle.Percent)
             .ExportFormat("P1"));
 
-        var values = new[] { -0.125m, 0.5m, 0m };
+        decimal[] values = [-0.125m, 0.5m, 0m];
 
         // Act
         var report = await ReadBackAllAsync(values, map);
@@ -228,11 +228,11 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task ExportFormatThatChangesTheValue_StaysAPrecisionLoss()
+    public async Task ExportAsync_ExportFormatThatChangesTheValue_StaysAPrecisionLoss()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<decimal>(12.5m) },
+            [new Value<decimal>(12.5m)],
             Map<decimal>(c => c
                 .Culture(s_english)
                 .ExportFormat("C0")),
@@ -249,7 +249,9 @@ public sealed partial class ConversionTests
     [InlineData("double?", "D2")]
     [InlineData("BigInteger", "Q")]
     [InlineData("Half", "X")]
-    public void InvalidExportFormatOfTheType_IsAConfigurationErrorAtBuild(
+    [InlineData("double?", "x4")]
+    [InlineData("float", "X")]
+    public void Build_InvalidExportFormatOfTheType_IsAConfigurationError(
         string type,
         string format
     )
@@ -265,7 +267,7 @@ public sealed partial class ConversionTests
     [InlineData("int", "X")]
     [InlineData("long?", "D5")]
     [InlineData("decimal", "0.00")]
-    public void ValidExportFormatOfTheType_Builds(
+    public void Build_ValidExportFormatOfTheType_Succeeds(
         string type,
         string format
     )
@@ -287,6 +289,7 @@ public sealed partial class ConversionTests
         "decimal" => Map<decimal>(c => c.ExportFormat(format)),
         "double?" => Map<double?>(c => c.ExportFormat(format)),
         "BigInteger" => Map<BigInteger>(c => c.ExportFormat(format)),
+        "float" => Map<float>(c => c.ExportFormat(format)),
         _ => Map<Half>(c => c.ExportFormat(format)),
     };
 

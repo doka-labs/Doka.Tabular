@@ -5,7 +5,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Specification;
 public abstract partial class ImportSpecification
 {
     [Fact]
-    public async Task PassedContext_WithPendingChange_FailsBeforeWritingAndKeepsTheChange()
+    public async Task ImportAsync_PassedContextWithPendingChange_FailsBeforeWritingAndKeepsTheChange()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -38,7 +38,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task PassedContext_WithActiveTransactionWithoutJoin_FailsBeforeWriting()
+    public async Task ImportAsync_PassedContextWithActiveTransactionWithoutJoin_FailsBeforeWriting()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -61,7 +61,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task JoinExistingTransaction_ValidRows_ArePendingUntilTheApplicationCommits()
+    public async Task ImportAsync_JoinExistingTransactionValidRows_ArePendingUntilTheApplicationCommits()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -83,7 +83,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task JoinExistingTransaction_StrictFailure_RollsBackToTheImportSavepointOnly()
+    public async Task ImportAsync_JoinExistingTransactionStrictFailure_RollsBackToTheImportSavepointOnly()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -118,7 +118,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task JoinExistingTransaction_WithCommitGroupSize_IsAConfigurationError()
+    public async Task ImportAsync_JoinExistingTransactionWithCommitGroupSize_IsAConfigurationError()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -144,7 +144,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Concurrency_WithReadCommitted_IsARowConflictOnEveryEngine()
+    public async Task ImportAsync_ConcurrencyWithReadCommitted_IsARowConflictOnEveryEngine()
     {
         // Arrange
         Assert.SkipUnless(
@@ -201,7 +201,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Concurrency_ChangedByAnotherContext_IsARowConflict()
+    public async Task ImportAsync_ConcurrencyChangedByAnotherContext_IsARowConflict()
     {
         // Arrange
         Assert.SkipUnless(
@@ -235,8 +235,12 @@ public abstract partial class ImportSpecification
                 });
 
         // Act
-        var report =
-            await s_csv.ImportAsync(TestMaps.Csv("1,new@example.org,New"), TestMaps.Users, target, Partial, Token);
+        var report = await s_csv.ImportAsync(
+            TestMaps.Csv("1,new@example.org,New"),
+            TestMaps.Users,
+            target,
+            Partial,
+            Token);
 
         // Assert
         Assert.Equal(
@@ -251,7 +255,7 @@ public abstract partial class ImportSpecification
     }
 
     [Fact]
-    public async Task Concurrency_ChangedByAnotherContextOnAnEngineThatAbortsTheTransaction_IsAnUnknownRollback()
+    public async Task ImportAsync_ChangeByAnotherContextOnAnEngineThatAbortsTheTransaction_IsAnUnknownRollback()
     {
         // Arrange
         Assert.SkipUnless(
@@ -285,8 +289,12 @@ public abstract partial class ImportSpecification
                 });
 
         // Act
-        var report =
-            await s_csv.ImportAsync(TestMaps.Csv("1,new@example.org,New"), TestMaps.Users, target, Partial, Token);
+        var report = await s_csv.ImportAsync(
+            TestMaps.Csv("1,new@example.org,New"),
+            TestMaps.Users,
+            target,
+            Partial,
+            Token);
 
         // Assert
         Assert.Equal(ReportStatus.Failed, report.Status);

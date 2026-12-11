@@ -35,7 +35,7 @@ public sealed partial class StructureTests
     [InlineData("Name", "name")]
     [InlineData("Name", " Name")]
     [InlineData(" name ", "NAME")]
-    public void FixedHeadersEqualAfterTrimOrCase_AreAConfigurationErrorAtBuild(
+    public void Build_FixedHeadersEqualAfterTrimOrCase_AreAConfigurationError(
         string first,
         string second
     )
@@ -55,7 +55,7 @@ public sealed partial class StructureTests
     [InlineData("distinct")]
     [InlineData("import-only twin")]
     [InlineData("without header")]
-    public void DistinctHeaders_ImportOnlyTwins_AndFieldsWithoutHeader_Build(
+    public void Build_DistinctHeadersImportOnlyTwinsAndFieldsWithoutHeader_Succeed(
         string kind
     )
     {
@@ -92,7 +92,7 @@ public sealed partial class StructureTests
     [Theory]
     [InlineData(null, null)]
     [InlineData("Rechnung ", "RECHNUNG ")]
-    public void EmbeddingsWithEqualHeaders_AreAConfigurationErrorAtBuild(
+    public void Build_EmbeddingsWithEqualHeaders_AreAConfigurationError(
         string? billingPrefix,
         string? shippingPrefix
     )
@@ -102,14 +102,13 @@ public sealed partial class StructureTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors,
             error => error.Message.Contains("equal after trimming"));
     }
 
     [Fact]
-    public void EmbeddingsWithDistinctHeaderPrefixes_Build()
+    public void Build_EmbeddingsWithDistinctHeaderPrefixes_Succeed()
     {
         // Act
         var exception = Record.Exception(() => OrderWithPrefixes("Rechnung ", "Lieferung "));
@@ -157,7 +156,7 @@ public sealed partial class StructureTests
     [Theory]
     [InlineData("Adresse ", "adresse ")]
     [InlineData("Adresse", " ADRESSE")]
-    public void RowMapRolesWithEqualFixedHeaders_AreAConfigurationErrorAtBuild(
+    public void Build_RowMapRolesWithEqualFixedHeaders_AreAConfigurationError(
         string first,
         string second
     )
@@ -180,8 +179,7 @@ public sealed partial class StructureTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .Throws<TabularConfigurationException>(rows.Build)
+            Assert.Throws<TabularConfigurationException>(rows.Build)
                 .Errors,
             error => error.Message.Contains("equal after trimming"));
     }
@@ -189,7 +187,7 @@ public sealed partial class StructureTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void RowMapOverridesOfFieldsTheRoleMapDoesNotMap_AreAConfigurationErrorAtBuild(
+    public void Build_RowMapOverridesOfFieldsTheRoleMapDoesNotMap_AreAConfigurationError(
         bool header
     )
     {
@@ -209,14 +207,13 @@ public sealed partial class StructureTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors,
             error => error.Message.Contains("PostalCode"));
     }
 
     [Fact]
-    public void RowMapOverridesOfMappedFields_Build()
+    public void Build_RowMapOverridesOfMappedFields_Succeed()
     {
         // Arrange
         var rowMap = RowMap.Create();
@@ -236,7 +233,7 @@ public sealed partial class StructureTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void RowMapRolesWithDistinctOrImportOnlyHeaders_Build(
+    public void Build_RowMapRolesWithDistinctOrImportOnlyHeaders_Succeed(
         bool importOnly
     )
     {
@@ -280,12 +277,12 @@ public sealed partial class StructureTests
     [InlineData("excel")]
     [InlineData("workbook")]
     [InlineData("common")]
-    public async Task TranslatedHeadersEqualAfterTrimOrCase_AreAConfigurationReportOnEveryExportEntryPoint(
+    public async Task ExportAsync_TranslatedHeadersEqualAfterTrimOrCase_AreAConfigurationReportOnEveryExportEntryPoint(
         string entry
     )
     {
         // Arrange
-        var rows = new[] { new Located("Bern", "3000") };
+        Located[] rows = [new("Bern", "3000")];
         var sheets = ExcelExport.Create();
         sheets.Add(
             TabularSheetName.Create("Sheet1"),
@@ -332,7 +329,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task TranslatedHeadersEqualAfterTrimOrCase_ReturnNoFileFromTheCommonExport()
+    public async Task ExportAsync_TranslatedHeadersEqualAfterTrimOrCase_ReturnNoFileFromTheCommonExport()
     {
         // Act
         var (_, file) = await CommonExportWithEqualHeadersAsync();
@@ -342,7 +339,7 @@ public sealed partial class StructureTests
     }
 
     private static Task<BufferedExportResult> CommonExportWithEqualHeadersAsync() => Export.ExportAsync(
-        new[] { new Located("Bern", "3000") },
+        [new Located("Bern", "3000")],
         s_translatedHeaders,
         TabularType.Csv,
         new TabularExportOptions
@@ -353,11 +350,11 @@ public sealed partial class StructureTests
         Token);
 
     [Fact]
-    public async Task DistinctTranslatedHeaders_Export()
+    public async Task ExportAsync_DistinctTranslatedHeaders_Export()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Located("Bern", "3000") },
+            [new Located("Bern", "3000")],
             s_translatedHeaders,
             new MemoryStream(),
             new CsvExportOptions
@@ -376,11 +373,11 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task EqualTranslatedHeaders_ExportWithoutHeader()
+    public async Task ExportAsync_EqualTranslatedHeaders_ExportWithoutHeader()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Located("Bern", "3000") },
+            [new Located("Bern", "3000")],
             s_translatedHeaders,
             new MemoryStream(),
             new CsvExportOptions
@@ -395,7 +392,7 @@ public sealed partial class StructureTests
     }
 
     [Fact]
-    public async Task TranslatedHeaderPrefixesMakingHeadersEqual_AreAConfigurationReport()
+    public async Task ExportAsync_TranslatedHeaderPrefixesMakingHeadersEqual_AreAConfigurationReport()
     {
         // Arrange
         var map = TabularMap
@@ -419,7 +416,7 @@ public sealed partial class StructureTests
 
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Shipment("1", new Located("A", "1"), new Located("B", "2")) },
+            [new Shipment("1", new Located("A", "1"), new Located("B", "2"))],
             map,
             new MemoryStream(),
             new CsvExportOptions

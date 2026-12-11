@@ -40,6 +40,10 @@ internal sealed class CharReader
     ) => _position += count;
 
     /// <summary>Makes characters available; <see langword="false" /> at the end of the input.</summary>
+
+    // WHY: ValueTask; reads complete synchronously per record. FormatImportBenchmarks csv-medium (100,000 rows)
+    // allocated 80,797 KB with Task vs 25,308 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8
+    // ShortRun, .NET 10.0.16).
     public ValueTask<bool> EnsureAsync(
         CancellationToken cancellationToken
     ) => _position < _length

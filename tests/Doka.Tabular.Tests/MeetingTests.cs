@@ -6,7 +6,7 @@ public sealed class MeetingTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ParticipantThatFailsBeforeItArrives_ReleasesTheOthers()
+    public async Task JoinAsync_ParticipantThatFailsBeforeItArrives_ReleasesTheOthers()
     {
         // Arrange
         using var meeting = new Meeting(3);
@@ -33,7 +33,7 @@ public sealed class MeetingTests
     }
 
     [Fact]
-    public async Task AllParticipantsThatArrive_PassTogether()
+    public async Task JoinAsync_AllParticipantsArrive_PassTogether()
     {
         // Arrange
         using var meeting = new Meeting(2);
@@ -55,7 +55,7 @@ public sealed class MeetingTests
     }
 
     [Fact]
-    public void Arrival_OutsideOfAParticipant_IsAnError()
+    public void Arrive_OutsideOfAParticipant_IsAnError()
     {
         // Arrange
         using var meeting = new Meeting(1);

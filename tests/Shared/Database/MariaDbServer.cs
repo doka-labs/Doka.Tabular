@@ -30,11 +30,11 @@ internal sealed class MariaDbServer : IAsyncDisposable
     public ValueTask DisposeAsync() => _container.DisposeAsync();
 
     public static async Task<MariaDbServer> StartAsync(
-        string stage,
+        string service,
         CancellationToken cancellationToken
     )
     {
-        var image = DatabaseImages.Get(stage);
+        var image = DatabaseImages.Get(service);
         var container = new MariaDbBuilder(image)
             .WithUsername("root")
             .Build();

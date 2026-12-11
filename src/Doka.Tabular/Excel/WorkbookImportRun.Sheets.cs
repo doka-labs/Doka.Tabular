@@ -36,8 +36,7 @@ internal sealed partial class WorkbookImportRun
 
         // WHY: However the reading ended, a call that stops before every sheet is written leaves no import rows
         // pending in an application transaction.
-        if (_canceled
-            || _errors.Fatal is not null)
+        if (_canceled || _errors.Fatal is not null)
         {
             await AbandonPendingScopesAsync()
                 .ConfigureAwait(false);
@@ -103,6 +102,7 @@ internal sealed partial class WorkbookImportRun
                     _cancellationToken)
                 .ConfigureAwait(false);
 
+            _reporter?.Watch(input.Stream, inOrder: false);
             if (!await PassGateAsync(input)
                 .ConfigureAwait(false))
             {
@@ -272,7 +272,7 @@ internal sealed partial class WorkbookImportRun
         try
         {
             run = await _prepared[index]
-                .ReadAsync(package, sheet, _errors, _cancellationToken)
+                .ReadAsync(package, sheet, _errors, _reporter, _cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -294,27 +294,8 @@ internal sealed partial class WorkbookImportRun
 
         if (!Shared)
         {
-            _written[index] = await run
-                .WriteAsync(
-                    new ImportSinkWrite(_strategy, run.Counts.Aborted, true),
-                    _errors,
-                    _cancellationToken)
+            return await WriteSheetAsync(run, index)
                 .ConfigureAwait(false);
-
-            _statuses[index] = SheetStatus(run.Counts, _written[index]);
-            if (_written[index] is { ScopeRolledBack: true })
-            {
-                RolledBackEarlier(index);
-            }
-
-            if (_written[index] is { Canceled: true })
-            {
-                _canceled = true;
-
-                return false;
-            }
-
-            return !run.Counts.Aborted && _errors.Fatal is null;
         }
 
         if (run.Counts.HasErrors)
@@ -327,180 +308,5 @@ internal sealed partial class WorkbookImportRun
         _statuses[index] = ReportStatus.Succeeded;
 
         return true;
-    }
-
-    /// <summary>Writes all sheets in one transaction; the first failing sheet abandons every earlier one.</summary>
-    private async Task WriteSharedAsync()
-    {
-        var lastWriter = _prepared.FindLastIndex(sheet => sheet.Sink is not null);
-        for (var index = 0; index < _prepared.Count; index++)
-        {
-            _written[index] = await _runs[index]!
-                .WriteAsync(
-                    new ImportSinkWrite(_strategy, false, index == lastWriter),
-                    _errors,
-                    _cancellationToken)
-                .ConfigureAwait(false);
-
-            // WHY: When the last writer confirmed the commit of the shared transaction, every earlier sheet is stored;
-            // an error after the commit, such as a failing release, must not abandon them.
-            if (_written[index] is { CommitConfirmed: true }
-                && (_written[index] is { HadErrors: true } || _errors.Fatal is not null))
-            {
-                Array.Fill(_statuses, ReportStatus.Succeeded, 0, index + 1);
-                Array.Fill(_statuses, ReportStatus.NotStarted, index + 1, _statuses.Length - index - 1);
-
-                return;
-            }
-
-            if (_written[index] is { HadErrors: true } or { Canceled: true }
-                || _errors.Fatal is not null)
-            {
-                await AbandonAsync(index)
-                    .ConfigureAwait(false);
-
-                return;
-            }
-
-            _statuses[index] = ReportStatus.Succeeded;
-        }
-    }
-
-    private async Task AbandonAsync(
-        int failed
-    )
-    {
-        for (var earlier = 0; earlier < failed; earlier++)
-        {
-            _written[earlier] = await _runs[earlier]!
-                .AbandonAsync(_errors)
-                .ConfigureAwait(false);
-        }
-
-        Array.Fill(_statuses, ReportStatus.Failed, 0, failed + 1);
-        Array.Fill(_statuses, ReportStatus.NotStarted, failed + 1, _statuses.Length - failed - 1);
-        _canceled |= _written[failed] is { Canceled: true };
-    }
-
-    /// <summary>
-    /// Marks the earlier sheets of the same transaction group as failed, whose pending rows a rollback of the sheet
-    /// at <paramref name="rolledBack" /> removed as well.
-    /// </summary>
-    private void RolledBackEarlier(
-        int rolledBack
-    )
-    {
-        var group = _prepared[rolledBack].Sink!.TransactionGroup;
-        for (var earlier = 0; earlier < rolledBack; earlier++)
-        {
-            if (_written[earlier] is { } written
-                && ReferenceEquals(_prepared[earlier].Sink?.TransactionGroup, group))
-            {
-                _written[earlier] = written with
-                {
-                    RowsPendingCommit = 0,
-                    Failed = true,
-                };
-
-                _statuses[earlier] = ReportStatus.Failed;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Rolls back the shared import scope of an application transaction when the call stops early; the sheets of that
-    /// scope then hold no pending rows, or uncertain ones when the rollback is not confirmed.
-    /// </summary>
-    private async Task AbandonPendingScopesAsync()
-    {
-        if (Shared)
-        {
-            return;
-        }
-
-        var status = _errors.Fatal is null
-            ? ReportStatus.Canceled
-            : ReportStatus.Failed;
-
-        var abandoned = new List<object>();
-        for (var earlier = _prepared.Count - 1; earlier >= 0; earlier--)
-        {
-            // WHY: Only an application transaction leaves rows pending; with own scopes per sheet they stay.
-            if (_written[earlier] is not { RowsPendingCommit: > 0 }
-                || _prepared[earlier].Sink is not { TransactionPerSheet: false } sink
-                || abandoned.Contains(sink.TransactionGroup))
-            {
-                continue;
-            }
-
-            abandoned.Add(sink.TransactionGroup);
-            var rollback = await _runs[earlier]!
-                .AbandonAsync(_errors)
-                .ConfigureAwait(false);
-
-            // WHY: A rollback that failed may have left the rows in the application transaction.
-            var confirmed = rollback is not ({ Failed: true } or { PersistenceUncertain: true });
-            for (var member = 0; member <= earlier; member++)
-            {
-                if (_written[member] is { } written
-                    && ReferenceEquals(_prepared[member].Sink?.TransactionGroup, sink.TransactionGroup))
-                {
-                    _written[member] = written with
-                    {
-                        RowsPendingCommit = 0,
-                        RowsUncertain = written.RowsUncertain
-                        + (confirmed
-                            ? 0
-                            : written.RowsPendingCommit),
-                        Canceled = status == ReportStatus.Canceled,
-                        Failed = status == ReportStatus.Failed || !confirmed,
-                    };
-
-                    _statuses[member] = confirmed
-                        ? status
-                        : ReportStatus.Failed;
-                }
-            }
-        }
-    }
-
-    private ReportStatus SheetStatus(
-        TableCounts counts,
-        SinkCounts? written
-    ) => new ImportStatusFacts(
-            Canceled: counts.Canceled || written is { Canceled: true },
-            Failed: counts.Aborted || counts.SchemaFailed || written is { Failed: true },
-            GateStopped: false,
-            Skipped: false,
-            HadErrors: counts.HasErrors || written is { HadErrors: true },
-            ErrorsFail: _strategy == ImportStrategy.Strict)
-        .Decide();
-
-    private static async Task ReleaseAsync(
-        ExcelPackage? package,
-        PreparedInput? input,
-        FileStream? ownedFile
-    )
-    {
-        if (package is not null)
-        {
-            await package
-                .DisposeAsync()
-                .ConfigureAwait(false);
-        }
-
-        if (input is not null)
-        {
-            await input
-                .DisposeAsync()
-                .ConfigureAwait(false);
-        }
-
-        if (ownedFile is not null)
-        {
-            await ownedFile
-                .DisposeAsync()
-                .ConfigureAwait(false);
-        }
     }
 }

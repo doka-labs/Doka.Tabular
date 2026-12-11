@@ -47,6 +47,10 @@ internal sealed class FormatRuntime
     /// <summary>Gets configuration errors of the instance, reported by every call before the first read or write.</summary>
     public List<TabularError> Problems { get; }
 
+    /// <summary>The configuration error of a progress in the defaults of a format instance; progress is per call.</summary>
+    public static TabularError ProgressDefaultProblem() => TabularError.Configuration(
+        "Progress is a setting of the call; the defaults of the format instance must not set it.");
+
     public OperationScope Scope(
         string direction,
         string format,

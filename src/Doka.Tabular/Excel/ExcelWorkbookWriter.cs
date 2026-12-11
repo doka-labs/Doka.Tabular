@@ -240,8 +240,8 @@ internal sealed class ExcelWorkbookWriter : IAsyncDisposable
 
     private byte[] WorkbookRelationships()
     {
-        var builder =
-            new StringBuilder("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
+        var builder = new StringBuilder(
+            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
 
         foreach (var (_, index, _, _) in _sheets)
         {

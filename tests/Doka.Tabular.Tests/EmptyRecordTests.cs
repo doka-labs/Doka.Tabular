@@ -20,11 +20,11 @@ public sealed class EmptyRecordTests
         .Build();
 
     [Fact]
-    public async Task RecordWithOnlyEmptyFields_IsADataErrorOfTheExcelExport()
+    public async Task ExportAsync_RecordWithOnlyEmptyFields_IsADataErrorOfTheExcelExport()
     {
         // Act
         var report = await ExcelInstance.Format.ExportAsync(
-            new[] { new Single(1), new Single(null) },
+            [new Single(1), new Single(null)],
             s_single,
             new MemoryStream(),
             Token);
@@ -37,11 +37,11 @@ public sealed class EmptyRecordTests
     }
 
     [Fact]
-    public async Task RecordWithOnlyEmptyFields_IsADataErrorInAWorkbook()
+    public async Task ExportAsync_RecordWithOnlyEmptyFields_IsADataErrorInAWorkbook()
     {
         // Arrange
         var sheets = ExcelExport.Create();
-        sheets.Add(TabularSheetName.Create("Sheet1"), new[] { new Single(null) }, s_single);
+        sheets.Add(TabularSheetName.Create("Sheet1"), [new Single(null)], s_single);
 
         // Act
         var report = await ExcelInstance.Format.ExportAsync(sheets.Build(), new MemoryStream(), Token);
@@ -54,11 +54,11 @@ public sealed class EmptyRecordTests
     }
 
     [Fact]
-    public async Task RecordWithOnlyEmptyFields_IsADataErrorOfTheFormatNeutralExportWithoutFile()
+    public async Task ExportAsync_RecordWithOnlyEmptyFields_IsADataErrorOfTheFormatNeutralExportWithoutFile()
     {
         // Act
         var (report, file) = await Export.ExportAsync(
-            new[] { new Single(null) },
+            [new Single(null)],
             s_single,
             TabularType.Excel,
             new TabularExportOptions { WriteHeader = true },
@@ -73,12 +73,12 @@ public sealed class EmptyRecordTests
     }
 
     [Fact]
-    public async Task RecordWithOnlyEmptyFields_ReadsBackFromCsv()
+    public async Task ExportAsync_RecordWithOnlyEmptyFields_ReadsBackFromCsv()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (export, file) = await Export.ExportAsync(
-            new[] { new Single(1), new Single(null) },
+            [new Single(1), new Single(null)],
             s_single,
             TabularType.Csv,
             Token);
@@ -91,7 +91,7 @@ public sealed class EmptyRecordTests
     }
 
     [Fact]
-    public async Task EmptySource_ExportsToExcel()
+    public async Task ExportAsync_EmptySource_ExportsToExcel()
     {
         // Act
         var (report, file) = await Export.ExportAsync(
@@ -107,7 +107,7 @@ public sealed class EmptyRecordTests
     }
 
     [Fact]
-    public async Task RecordsWithOneValue_ExportToExcelAndReadBack()
+    public async Task ExportAsync_RecordsWithOneValue_ExportToExcelAndReadBack()
     {
         // Arrange
         Keyed[] rows = [new("a", null), new("b", 2)];
@@ -122,9 +122,7 @@ public sealed class EmptyRecordTests
         Assert.Equal(rows, report.Items!);
     }
 
-    private sealed record Single(
-        int? Amount
-    );
+    private sealed record Single(int? Amount);
 
     private sealed record Keyed(
         string Key,

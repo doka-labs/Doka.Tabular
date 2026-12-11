@@ -48,7 +48,7 @@ public sealed class ExcelPropertyTests
     }
 
     [Fact]
-    public async Task EmptyText_AfterAnotherText_IsReadBackAsEmpty()
+    public async Task ExportAsync_EmptyTextAfterAnotherText_IsReadBackAsEmpty()
     {
         // Arrange
         // WHY: Counterexample of Text_IsReadBackUnchanged: an empty slice at the end of the reused text buffer.
@@ -91,13 +91,13 @@ public sealed class ExcelPropertyTests
     [InlineData(double.Epsilon)]
     [InlineData(-1e-310)]
     [InlineData(2.2250738585072E-308)]
-    public async Task SubnormalDouble_IsOutOfRange(
+    public async Task ExportAsync_SubnormalDouble_IsOutOfRange(
         double value
     )
     {
         // Act
         var (export, _) = await s_format.ExportAsync(
-            new[] { new NumberLine(0, value) },
+            [new NumberLine(0, value)],
             s_numbers,
             TestContext.Current.CancellationToken);
 
@@ -114,13 +114,13 @@ public sealed class ExcelPropertyTests
     [InlineData(1.0000000000000002)]
     [InlineData(-123456789.12345678)]
     [InlineData(1.7976931348623157E308)]
-    public async Task DoubleWithMoreThan15SignificantDigits_IsAPrecisionLoss(
+    public async Task ExportAsync_DoubleWithMoreThan15SignificantDigits_IsAPrecisionLoss(
         double value
     )
     {
         // Act
         var (export, _) = await s_format.ExportAsync(
-            new[] { new NumberLine(0, value) },
+            [new NumberLine(0, value)],
             s_numbers,
             TestContext.Current.CancellationToken);
 

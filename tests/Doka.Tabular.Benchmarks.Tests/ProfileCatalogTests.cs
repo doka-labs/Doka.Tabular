@@ -12,7 +12,7 @@ public sealed class ProfileCatalogTests
     private static IReadOnlyList<ReferenceProfile> All => ReferenceProfile.All;
 
     [Fact]
-    public void Profiles_HaveUniqueIdentifiers()
+    public void All_Profiles_HaveUniqueIdentifiers()
     {
         // Act
         var identifiers = All
@@ -25,7 +25,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void Profiles_HaveAVersion()
+    public void All_Profiles_HaveAVersion()
     {
         // Act
         var versions = All.Select(profile => profile.Version);
@@ -35,7 +35,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void Catalog_CoversSmallMediumAndLargeData()
+    public void All_Catalog_CoversSmallMediumAndLargeData()
     {
         // Act
         var sizes = All
@@ -49,7 +49,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void Catalog_CoversEveryShapeFormatAndTarget()
+    public void All_Catalog_CoversEveryShapeFormatAndTarget()
     {
         // Act
         var shapes = All
@@ -85,7 +85,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void Catalog_CoversSheetsSelectionErrorsWideRowsAndLargeCsvAndXlsx()
+    public void All_Catalog_CoversSheetsSelectionErrorsWideRowsAndLargeCsvAndXlsx()
     {
         // Act
         var multiSheet = All.Any(profile => profile.Sheets > 1);
@@ -109,7 +109,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void ImportOnlyFormats_AreStrictAndXlsm()
+    public void All_ImportOnlyFormats_AreStrictAndXlsm()
     {
         // Act
         var importOnly = All
@@ -122,7 +122,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void Parameters_NameEveryParameterOfTheProfile()
+    public void All_ProfileParameters_NameEveryParameterOfTheProfile()
     {
         // Act
         var parameters = All.Select(profile => profile.Parameters);
@@ -134,7 +134,7 @@ public sealed class ProfileCatalogTests
     }
 
     [Fact]
-    public void ReportColumns_NameParametersSizeAndVersions()
+    public void ValueOf_ReportColumns_NameParametersSizeAndVersions()
     {
         // Act
         var values = ProfileColumn.All.ToDictionary(

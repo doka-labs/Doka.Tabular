@@ -21,7 +21,7 @@ public sealed partial class MapConstructionTests
     [InlineData(TabularType.Csv, true)]
     [InlineData(TabularType.Excel, false)]
     [InlineData(TabularType.Excel, true)]
-    public async Task BasicForm_MapsTheLineToTheRecord(
+    public async Task ImportAsync_BasicForm_MapsTheLineToTheRecord(
         TabularType type,
         bool declaredInAnotherOrder
     )
@@ -71,8 +71,7 @@ public sealed partial class MapConstructionTests
 
         // Assert
         var error = Assert.Single(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors);
 
         Assert.Equal(TabularErrorCodes.Configuration.Invalid, error.Code);
@@ -82,7 +81,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void Build_NullArgument_ThrowsArgumentNullException()
+    public void Column_NullExpression_ThrowsArgumentNullException()
     {
         // Act
         var exception = Record.Exception(() => TabularMap
@@ -94,7 +93,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void Build_LaterBuilderChanges_DoNotChangeTheBuiltMap()
+    public void Column_AfterBuild_DoesNotChangeTheBuiltMap()
     {
         // Arrange
         var builder = TabularMap
@@ -113,7 +112,7 @@ public sealed partial class MapConstructionTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task SameMap_InConcurrentExports_GivesTheSameResultAsSingleRuns(
+    public async Task ExportAsync_SameMapInConcurrentExports_GivesTheSameResultAsSingleRuns(
         TabularType type
     )
     {
@@ -188,8 +187,7 @@ public sealed partial class MapConstructionTests
         public TwoConstructors(
             string email,
             Guid id
-        )
-            : this(id, email) { }
+        ) : this(id, email) { }
 
         public Guid Id { get; }
 
@@ -285,7 +283,6 @@ public sealed partial class MapConstructionTests
     {
         public InvalidAddressException(
             string message
-        )
-            : base(message) { }
+        ) : base(message) { }
     }
 }

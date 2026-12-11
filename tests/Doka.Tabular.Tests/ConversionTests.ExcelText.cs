@@ -11,7 +11,7 @@ public sealed partial class ConversionTests
     [InlineData("decimal")]
     [InlineData("DateOnly")]
     [InlineData("TimeSpan")]
-    public void ExcelNumberFormat_WithExcelAsText_IsAConfigurationError(
+    public void Build_ExcelNumberFormatWithExcelAsText_IsAConfigurationError(
         string type
     )
     {
@@ -34,15 +34,14 @@ public sealed partial class ConversionTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors,
             error => error.Message.Contains("ExcelNumberFormat", StringComparison.Ordinal)
                 && error.Message.Contains("ExcelAsText", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void ExcelNumberFormatOfTheBaseType_WithExcelAsTextOfTheColumn_IsAConfigurationError()
+    public void Build_ExcelNumberFormatOfTheBaseTypeWithExcelAsTextOfTheColumn_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => Map<CustomerNumber>(c => c
@@ -54,8 +53,7 @@ public sealed partial class ConversionTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors,
             error => error.Message.Contains("ExcelAsText", StringComparison.Ordinal));
     }
@@ -63,7 +61,7 @@ public sealed partial class ConversionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ExcelNumberFormat_WithNonFiniteValues_IsAConfigurationError(
+    public void Build_ExcelNumberFormatWithNonFiniteValues_IsAConfigurationError(
         bool nullable
     )
     {
@@ -78,8 +76,7 @@ public sealed partial class ConversionTests
 
         // Assert
         Assert.Contains(
-            Assert
-                .IsType<TabularConfigurationException>(exception)
+            Assert.IsType<TabularConfigurationException>(exception)
                 .Errors,
             error => error.Message.Contains("ExcelNumberFormat", StringComparison.Ordinal)
                 && error.Message.Contains("NonFiniteValues", StringComparison.Ordinal));
@@ -89,7 +86,7 @@ public sealed partial class ConversionTests
     [InlineData("format only")]
     [InlineData("text only")]
     [InlineData("non-finite only")]
-    public void ExcelNumberFormat_ExcelAsText_AndNonFiniteValues_EachBuildAlone(
+    public void Build_ExcelNumberFormatExcelAsTextOrNonFiniteValuesAlone_Succeeds(
         string kind
     )
     {

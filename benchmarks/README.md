@@ -4,10 +4,11 @@
 
 The benchmarks use BenchmarkDotNet with its default job and the memory
 diagnoser. Run them in Release from the repository root; the switcher selects
-classes and methods with `--filter`:
+classes and methods with `--filter`, and `--framework net10.0` or
+`--framework net11.0` the runtime of the measured process:
 
 ```sh
-dotnet run --project benchmarks/Doka.Tabular.Benchmarks --configuration Release -- --filter '*'
+dotnet run --project benchmarks/Doka.Tabular.Benchmarks --configuration Release --framework net11.0 -- --filter '*'
 ```
 
 Each report adds the profile parameters, the size of the generated input and

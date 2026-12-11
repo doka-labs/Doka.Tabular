@@ -3,17 +3,6 @@ using System.Xml;
 
 namespace Doka.Tabular.Excel;
 
-internal enum ExcelPackageVariant
-{
-    Transitional,
-    Macro,
-}
-
-internal sealed record ExcelSheetInfo(
-    TabularSheetName Name,
-    string PartPath
-);
-
 /// <summary>An opened workbook package: sheets, shared strings, styles, and the date system.</summary>
 internal sealed partial class ExcelPackage : IAsyncDisposable
 {
@@ -212,6 +201,20 @@ internal sealed partial class ExcelPackage : IAsyncDisposable
                 .OpenAsync(cancellationToken)
                 .ConfigureAwait(false),
             _budget);
+    }
+
+    /// <summary>
+    /// Opens a part that a first pass of the same call already read under the expansion budget; the second read
+    /// unpacks the same bytes and is not counted again, so that reading a sheet twice keeps the budget of one read.
+    /// </summary>
+    public Task<Stream> ReopenPartAsync(
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        var entry = _archive.GetEntry(path) ?? throw new InvalidDataException($"The part {path} is missing.");
+
+        return entry.OpenAsync(cancellationToken);
     }
 
     /// <summary>

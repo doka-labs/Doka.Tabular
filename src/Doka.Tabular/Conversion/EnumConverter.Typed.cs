@@ -7,8 +7,11 @@ internal sealed class EnumConverter<TEnum> : ValueConverter<TEnum>
 {
     // WHY: Signedness belongs to each enum type, so one value per closed generic type is intended.
     // ReSharper disable once StaticMemberInGenericType
-    private static readonly bool s_isSigned = Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum)))
-        is TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64;
+    private static readonly bool s_isSigned =
+        Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum))) is TypeCode.SByte
+            or TypeCode.Int16
+            or TypeCode.Int32
+            or TypeCode.Int64;
 
     private readonly EnumConverter _engine;
 
@@ -66,6 +69,12 @@ internal sealed class EnumConverter<TEnum> : ValueConverter<TEnum>
         output,
         out _,
         out failure);
+
+    /// <summary>A name or label is free text; the number of <c>ExportAsNumber</c> is not.</summary>
+    protected override bool IsFreeText(
+        TEnum value,
+        FieldSettings settings
+    ) => !settings.ExportAsNumber;
 
     public override bool TryWriteExcel(
         TEnum value,

@@ -31,6 +31,7 @@ public static class TabularErrorCodes
         Conversion.PrecisionLoss,
         Conversion.UnsupportedValue,
         Conversion.MissingRepresentation,
+        Conversion.UnknownTimeZone,
         Translation.Missing,
         Validation.Failed,
         Key.Incomplete,
@@ -102,8 +103,9 @@ public static class TabularErrorCodes
         /// <summary>Gets <c>tabular.schema.formatMismatch</c>: the content is not of the expected format.</summary>
         /// <remarks>
         /// Kind <see cref="TabularErrorKind.Data" />. The detected Excel variant differs from the expected one, a CSV
-        /// import received a ZIP or compound file, or an Excel import received no container. Ask for a file of the
-        /// expected format, or let the import detect the format.
+        /// import received a ZIP or compound file, an Excel import received no container, or no single delimiter
+        /// candidate of a CSV import fits the records. Ask for a file of the expected format, let the import detect
+        /// the format, or set the delimiter.
         /// </remarks>
         public static TabularErrorCode FormatMismatch { get; } =
             TabularErrorCode.Create("tabular.schema.formatMismatch");
@@ -206,6 +208,18 @@ public static class TabularErrorCodes
         /// </remarks>
         public static TabularErrorCode MissingRepresentation { get; } =
             TabularErrorCode.Create("tabular.conversion.missingRepresentation");
+
+        /// <summary>
+        /// Gets <c>tabular.conversion.unknownTimeZone</c>: the time zone of a row is not known on this system.
+        /// </summary>
+        /// <remarks>
+        /// Kind <see cref="TabularErrorKind.Data" />. The zone column of a field with <c>FileTimeZoneFrom</c> holds an
+        /// ID that this system resolves neither as an IANA nor as a Windows time zone ID; the ID is the source value
+        /// when the zone column includes source values. Ask for a known ID; resolving the other ID form needs ICU,
+        /// which the globalization-invariant mode lacks.
+        /// </remarks>
+        public static TabularErrorCode UnknownTimeZone { get; } =
+            TabularErrorCode.Create("tabular.conversion.unknownTimeZone");
     }
 
     /// <summary>Codes starting with <c>tabular.translation.</c>.</summary>
@@ -213,9 +227,10 @@ public static class TabularErrorCodes
     {
         /// <summary>Gets <c>tabular.translation.missing</c>: a needed translation is missing.</summary>
         /// <remarks>
-        /// Kind <see cref="TabularErrorKind.Configuration" />. Translations are passed, but a key the call needs has
-        /// no entry and no allowed fallback: header keys are checked before the first write, value keys per record.
-        /// Add the missing key to the translations.
+        /// Kind <see cref="TabularErrorKind.Configuration" />. A key the call needs has no entry in the translations,
+        /// or the call passes none, and no allowed fallback: header keys are checked before the first write, value keys
+        /// per record. Add the missing key to the translations, or allow the fixed texts with
+        /// <see cref="MissingTranslationBehavior.UseFixedText" />.
         /// </remarks>
         public static TabularErrorCode Missing { get; } = TabularErrorCode.Create("tabular.translation.missing");
     }
@@ -277,9 +292,9 @@ public static class TabularErrorCodes
         /// <summary>Gets <c>tabular.callback.failed</c>: a function of the application threw an exception.</summary>
         /// <remarks>
         /// Kind <see cref="TabularErrorKind.Technical" />. A rule, constructor, factory, read or write function,
-        /// create or update function, header normalization, comparer, export source or completion function threw an
-        /// exception the application did not assign to a code, or a completion function exceeded its timeout. Fix
-        /// the function, or assign its expected exceptions to a code.
+        /// create or update function, batch writer, header normalization, comparer, export source, progress
+        /// callback, or completion function threw an exception the application did not assign to a code, or a
+        /// completion function exceeded its timeout. Fix the function, or assign its expected exceptions to a code.
         /// </remarks>
         public static TabularErrorCode Failed { get; } = TabularErrorCode.Create("tabular.callback.failed");
 
@@ -330,8 +345,9 @@ public static class TabularErrorCodes
 
         /// <summary>Gets <c>tabular.persistence.commitUnknown</c>: whether a commit took effect is unknown.</summary>
         /// <remarks>
-        /// Kind <see cref="TabularErrorKind.Technical" />. A commit failed, and no provider-independent signal tells
-        /// a rejected commit from one that failed after the data was stored; the rows are counted as uncertain and
+        /// Kind <see cref="TabularErrorKind.Technical" />. A commit or the completion of a batch writer failed, and no
+        /// provider-independent signal tells a rejected commit from one that failed after the data was stored, or a
+        /// batch writer answered <see cref="TabularBatchResult.Uncertain" />; the rows are counted as uncertain and
         /// the run ends. Clarify the stored state before a retry: with an import journal, recover the import from
         /// its commit evidence.
         /// </remarks>
@@ -342,8 +358,9 @@ public static class TabularErrorCodes
         /// Gets <c>tabular.persistence.rollbackUnknown</c>: whether a rollback took effect is unknown.
         /// </summary>
         /// <remarks>
-        /// Kind <see cref="TabularErrorKind.Technical" />. A reset to a savepoint or a rollback was not confirmed, and
-        /// the run ends. Clarify the stored state before a retry, and discard a context the application passed in.
+        /// Kind <see cref="TabularErrorKind.Technical" />. A reset to a savepoint, a rollback, or the abandonment of a
+        /// batch writer was not confirmed, and the run ends. Clarify the stored state before a retry, and discard a
+        /// context the application passed in.
         /// </remarks>
         public static TabularErrorCode RollbackUnknown { get; } =
             TabularErrorCode.Create("tabular.persistence.rollbackUnknown");

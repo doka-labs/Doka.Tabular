@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-11-26.1",
+  "revision": "2026-12-10.1",
   "repository": "doka-labs/Doka.Tabular",
   "authorityRef": "refs/heads/main",
   "release": {
@@ -9,7 +9,23 @@
     "packages": [
       "Doka.Tabular",
       "Doka.Tabular.EntityFrameworkCore"
-    ]
+    ],
+    "metadata": {
+      "authors": [
+        "Dominic Kalkbrenner"
+      ],
+      "license": {
+        "type": "expression",
+        "value": "MIT"
+      },
+      "projectUrl": "https://doka-labs.github.io/Doka.Tabular/"
+    },
+    "packageRules": {
+      "tags": true,
+      "description": true,
+      "rootLicense": true,
+      "xmlDocumentation": true
+    }
   },
   "toolchain": {
     "frameworkPackages": [
@@ -62,6 +78,11 @@
         "name": "required / Required",
         "kind": "protected-check",
         "workflow": ".github/workflows/ci.yml"
+      },
+      {
+        "name": "coverage / Gate",
+        "kind": "candidate-produced",
+        "workflow": ".github/workflows/release-candidate.yml"
       }
     ],
     "testResults": {

@@ -1,43 +1,5 @@
 namespace Doka.Tabular;
 
-internal enum FieldDirection
-{
-    Both,
-    ImportOnly,
-    ExportOnly,
-
-    /// <summary>An export-only field inside an import-only role: neither read nor written.</summary>
-    None,
-}
-
-internal enum MaskMode
-{
-    ExceptLast,
-    ExceptFirst,
-}
-
-internal sealed record FieldMask(
-    MaskMode Mode,
-    int VisibleCount,
-    char MaskCharacter
-);
-
-internal sealed record FieldPadding(
-    int TotalWidth,
-    char PaddingCharacter
-);
-
-internal sealed record NumericRounding(
-    int? Decimals,
-    int? SignificantDigits,
-    MidpointRounding Mode
-);
-
-internal sealed record TimeRounding(
-    TimeSpan Step,
-    MidpointRounding Mode
-);
-
 /// <summary>All per-field settings in type-independent form; frozen by <c>Build()</c>.</summary>
 internal sealed class FieldSettings
 {
@@ -111,6 +73,30 @@ internal sealed class FieldSettings
 
     public TimeZoneInfo? FileTimeZone { get; set; }
 
+    /// <summary>
+    /// Gets or sets the key of the string column of the same map that names the time zone of each row.
+    /// </summary>
+    public ColumnKey? FileTimeZoneColumn { get; set; }
+
+    /// <summary>
+    /// Gets the zone column of the converted value: that of the base type of a custom conversion, if any.
+    /// </summary>
+    public ColumnKey? ConvertedTimeZoneColumn => (Conversion?.BaseSettings ?? this).FileTimeZoneColumn;
+
+    /// <summary>
+    /// Gets or sets the zone of the current row; set only on the copy of the settings that one reader of one call
+    /// converts with, so a converter resolves the zone only where a local time needs it.
+    /// </summary>
+    public RowTimeZone? RowZone { get; set; }
+
+    /// <summary>
+    /// Gets the settings whose trim rule applies to the text of the field: these, or without an own trim setting those
+    /// of the base type of a custom conversion.
+    /// </summary>
+    public FieldSettings TrimRuleSettings => Trim is null
+        ? Conversion?.BaseSettings ?? this
+        : this;
+
     public AmbiguousTimeResolution? AmbiguousTimeResolution { get; set; }
 
     public bool ShiftInvalidTime { get; set; }
@@ -178,6 +164,7 @@ internal sealed class FieldSettings
             (AllowNonFiniteValues, "NonFiniteValues"),
             (TimeFormat is not null, "Format"),
             (FileTimeZone is not null, nameof(FileTimeZone)),
+            (FileTimeZoneColumn is not null, "FileTimeZoneFrom"),
             (AmbiguousTimeResolution is not null, "ResolveAmbiguousTime"),
             (ShiftInvalidTime, nameof(ShiftInvalidTime)),
             (ExcelAsUtc, nameof(ExcelAsUtc)),
@@ -203,8 +190,10 @@ internal sealed class FieldSettings
         var checkedSettings = CheckedConversionSettings();
         var baseSettings = Conversion?.BaseSettings ?? this;
 
+        string?[] keys = [EmptyTranslationKey, baseSettings.EmptyTranslationKey];
+
         // WHY: An empty translation is no marker with or without trimming; it is found before the first access.
-        foreach (var key in new[] { EmptyTranslationKey, baseSettings.EmptyTranslationKey })
+        foreach (var key in keys)
         {
             if (key is not null
                 && context.Translations is { } given
@@ -226,7 +215,7 @@ internal sealed class FieldSettings
             return "NullText is empty after trimming; a trimming field reads it as an empty value.";
         }
 
-        foreach (var key in new[] { EmptyTranslationKey, baseSettings.EmptyTranslationKey })
+        foreach (var key in keys)
         {
             if (key is not null
                 && context.Translations is { } translations

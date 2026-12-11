@@ -18,7 +18,7 @@ public sealed partial class EnumTests
     [InlineData("Read,read,Write", Permissions.Read | Permissions.Write)]
     [InlineData(",Read", Permissions.Read)]
     [InlineData("Read,", Permissions.Read)]
-    public async Task Flags_ReadSeparatedMembers(
+    public async Task ImportAsync_Flags_ReadSeparatedMembers(
         string text,
         Permissions expected
     )
@@ -34,7 +34,7 @@ public sealed partial class EnumTests
     [InlineData("Execute")]
     [InlineData("8")]
     [InlineData("Read,2")]
-    public async Task Flags_RejectUnknownMembersAndBits(
+    public async Task ImportAsync_Flags_RejectUnknownMembersAndBits(
         string text
     )
     {
@@ -47,7 +47,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Flags_ExportTheMembersWithTheDefaultSeparator(
+    public async Task ExportAsync_Flags_ExportTheMembersWithTheDefaultSeparator(
         TabularType type
     )
     {
@@ -60,7 +60,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Flags_ExportTheMembersWithTheChosenSeparator(
+    public async Task ExportAsync_Flags_ExportTheMembersWithTheChosenSeparator(
         TabularType type
     )
     {
@@ -76,7 +76,7 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Flags_ExportTheMembersInAscendingBitOrder(
+    public async Task ExportAsync_Flags_ExportTheMembersInAscendingBitOrder(
         TabularType type
     )
     {
@@ -89,14 +89,14 @@ public sealed partial class EnumTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task Flags_ReadBack(
+    public async Task ExportAsync_Flags_ReadBack(
         TabularType type
     )
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await Export.ExportAsync(
-            new[] { new Value<Permissions>(1, Permissions.Read | Permissions.Write) },
+            [new Value<Permissions>(1, Permissions.Read | Permissions.Write)],
             Map<Permissions>(),
             type,
             Token);
@@ -108,11 +108,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_AreAnExcelTextCell()
+    public async Task ExportAsync_Flags_AreAnExcelTextCell()
     {
         // Act
         var (_, file) = await Export.ExportAsync(
-            new[] { new Value<Permissions>(1, Permissions.Read | Permissions.Write) },
+            [new Value<Permissions>(1, Permissions.Read | Permissions.Write)],
             Map<Permissions>(),
             TabularType.Excel,
             Token);
@@ -131,7 +131,7 @@ public sealed partial class EnumTests
     [InlineData('"')]
     [InlineData('+')]
     [InlineData('-')]
-    public void FlagsSeparatorThatIsADigitOrAnotherReservedCharacter_IsAConfigurationError(
+    public void Build_FlagsSeparatorThatIsADigitOrAnotherReservedCharacter_IsAConfigurationError(
         char separator
     )
     {
@@ -147,7 +147,7 @@ public sealed partial class EnumTests
     [InlineData('|')]
     [InlineData('/')]
     [InlineData((char)0x00B2)]
-    public void FlagsSeparatorThatIsNoDigit_Builds(
+    public void Build_FlagsSeparatorThatIsNoDigit_Succeeds(
         char separator
     )
     {
@@ -163,7 +163,7 @@ public sealed partial class EnumTests
     [InlineData("3")]
     [InlineData("6")]
     [InlineData("7")]
-    public async Task Flags_CombinedMembers_AcceptWholeValues(
+    public async Task ImportAsync_FlagsCombinedMembers_AcceptWholeValues(
         string text
     )
     {
@@ -179,7 +179,7 @@ public sealed partial class EnumTests
     [InlineData("2")]
     [InlineData("4")]
     [InlineData("5")]
-    public async Task Flags_CombinedMembers_RejectPartsOfAMember(
+    public async Task ImportAsync_FlagsCombinedMembers_RejectPartsOfAMember(
         string text
     )
     {
@@ -191,7 +191,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_CombinedMembers_ExportTheWholeMembers()
+    public async Task ExportAsync_FlagsCombinedMembers_ExportTheWholeMembers()
     {
         // Act
         var (_, text) = await ExportTextAsync(TabularType.Csv, (Combined)7);
@@ -201,11 +201,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_CombinedMembers_PartOfAMember_FailsTheExportAtItsRow()
+    public async Task ExportAsync_FlagsCombinedMembersPartOfAMember_FailsTheExportAtItsRow()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<Combined>(4, (Combined)1) },
+            [new Value<Combined>(4, (Combined)1)],
             Map<Combined>(),
             new MemoryStream(),
             Token);
@@ -216,7 +216,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task FlagsZeroWithoutMember_IsReadWithNumericInput()
+    public async Task ImportAsync_FlagsZeroWithoutMember_IsReadWithNumericInput()
     {
         // Act
         var report = await ReadAsync(TabularType.Csv, "0", Map<NoZero>(c => c.AllowNumericInput()));
@@ -226,7 +226,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task FlagsZeroWithoutMember_IsRejectedWithoutNumericInput()
+    public async Task ImportAsync_FlagsZeroWithoutMember_IsRejectedWithoutNumericInput()
     {
         // Act
         var report = await ReadAsync<NoZero>(TabularType.Csv, "0");
@@ -236,7 +236,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task FlagsWithOnlySeparators_AreNullForNullable()
+    public async Task ImportAsync_FlagsWithOnlySeparators_AreNullForNullable()
     {
         // Act
         var report = await ReadAsync<NoZero?>(TabularType.Csv, ",");
@@ -246,21 +246,17 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task FlagsZeroWithoutMember_FailsTheExportWithoutAText()
+    public async Task ExportAsync_FlagsZeroWithoutMember_FailsTheExportWithoutAText()
     {
         // Act
-        var report = await CsvInstance.ExportAsync(
-            new[] { new Value<NoZero>(1, 0) },
-            Map<NoZero>(),
-            new MemoryStream(),
-            Token);
+        var report = await CsvInstance.ExportAsync([new Value<NoZero>(1, 0)], Map<NoZero>(), new MemoryStream(), Token);
 
         // Assert
         Assert.Equal(ReportStatus.Failed, report.Status);
     }
 
     [Fact]
-    public async Task FlagsZeroWithoutMember_IsWrittenWithItsTranslation()
+    public async Task ExportAsync_FlagsZeroWithoutMember_IsWrittenWithItsTranslation()
     {
         // Arrange
         var options = new TabularExportOptions
@@ -285,7 +281,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task FlagsZeroWithoutMember_IsWrittenAsNumber()
+    public async Task ExportAsync_FlagsZeroWithoutMember_IsWrittenAsNumber()
     {
         // Act
         var (_, text) = await ExportTextAsync(TabularType.Csv, (NoZero)0, Map<NoZero>(c => c.ExportAsNumber()));
@@ -295,11 +291,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_EmptyTranslationOfZeroWithoutMember_IsAConfigurationError()
+    public async Task ExportAsync_FlagsEmptyTranslationOfZeroWithoutMember_IsAConfigurationError()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<NoZero>(1, NoZero.Read) },
+            [new Value<NoZero>(1, NoZero.Read)],
             Map<NoZero>(c => c.TranslationKeys(value => $"p.{value}")),
             new MemoryStream(),
             new CsvExportOptions
@@ -318,11 +314,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_TranslationContainingTheSeparator_IsAConfigurationError()
+    public async Task ExportAsync_FlagsTranslationContainingTheSeparator_IsAConfigurationError()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<Permissions>(1, Permissions.Read) },
+            [new Value<Permissions>(1, Permissions.Read)],
             Map<Permissions>(c => c.TranslationKeys(value => $"p.{value}")),
             new MemoryStream(),
             new CsvExportOptions { Translations = s_permissionTexts },
@@ -333,11 +329,11 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_TranslationWithoutTheChosenSeparator_IsWritten()
+    public async Task ExportAsync_FlagsTranslationWithoutTheChosenSeparator_IsWritten()
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            new[] { new Value<Permissions>(1, Permissions.Read) },
+            [new Value<Permissions>(1, Permissions.Read)],
             Map<Permissions>(c => c
                 .TranslationKeys(value => $"p.{value}")
                 .FlagsSeparator('|')),
@@ -350,7 +346,7 @@ public sealed partial class EnumTests
     }
 
     [Fact]
-    public async Task Flags_TranslatedZeroWithoutZeroMember_IsReadBack()
+    public async Task ImportAsync_FlagsTranslatedZeroWithoutZeroMember_IsReadBack()
     {
         // Arrange
         var map = Map<NoZero>(c => c.TranslationKeys(value => $"p.{value}"));

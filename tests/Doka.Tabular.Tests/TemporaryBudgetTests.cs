@@ -18,7 +18,7 @@ public sealed class TemporaryBudgetTests : IDisposable
     [Theory]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public async Task TwoSpilledBuffersOfOneCall_ShareTheBudget(
+    public async Task WriteAsync_TwoSpilledBuffersOfOneCall_ShareTheBudget(
         int limitOffset,
         bool succeeds
     )
@@ -31,22 +31,22 @@ public sealed class TemporaryBudgetTests : IDisposable
         await first.WriteAsync(new byte[16], TestFiles.Token);
 
         // Act
-        var exception = await Record.ExceptionAsync(() => second
-            .WriteAsync(new byte[16], TestFiles.Token)
-            .AsTask());
+        var exception = await Record.ExceptionAsync(() => second.WriteAsync(new byte[16], TestFiles.Token));
 
         // Assert
         Assert.Equal(
             succeeds
                 ? null
                 : TabularErrorCodes.Resource.LimitExceeded,
-            (exception as TabularResourceException)?.Error.Code);
+            exception is TabularResourceException resource
+                ? resource.Error.Code
+                : null);
 
         Assert.Equal(succeeds, exception is null);
     }
 
     [Fact]
-    public void DeletedTemporaryFile_ReturnsItsBytesToTheBudget()
+    public void Account_DeletedTemporaryFile_ReturnsItsBytesToTheBudget()
     {
         // Arrange
         var files = Files(16);
@@ -63,7 +63,7 @@ public sealed class TemporaryBudgetTests : IDisposable
     }
 
     [Fact]
-    public void OpenTemporaryFile_KeepsItsBytesFromAnotherFile()
+    public void Account_OpenTemporaryFile_KeepsItsBytesFromAnotherFile()
     {
         // Arrange
         var files = Files(16);
@@ -78,8 +78,7 @@ public sealed class TemporaryBudgetTests : IDisposable
         Assert.Equal(
             TabularErrorCodes.Resource.LimitExceeded,
             Assert.IsType<TabularResourceException>(exception)
-                .Error
-                .Code);
+                .Error.Code);
 
         Assert.True(files.CleanupAll());
     }

@@ -14,7 +14,7 @@ namespace Doka.Tabular.Samples.Tests;
 public sealed class SampleTests
 {
     [Fact]
-    public async Task MinimalApi_ExportsRejectsStreamsAndImports()
+    public async Task RunAsync_MinimalApiSample_ExportsRejectsStreamsAndImports()
     {
         // Act
         var output = await RunAsync(MinimalApiSample.RunAsync);
@@ -28,7 +28,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task Controller_UsesInnerCsvOptionsStreamsAndImportsPartially()
+    public async Task RunAsync_ControllerSample_UsesInnerCsvOptionsStreamsAndImportsPartially()
     {
         // Act
         var output = await RunAsync(ControllerSample.RunAsync);
@@ -40,7 +40,7 @@ public sealed class SampleTests
             output,
             StringComparison.Ordinal);
 
-        Assert.Contains("Streamed CSV export: 200 Artikel;Bestand|A-01;12|A-03;0", output, StringComparison.Ordinal);
+        Assert.Contains("Streamed CSV export: 200 Article;Stock|A-01;12|A-03;0", output, StringComparison.Ordinal);
         Assert.Contains(
             "Streamed export with an unknown column: 422 {\"status\":\"Failed\"",
             output,
@@ -50,7 +50,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task Sftp_ImportsFromForwardOnlyStreamsAndExportsBufferedAndStreamed()
+    public async Task RunAsync_SftpSample_ImportsFromForwardOnlyStreamsAndExportsBufferedAndStreamed()
     {
         // Act
         var output = await RunAsync(SftpSample.RunAsync);
@@ -64,7 +64,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task NestedMaps_RoundTripInBothFormatsAndLanguages()
+    public async Task RunAsync_NestedMapsSample_RoundTripInBothFormatsAndLanguages()
     {
         // Act
         var output = await RunAsync(NestedMapsSample.RunAsync);
@@ -76,7 +76,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task EntityFrameworkCore_ChecksUpsertsJoinsAndExports()
+    public async Task RunAsync_EntityFrameworkCoreSample_ChecksUpsertsJoinsAndExports()
     {
         // Act
         var output = await RunAsync(EntityFrameworkCoreSample.RunAsync);
@@ -97,7 +97,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task MultiTarget_PassesGeneratedIdsAndResolvesLookups()
+    public async Task RunAsync_MultiTargetSample_PassesGeneratedIdsAndResolvesLookups()
     {
         // Act
         var output = await RunAsync(MultiTargetSample.RunAsync);
@@ -108,7 +108,7 @@ public sealed class SampleTests
     }
 
     [Fact]
-    public async Task MultiSheet_WritesTheReportAndImportsWithBothTransactionScopes()
+    public async Task RunAsync_MultiSheetSample_WritesTheReportAndImportsWithBothTransactionScopes()
     {
         // Act
         var output = await RunAsync(MultiSheetSample.RunAsync);
@@ -116,18 +116,18 @@ public sealed class SampleTests
         // Assert
         Assert.Contains("Annual report: Succeeded, 5 rows", output, StringComparison.Ordinal);
         Assert.Contains(
-            "One transaction: Failed; Kunden Failed (0), Bestellungen Failed; stored customers 0, orders 0",
+            "One transaction: Failed; Customers Failed (0), Orders Failed; stored customers 0, orders 0",
             output,
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "Per sheet: CompletedWithErrors; Kunden Succeeded (2), Bestellungen Failed; stored customers 2, orders 0",
+            "Per sheet: CompletedWithErrors; Customers Succeeded (2), Orders Failed; stored customers 2, orders 0",
             output,
             StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Journals_SkipDuplicatesResolveStoreDownloadAndCleanUp()
+    public async Task RunAsync_JournalsSample_SkipDuplicatesResolveStoreDownloadAndCleanUp()
     {
         // Act
         var output = await RunAsync(JournalsSample.RunAsync);
@@ -143,7 +143,7 @@ public sealed class SampleTests
             output,
             StringComparison.Ordinal);
 
-        Assert.Contains("Download now: Kunden.csv with 1,Ada|2,Grace|3,Linus", output, StringComparison.Ordinal);
+        Assert.Contains("Download now: Customers.csv with 1,Ada|2,Grace|3,Linus", output, StringComparison.Ordinal);
         Assert.Contains("Download after seven days: not found", output, StringComparison.Ordinal);
         Assert.Contains(
             "Cleanup: 1 expired export deleted, 5 import logs deleted, files left 0",

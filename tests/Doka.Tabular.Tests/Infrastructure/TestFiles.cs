@@ -174,7 +174,7 @@ internal static class TestFiles
             .Select(item => item.InnerText)
             .ToList();
 
-        var result = new List<string?[]>();
+        List<string?[]> result = [];
         foreach (var row in part.Worksheet!.GetFirstChild<SheetData>()!.Elements<Row>())
         {
             var cells = row
@@ -325,8 +325,8 @@ internal static class TestFiles
         char delimiter
     )
     {
-        var rows = new List<string?[]>();
-        var fields = new List<string?>();
+        List<string?[]> rows = [];
+        List<string?> fields = [];
         var field = new StringBuilder();
         var quoted = false;
         var started = false;

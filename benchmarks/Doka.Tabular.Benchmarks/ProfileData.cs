@@ -31,7 +31,7 @@ public static class ProfileData
     /// <summary>The standard records, produced one by one as an asynchronous source that keeps generating.</summary>
     public static async IAsyncEnumerable<ProfileRow> StandardAsync(
         ReferenceProfile profile,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default
+        [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
         var random = new Random(profile.Seed);
@@ -106,7 +106,7 @@ public static class ProfileData
         var errors = new Random(profile.Seed + 1);
         var rows = new List<ErrorSourceRow>(profile.Rows);
         var valid = new List<ProfileRow>(profile.Rows);
-        var invalid = new List<long>();
+        List<long> invalid = [];
         foreach (var row in Standard(profile))
         {
             var broken = errors.Next(1_000) < profile.ErrorsPerThousand;

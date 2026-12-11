@@ -35,6 +35,14 @@ internal sealed class DateTimeOffsetConverter : TimestampConverterBase<DateTimeO
             timestamp = new LocalTimestamp(local, null, default);
         }
 
+        if (timestamp.Offset is null
+            && !TryZoned(ref settings, context, out failure))
+        {
+            value = default;
+
+            return ReadStatus.Failed;
+        }
+
         return TryInstantOf(timestamp, settings, out var instant, out failure)
             && TryRoundOnUtcAxis(
                 instant,
@@ -87,13 +95,7 @@ internal sealed class DateTimeOffsetConverter : TimestampConverterBase<DateTimeO
     )
     {
         rounded = instant;
-        if (!TryRoundTicks(
-            instant.UtcTicks,
-            excess,
-            rounding,
-            DateTime.MaxValue.Ticks,
-            out var utcTicks,
-            out failure))
+        if (!TryRoundTicks(instant.UtcTicks, excess, rounding, DateTime.MaxValue.Ticks, out var utcTicks, out failure))
         {
             return false;
         }
@@ -151,8 +153,7 @@ internal sealed class DateTimeOffsetConverter : TimestampConverterBase<DateTimeO
 
         // WHY: A written offset makes the local time unambiguous; only a local time without it needs the overlap rule.
         var writesOffset = settings.TimeFormat is { } format
-            && TimeFormatSpec
-                .Of(format)
+            && TimeFormatSpec.Of(format)
                 .Offset;
 
         if (settings.FileTimeZone is { } zone
@@ -190,8 +191,7 @@ internal sealed class DateTimeOffsetConverter : TimestampConverterBase<DateTimeO
         out ConversionFailure failure
     )
     {
-        var hasOffset = TimeFormatSpec
-            .Of(settings.TimeFormat!)
+        var hasOffset = TimeFormatSpec.Of(settings.TimeFormat!)
             .Offset;
 
         if (!hasOffset

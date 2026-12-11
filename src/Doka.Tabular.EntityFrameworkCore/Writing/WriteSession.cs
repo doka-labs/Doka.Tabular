@@ -102,20 +102,25 @@ internal sealed partial class WriteSession
         Options = options;
         Strategy = start.Strategy;
         IsWorkbook = start.IsWorkbook;
-        if (!_source.TryReserve())
-        {
-            _sessionErrors.Add(TabularError.Configuration("The passed context is used by another import call."));
-
-            return (_sessionErrors, null);
-        }
-
-        _reserved = true;
         try
         {
-            (Context, _owned) = await _source
+            var (context, owned) = await _source
                 .AcquireAsync(cancellationToken)
                 .ConfigureAwait(false);
 
+            // WHY: The reservation belongs to the context instance, so a second description of the same context or a
+            // factory that hands out a running context cannot write into the transaction of another call. A context
+            // that another call holds is neither kept nor disposed here; that call owns it.
+            if (!ContextReservations.TryReserve(context))
+            {
+                _sessionErrors.Add(TabularError.Configuration("The passed context is used by another import call."));
+
+                return (_sessionErrors, null);
+            }
+
+            Context = context;
+            _owned = owned;
+            _reserved = true;
             await CheckAsync(cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -164,15 +169,15 @@ internal sealed partial class WriteSession
     }
 
     /// <summary>Releases one sink; the last one rolls back what is still open and disposes an own context.</summary>
-    public async ValueTask ReleaseAsync()
+    public async Task ReleaseAsync()
     {
         if (--_users > 0)
         {
             return;
         }
 
-        // WHY: Each step runs even when an earlier one throws; the reservation of a borrowed context is always
-        // returned, and the first exception reaches the run, which reports it.
+        // WHY: Each step runs even when an earlier one throws; the reservation of the context is always returned,
+        // and the first exception reaches the run, which reports it.
         try
         {
             await ReleaseTransactionAsync()
@@ -193,7 +198,7 @@ internal sealed partial class WriteSession
             {
                 if (_reserved)
                 {
-                    _source.Release();
+                    ContextReservations.Release(Context!);
                 }
             }
         }
@@ -201,8 +206,7 @@ internal sealed partial class WriteSession
 
     private async Task ReleaseTransactionAsync()
     {
-        if (_transaction is null
-            || Joined)
+        if (_transaction is null || Joined)
         {
             return;
         }
@@ -277,6 +281,11 @@ internal sealed partial class WriteSession
         if (Options.CommitGroupSize < 1)
         {
             _sessionErrors.Add(TabularError.Configuration("CommitGroupSize must be at least 1."));
+        }
+
+        if (DefinedEnum.Problem(Options.IsolationLevel, nameof(Options.IsolationLevel)) is { } isolationProblem)
+        {
+            _sessionErrors.Add(TabularError.Configuration(isolationProblem));
         }
 
         var needsSavepoints = Strategy == ImportStrategy.Strict || Options.CommitGroupSize > 1;

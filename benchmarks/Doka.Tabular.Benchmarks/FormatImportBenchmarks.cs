@@ -17,9 +17,10 @@ public class FormatImportBenchmarks
     public static IEnumerable<ReferenceProfile> Profiles => ReferenceProfile.For(ProfileTarget.None);
 
     [GlobalSetup]
-    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile);
+    public async Task SetupAsync() => _run = await ProfileRun.PrepareAsync(Profile, CancellationToken.None);
 
     [Benchmark]
     public Task<ProfileOutcome> Import()
-        => (_run ?? throw new InvalidOperationException("The benchmark is not set up.")).ImportAsync();
+        => (_run ?? throw new InvalidOperationException("The benchmark is not set up.")).ImportAsync(
+            CancellationToken.None);
 }

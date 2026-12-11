@@ -1,83 +1,5 @@
 namespace Doka.Tabular.Samples.MultiSheet;
 
-public sealed class Customer
-{
-    public long Id { get; init; }
-
-    public int Number { get; init; }
-
-    public string Name { get; init; } = string.Empty;
-}
-
-public sealed class Order
-{
-    public long Id { get; init; }
-
-    public int Number { get; init; }
-
-    public decimal Total { get; init; }
-}
-
-public sealed class AppDbContext : DbContext
-{
-    public AppDbContext(
-        DbContextOptions<AppDbContext> options
-    )
-        : base(options) { }
-
-    public DbSet<Customer> Customers => Set<Customer>();
-
-    public DbSet<Order> Orders => Set<Order>();
-
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder
-    )
-    {
-        modelBuilder
-            .Entity<Customer>()
-            .HasIndex(customer => customer.Number)
-            .IsUnique();
-
-        modelBuilder
-            .Entity<Customer>()
-            .Property(customer => customer.Name)
-            .HasMaxLength(80);
-
-        modelBuilder
-            .Entity<Order>()
-            .HasIndex(order => order.Number)
-            .IsUnique();
-
-        modelBuilder
-            .Entity<Order>()
-            .Property(order => order.Total)
-            .HasPrecision(18, 2);
-    }
-}
-
-public sealed record BookingRow(
-    DateOnly Date,
-    string Category,
-    decimal? Amount,
-    DateTime CreatedAt
-);
-
-public sealed record MonthRow(
-    DateOnly Month,
-    decimal Income,
-    decimal Expenses
-);
-
-public sealed record CustomerDto(
-    int Number,
-    string Name
-);
-
-public sealed record OrderDto(
-    int Number,
-    decimal Total
-);
-
 /// <summary>
 /// A formatted annual report with two sheets, then an import of two sheets into two EF targets, once in one
 /// transaction over the workbook and once per sheet.
@@ -106,22 +28,22 @@ public static class MultiSheetSample
             index: 0,
             key: ColumnKey.Create("date"),
             configure: c => c
-                .Header("Datum")
+                .Header("Date")
                 .ExcelNumberFormat("dd.mm.yyyy"))
-        .Column(x => x.Category, index: 1, key: ColumnKey.Create("category"), configure: c => c.Header("Kategorie"))
+        .Column(x => x.Category, index: 1, key: ColumnKey.Create("category"), configure: c => c.Header("Category"))
         .Column(
             x => x.Amount,
             index: 2,
             key: ColumnKey.Create("amount"),
             configure: c => c
-                .Header("Betrag")
+                .Header("Amount")
                 .ExcelNumberFormat(Euro))
         .Column(
             x => x.CreatedAt,
             index: 3,
             key: ColumnKey.Create("createdAt"),
             configure: c => c
-                .Header("Erfasst")
+                .Header("Recorded")
                 .ExcelNumberFormat("dd.mm.yyyy \" - \" hh:mm:ss"))
         .Build();
 
@@ -132,27 +54,27 @@ public static class MultiSheetSample
             index: 0,
             key: ColumnKey.Create("month"),
             configure: c => c
-                .Header("Monat")
+                .Header("Month")
                 .ExcelNumberFormat("mmmm yyyy"))
         .Column(
             x => x.Income,
             index: 1,
             key: ColumnKey.Create("income"),
             configure: c => c
-                .Header("Einnahmen")
+                .Header("Income")
                 .ExcelNumberFormat(Euro))
         .Column(
             x => x.Expenses,
             index: 2,
             key: ColumnKey.Create("expenses"),
             configure: c => c
-                .Header("Ausgaben")
+                .Header("Expenses")
                 .ExcelNumberFormat(Euro))
         .Build();
 
     private static readonly TabularMap<CustomerDto> s_customers = TabularMap
         .For<CustomerDto>()
-        .Column(x => x.Number, index: 0, configure: c => c.Header("Nummer"))
+        .Column(x => x.Number, index: 0, configure: c => c.Header("Number"))
         .Column(
             x => x.Name,
             index: 1,
@@ -163,12 +85,12 @@ public static class MultiSheetSample
 
     private static readonly TabularMap<OrderDto> s_orders = TabularMap
         .For<OrderDto>()
-        .Column(x => x.Number, index: 0, configure: c => c.Header("Nummer"))
+        .Column(x => x.Number, index: 0, configure: c => c.Header("Number"))
         .Column(
             x => x.Total,
             index: 1,
             configure: c => c
-                .Header("Summe")
+                .Header("Total")
                 .Validate(total => total > 0))
         .Build();
 
@@ -179,17 +101,18 @@ public static class MultiSheetSample
     {
         var excel = new ExcelFormat(new ExcelFormatOptions());
         await ExportAnnualReportAsync(excel, output, cancellationToken);
-        await using var database =
-            await SampleDatabase<AppDbContext>.StartAsync(
-                options => new AppDbContext(options),
-                null,
-                cancellationToken);
+        await using var database = await SampleDatabase<AppDbContext>.StartAsync(
+            options => new AppDbContext(options),
+            null,
+            cancellationToken);
 
-        IDbContextFactory<AppDbContext> factory =
-            new SampleContextFactory<AppDbContext>(database.Options, options => new AppDbContext(options));
+        IDbContextFactory<AppDbContext> factory = new SampleContextFactory<AppDbContext>(
+            database.Options,
+            options => new AppDbContext(options));
 
         var input = await WorkbookAsync(cancellationToken);
-        foreach (var perSheet in new[] { false, true })
+        bool[] modes = [false, true];
+        foreach (var perSheet in modes)
         {
             await ImportWorkbookAsync(excel, factory, input, perSheet, output, cancellationToken);
         }
@@ -208,7 +131,8 @@ public static class MultiSheetSample
         await using (file)
         {
             await output.WriteLineAsync(
-                $"Annual report: {exported.Status}, {exported.RowsWritten} rows, {file?.Length} bytes");
+                $"Annual report: {exported.Status}, {exported.RowsWritten} rows, {file?.Length} bytes".AsMemory(),
+                cancellationToken);
         }
     }
 
@@ -216,7 +140,7 @@ public static class MultiSheetSample
     private static ExcelWorkbookExport AnnualReport() => ExcelExport
         .Create()
         .Add(
-            TabularSheetName.Create("Buchungen"),
+            TabularSheetName.Create("Bookings"),
             Bookings(),
             s_bookings,
             new ExcelSheetExportOptions
@@ -224,7 +148,7 @@ public static class MultiSheetSample
                 WriteHeader = true,
                 Layout = s_report with
                 {
-                    TableName = ExcelTableName.Create("Buchungen"),
+                    TableName = ExcelTableName.Create("Bookings"),
                     Columns = new Dictionary<ColumnKey, ExcelColumnLayout>
                     {
                         [ColumnKey.Create("category")] = new() { Width = 30 },
@@ -237,17 +161,16 @@ public static class MultiSheetSample
                 },
             })
         .Add(
-            TabularSheetName.Create("Monate"),
-            new[]
-            {
+            TabularSheetName.Create("Months"),
+            [
                 new MonthRow(new DateOnly(2026, 1, 1), 4200m, 3100.5m),
                 new MonthRow(new DateOnly(2026, 2, 1), 4200m, 2980m),
-            },
+            ],
             s_months,
             new ExcelSheetExportOptions
             {
                 WriteHeader = true,
-                Layout = s_report with { TableName = ExcelTableName.Create("Monate") },
+                Layout = s_report with { TableName = ExcelTableName.Create("Months") },
             })
         .Build();
 
@@ -290,13 +213,13 @@ public static class MultiSheetSample
 
         var definition = ExcelImport.Create();
         var customerSheet = definition.Add(
-            TabularSheetName.Create("Kunden"),
+            TabularSheetName.Create("Customers"),
             s_customers,
             customers,
             new ExcelSheetImportOptions { Binding = ColumnBinding.ByHeaderName });
 
         var orderSheet = definition.Add(
-            TabularSheetName.Create("Bestellungen"),
+            TabularSheetName.Create("Orders"),
             s_orders,
             orders,
             new ExcelSheetImportOptions { Binding = ColumnBinding.ByHeaderName });
@@ -310,8 +233,10 @@ public static class MultiSheetSample
 
         await using var context = await factory.CreateDbContextAsync(cancellationToken);
         await output.WriteLineAsync(
-            $"{(perSheet ? "Per sheet" : "One transaction")}: {imported.Status}; Kunden {imported.Get(customerSheet).Status} ({imported.Get(customerSheet).RowsImported}), "
-            + $"Bestellungen {imported.Get(orderSheet).Status}; stored customers {await context.Customers.CountAsync(cancellationToken)}, orders {await context.Orders.CountAsync(cancellationToken)}");
+            ($"{(perSheet ? "Per sheet" : "One transaction")}: {imported.Status}; Customers {imported.Get(customerSheet).Status} ({imported.Get(customerSheet).RowsImported}), "
+                + $"Orders {imported.Get(orderSheet).Status}; stored customers {await context.Customers.CountAsync(cancellationToken)}, orders {await context.Orders.CountAsync(cancellationToken)}")
+            .AsMemory(),
+            cancellationToken);
     }
 
     private static async IAsyncEnumerable<BookingRow> Bookings()
@@ -323,8 +248,8 @@ public static class MultiSheetSample
             yield return new BookingRow(
                 new DateOnly(2026, 1, day),
                 day == 2
-                    ? "Miete"
-                    : "Einkauf",
+                    ? "Rent"
+                    : "Purchase",
                 day == 3
                     ? null
                     : -12.5m * day,
@@ -341,17 +266,17 @@ public static class MultiSheetSample
         var workbook = ExcelExport
             .Create()
             .Add(
-                TabularSheetName.Create("Hinweise"),
-                new[] { new CustomerDto(0, "Diese Mappe enthält Beispieldaten.") },
+                TabularSheetName.Create("Notes"),
+                [new CustomerDto(0, "This workbook contains sample data.")],
                 s_customers)
             .Add(
-                TabularSheetName.Create("Bestellungen"),
-                new[] { new OrderDto(1, 99m), new OrderDto(2, -1m) },
+                TabularSheetName.Create("Orders"),
+                [new OrderDto(1, 99m), new OrderDto(2, -1m)],
                 s_orders,
                 new ExcelSheetExportOptions { WriteHeader = true })
             .Add(
-                TabularSheetName.Create("Kunden"),
-                new[] { new CustomerDto(1, "Ada"), new CustomerDto(2, "Grace") },
+                TabularSheetName.Create("Customers"),
+                [new CustomerDto(1, "Ada"), new CustomerDto(2, "Grace")],
                 s_customers,
                 new ExcelSheetExportOptions { WriteHeader = true })
             .Build();

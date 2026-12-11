@@ -3,17 +3,12 @@ using System.Collections.Immutable;
 
 namespace Doka.Tabular;
 
-internal enum TabularFormatKind
-{
-    Csv,
-    Excel,
-}
-
 /// <summary>Call-specific settings that conversion needs in addition to the field settings.</summary>
 internal sealed class ConversionContext
 {
     private readonly Dictionary<CultureInfo, CultureInfo> _fieldCultures = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(NumberFormatInfo, NumberTextStyle), NumberSymbols> _symbols = [];
+    private readonly Dictionary<string, TimeZoneInfo?> _timeZones = new(StringComparer.Ordinal);
 
     public ConversionContext(
         TabularFormatKind format,
@@ -115,6 +110,34 @@ internal sealed class ConversionContext
     ) => settings.Trim ?? TrimFields;
 
     /// <summary>
+    /// Resolves an IANA or a Windows time zone ID as the system does, once per ID text and call; an unknown ID is
+    /// remembered as well.
+    /// </summary>
+    /// <remarks>
+    /// WHY: The lookup by span finds a repeated ID without creating its string, and a remembered miss spares the system
+    /// search; <see cref="TimeZoneInfo.TryFindSystemTimeZoneById" /> also avoids an exception per unknown row.
+    /// </remarks>
+    public bool TryFindTimeZone(
+        ReadOnlySpan<char> id,
+        [NotNullWhen(true)] out TimeZoneInfo? zone
+    )
+    {
+        var lookup = _timeZones.GetAlternateLookup<ReadOnlySpan<char>>();
+        if (!lookup.TryGetValue(id, out zone))
+        {
+            var text = id.ToString();
+            if (!TimeZoneInfo.TryFindSystemTimeZoneById(text, out zone))
+            {
+                zone = null;
+            }
+
+            _timeZones.Add(text, zone);
+        }
+
+        return zone is not null;
+    }
+
+    /// <summary>
     /// The separators of a culture for one style, read once per call.
     /// </summary>
     /// <remarks>
@@ -134,198 +157,4 @@ internal sealed class ConversionContext
 
         return symbols;
     }
-}
-
-/// <summary>Why a value could not be converted; the message is a fixed text without source values.</summary>
-internal readonly record struct ConversionFailure(
-    TabularErrorCode Code,
-    string Message
-)
-{
-    public static ConversionFailure InvalidFormat(
-        string message
-    ) => new(TabularErrorCodes.Conversion.InvalidFormat, message);
-
-    public static ConversionFailure OutOfRange(
-        string message
-    ) => new(TabularErrorCodes.Conversion.OutOfRange, message);
-
-    public static ConversionFailure PrecisionLoss(
-        string message
-    ) => new(TabularErrorCodes.Conversion.PrecisionLoss, message);
-
-    public static ConversionFailure Unsupported(
-        string message
-    ) => new(TabularErrorCodes.Conversion.UnsupportedValue, message);
-}
-
-/// <summary>The outcome of reading one cell.</summary>
-internal enum ReadStatus
-{
-    Value,
-
-    /// <summary>The text is valid but denotes no value, for example a flags list without parts.</summary>
-    Empty,
-
-    Failed,
-}
-
-/// <summary>The type-independent part of a converter: registry identity, width class, and setting checks.</summary>
-internal abstract class ValueConverter
-{
-    /// <summary>Gets whether the Excel column is numeric by default, which influences the default width.</summary>
-    public virtual ExcelWidthClass WidthClass => ExcelWidthClass.Text;
-
-    /// <summary>Returns configuration problems of the settings for this type, checked by <c>Build()</c>.</summary>
-    public virtual IEnumerable<string> ValidateSettings(
-        FieldSettings settings
-    ) => [];
-
-    /// <summary>Returns configuration problems that depend on the call, such as colliding translations.</summary>
-    public virtual IEnumerable<string> ValidateCall(
-        FieldSettings settings,
-        ConversionContext context
-    ) => [];
-}
-
-/// <summary>
-/// Converts one built-in type between cells and values without boxing. Instances are immutable and shared, except
-/// for enum converters, which are built per call.
-/// </summary>
-/// <typeparam name="T">The converted type.</typeparam>
-internal abstract class ValueConverter<T> : ValueConverter
-{
-    /// <summary>Converts trimmed, non-empty text.</summary>
-    protected abstract ReadStatus TryRead(
-        ReadOnlySpan<char> text,
-        FieldSettings settings,
-        ConversionContext context,
-        out T value,
-        out ConversionFailure failure
-    );
-
-    /// <summary>Converts a native Excel number or Boolean cell.</summary>
-    /// <summary>
-    /// Converts the text of a text cell; the default reads its span. A converter whose result is the text itself
-    /// overrides this to keep a string that the cell already holds.
-    /// </summary>
-    public virtual ReadStatus TryReadText(
-        ReadOnlyMemory<char> text,
-        FieldSettings settings,
-        ConversionContext context,
-        out T value,
-        out ConversionFailure failure
-    ) => TryRead(text.Span, settings, context, out value, out failure);
-
-    public virtual ReadStatus TryReadNative(
-        in SourceCell cell,
-        FieldSettings settings,
-        ConversionContext context,
-        out T value,
-        out ConversionFailure failure
-    )
-    {
-        value = default!;
-        failure = ConversionFailure.Unsupported("The cell type is not allowed for this field.");
-
-        return ReadStatus.Failed;
-    }
-
-    /// <summary>
-    /// Reads a native number cell the export is about to write through the import of this converter, so the check of
-    /// the export cannot differ from what the import reads: zone, rounding, unit, and date system alike.
-    /// </summary>
-    protected bool TryReadBackNative(
-        double number,
-        string? numberFormat,
-        FieldSettings settings,
-        ConversionContext context,
-        out T value
-    ) => TryReadNative(
-            SourceCell.FromNumber(number, NumberFormats.Classify(0, numberFormat ?? "General")),
-            settings,
-            context,
-            out value,
-            out _)
-        == ReadStatus.Value;
-
-    /// <summary>Appends the text of a non-null value to <paramref name="output" />.</summary>
-    protected abstract bool TryWriteText(
-        T value,
-        FieldSettings settings,
-        ConversionContext context,
-        TextBuffer output,
-        out ConversionFailure failure
-    );
-
-    /// <summary>Formats a non-null value for Excel; the default is a text cell.</summary>
-    public virtual bool TryWriteExcel(
-        T value,
-        FieldSettings settings,
-        ConversionContext context,
-        TextBuffer output,
-        out OutputCell cell,
-        out ConversionFailure failure
-    ) => TryWriteCell(value, settings, context, output, out cell, out failure);
-
-    /// <summary>Appends the text of a value and returns it as a text cell.</summary>
-    public bool TryWriteCell(
-        T value,
-        FieldSettings settings,
-        ConversionContext context,
-        TextBuffer output,
-        out OutputCell cell,
-        out ConversionFailure failure
-    )
-    {
-        var start = output.Length;
-        if (!TryWriteText(value, settings, context, output, out failure))
-        {
-            output.Truncate(start);
-            cell = OutputCell.Empty;
-
-            return false;
-        }
-
-        cell = OutputCell.FromText(output.Slice(start));
-
-        return true;
-    }
-
-    protected static ReadStatus Read(
-        T result,
-        out T value,
-        out ConversionFailure failure
-    )
-    {
-        value = result;
-        failure = default;
-
-        return ReadStatus.Value;
-    }
-
-    protected static ReadStatus Fail(
-        ConversionFailure reason,
-        out T value,
-        out ConversionFailure failure
-    )
-    {
-        value = default!;
-        failure = reason;
-
-        return ReadStatus.Failed;
-    }
-}
-
-internal enum ExcelWidthClass
-{
-    Text,
-    Guid,
-    Integer,
-    Decimal,
-    Date,
-    Time,
-    DateTime,
-    Duration,
-    Boolean,
 }

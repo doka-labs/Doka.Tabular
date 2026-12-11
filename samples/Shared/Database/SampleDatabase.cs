@@ -4,7 +4,6 @@
 
 #pragma warning disable IDE0005
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,7 +16,7 @@ namespace Doka.Tabular.Samples;
 
 /// <summary>
 /// Gives a sample its own utf8mb4 database: by default on MariaDB 12.3 in a container that ends with the sample, or,
-/// with <c>DOKA_TABULAR_SAMPLE_SERVER</c> set to a stage, on the server that <c>docker/compose.yml</c> runs for it.
+/// with <c>DOKA_TABULAR_SAMPLE_SERVER</c> set to a service, on the server that <c>docker/compose.yml</c> runs for it.
 /// </summary>
 internal sealed class SampleDatabase<TContext> : IAsyncDisposable
     where TContext : DbContext
@@ -45,10 +44,10 @@ internal sealed class SampleDatabase<TContext> : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        var stage = Environment.GetEnvironmentVariable(ServerVariable);
-        if (!string.IsNullOrEmpty(stage))
+        var service = Environment.GetEnvironmentVariable(ServerVariable);
+        if (!string.IsNullOrEmpty(service))
         {
-            return await ConnectAsync(stage, create, configure, cancellationToken);
+            return await ConnectAsync(service, create, configure, cancellationToken);
         }
 
         var server = await MariaDbServer.StartAsync("mariadb123", cancellationToken);
@@ -75,21 +74,21 @@ internal sealed class SampleDatabase<TContext> : IAsyncDisposable
     /// next run of the same sample, so it can be checked in an IDE; every run starts from an empty database.
     /// </summary>
     private static async Task<SampleDatabase<TContext>> ConnectAsync(
-        string stage,
+        string service,
         Func<DbContextOptions<TContext>, TContext> create,
         Action<DbContextOptionsBuilder<TContext>>? configure,
         CancellationToken cancellationToken
     )
     {
-        if (!ComposeServers.Ports.TryGetValue(stage, out var defaultPort))
+        if (!ComposeServers.Ports.TryGetValue(service, out var defaultPort))
         {
             throw new InvalidOperationException(
-                $"{ServerVariable} must name a MariaDB or MySQL stage of "
+                $"{ServerVariable} must name a MariaDB or MySQL service of "
                 + $"docker/compose.yml: {string.Join(", ", ComposeServers.Ports.Keys)}.");
         }
 
-        var version = DatabaseImages.VersionOf(DatabaseImages.Get(stage));
-        var serverVersion = stage.StartsWith("mariadb", StringComparison.Ordinal)
+        var version = DatabaseImages.VersionOf(DatabaseImages.Get(service));
+        var serverVersion = service.StartsWith("mariadb", StringComparison.Ordinal)
             ? MySqlServerVersion.MariaDb(version)
             : MySqlServerVersion.MySql(version);
 
@@ -98,7 +97,7 @@ internal sealed class SampleDatabase<TContext> : IAsyncDisposable
             Server = "127.0.0.1",
             Port = uint.Parse(
                 Setting(
-                    $"TABULAR_DEV_{stage.ToUpperInvariant()}_PORT",
+                    $"TABULAR_DEV_{service.ToUpperInvariant()}_PORT",
                     defaultPort.ToString(CultureInfo.InvariantCulture)),
                 CultureInfo.InvariantCulture),
             UserID = "root",
@@ -150,38 +149,4 @@ internal sealed class SampleDatabase<TContext> : IAsyncDisposable
     ) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } value
         ? value
         : fallback;
-}
-
-/// <summary>The MariaDB and MySQL servers of <c>docker/compose.yml</c> that the samples can use.</summary>
-internal static class ComposeServers
-{
-    // WHY: The defaults of docker/compose.yml; the same variables override them there and here.
-    public static Dictionary<string, int> Ports { get; } = new(StringComparer.Ordinal)
-    {
-        ["mariadb1011"] = 34011,
-        ["mariadb114"] = 34014,
-        ["mariadb118"] = 34018,
-        ["mariadb123"] = 34023,
-        ["mysql84"] = 34084,
-        ["mysql97"] = 34097,
-    };
-}
-
-/// <summary>Context factory over fixed options.</summary>
-internal sealed class SampleContextFactory<TContext> : IDbContextFactory<TContext>
-    where TContext : DbContext
-{
-    private readonly Func<DbContextOptions<TContext>, TContext> _create;
-    private readonly DbContextOptions<TContext> _options;
-
-    public SampleContextFactory(
-        DbContextOptions<TContext> options,
-        Func<DbContextOptions<TContext>, TContext> create
-    )
-    {
-        _options = options;
-        _create = create;
-    }
-
-    public TContext CreateDbContext() => _create(_options);
 }

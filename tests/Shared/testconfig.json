@@ -1,9 +1,9 @@
 {
-  "commandLineOptions": {
-    "coverlet-output-format": "cobertura",
-    "coverlet-include": [
-      "[Doka.Tabular]*",
-      "[Doka.Tabular.EntityFrameworkCore]*"
-    ]
+  "platformOptions": {
+    "Coverlet": {
+      "include": "[Doka.Tabular]*,[Doka.Tabular.EntityFrameworkCore]*",
+      "excludeByAttribute": "ExcludeFromCodeCoverage,ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute,CompilerGeneratedAttribute",
+      "format": "cobertura"
+    }
   }
 }

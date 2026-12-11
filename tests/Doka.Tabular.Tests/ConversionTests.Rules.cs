@@ -9,7 +9,7 @@ public sealed partial class ConversionTests
     private static readonly TabularErrorCode s_even = TabularErrorCode.Create("probe.even");
 
     [Fact]
-    public async Task EveryViolatedRuleOfAColumn_IsReported()
+    public async Task ImportAsync_EveryViolatedRuleOfAColumn_IsReported()
     {
         // Arrange
         var map = KeyedMap<int>(c => c
@@ -25,7 +25,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task EveryViolatedRuleOfTheBaseType_IsReported()
+    public async Task ImportAsync_EveryViolatedRuleOfTheBaseType_IsReported()
     {
         // Arrange
         var map = KeyedMap<Wrapped>(c => c.Convert(
@@ -44,7 +44,7 @@ public sealed partial class ConversionTests
     }
 
     [Fact]
-    public async Task AThrowingRuleAfterAViolation_StillEndsTheImportTechnically()
+    public async Task ImportAsync_AThrowingRuleAfterAViolation_StillEndsTheImportTechnically()
     {
         // Arrange
         var map = KeyedMap<int>(c => c

@@ -16,4 +16,9 @@
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 
+  <ItemGroup Label="IDE annotations">
+    <!-- WHY: Marks members that EF Core uses through reflection; the attributes are not compiled in. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

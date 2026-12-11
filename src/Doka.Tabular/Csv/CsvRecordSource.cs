@@ -34,16 +34,24 @@ internal sealed partial class CsvRecordSource : IRecordSource
 
     public TabularSheetName? SheetName => null;
 
+    public char? Delimiter => _settings.Delimiter;
+
     public bool MissingIsStructural => true;
 
+    // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
+    // Task vs 25,308 KB with ValueTask for this contract (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET 10.0.16).
     public async ValueTask<RecordReadResult> ReadAsync(
         CancellationToken cancellationToken
     )
     {
         try
         {
-            return await ReadRecordAsync(cancellationToken)
+            var result = await ReadRecordAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            return result.Kind == RecordReadKind.BrokenRecord
+                ? result with { BrokenRecordStart = _recordLine }
+                : result;
         }
         catch (DecoderFallbackException)
         {
@@ -58,6 +66,9 @@ internal sealed partial class CsvRecordSource : IRecordSource
         }
     }
 
+    // WHY: ValueTask; reads complete synchronously per record. FormatImportBenchmarks csv-medium (100,000 rows)
+    // allocated 80,797 KB with Task vs 25,308 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8
+    // ShortRun, .NET 10.0.16).
     private async ValueTask<RecordReadResult> ReadRecordAsync(
         CancellationToken cancellationToken
     )
@@ -134,15 +145,9 @@ internal sealed partial class CsvRecordSource : IRecordSource
         return lineBreak switch
         {
             LineBreak.LoneCr => RecordReadResult.Broken(
-                SyntaxError(
-                    recordLine,
-                    null,
-                    "A carriage return without line feed is not a record separator.")),
+                SyntaxError(recordLine, null, "A carriage return without line feed is not a record separator.")),
             LineBreak.LoneLf when _settings.RequireCrLf => RecordReadResult.Broken(
-                SyntaxError(
-                    recordLine,
-                    null,
-                    "A single line feed is not allowed as record separator.")),
+                SyntaxError(recordLine, null, "A single line feed is not allowed as record separator.")),
             LineBreak.CrLf or LineBreak.LoneLf => Record(recordLine),
             _ => throw new UnreachableException("The line break reader returns only declared values."),
         };
@@ -244,7 +249,21 @@ internal sealed partial class CsvRecordSource : IRecordSource
         long fieldLine
     )
     {
-        _cells.Add(SourceCell.FromText(_text.Slice(fieldStart)));
+        // WHY: The quote of the export comes off before trimming, null markers, and header binding see the field, so
+        // they compare the text the export was given (D-030).
+        var neutralized = _settings.NeutralizeFormulas
+            && FormulaNeutralization.HasPrefix(
+                _text.Slice(fieldStart)
+                    .Span);
+
+        _cells.Add(
+            SourceCell.FromText(
+                _text.Slice(
+                    fieldStart
+                    + (neutralized
+                        ? 1
+                        : 0))));
+
         _lineOffsets.Add((int)(fieldLine - _recordLine));
     }
 

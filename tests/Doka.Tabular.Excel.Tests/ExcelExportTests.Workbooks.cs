@@ -5,14 +5,14 @@ namespace Doka.Tabular.Excel.Tests;
 public sealed partial class ExcelExportTests
 {
     [Fact]
-    public async Task SeveralSheets_ExportIndependently()
+    public async Task ExportAsync_SeveralSheets_ExportIndependently()
     {
         // Arrange
         var workbook = ExcelExport
             .Create()
             .Add(
                 TabularSheetName.Create("Kunden"),
-                new[] { new Customer(1, "Ada") },
+                [new Customer(1, "Ada")],
                 s_customers,
                 new ExcelSheetExportOptions
                 {
@@ -45,7 +45,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task LaterSheetFailure_KeepsTheExistingFile()
+    public async Task ExportAsync_LaterSheetFailure_KeepsTheExistingFile()
     {
         // Arrange
         var path = Path.Combine(_directory, "book.xlsx");
@@ -60,7 +60,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task LaterSheetFailure_InAPassedStream_IsPartialOutput()
+    public async Task ExportAsync_LaterSheetFailureInAPassedStream_IsPartialOutput()
     {
         // Arrange
         var stream = new MemoryStream();
@@ -90,20 +90,20 @@ public sealed partial class ExcelExportTests
 
         return ExcelExport
             .Create()
-            .Add(TabularSheetName.Create("Kunden"), new[] { new Customer(1, "Ada") }, s_customers)
-            .Add(TabularSheetName.Create("Bestellungen"), new[] { new Order(1, -1) }, failing)
+            .Add(TabularSheetName.Create("Kunden"), [new Customer(1, "Ada")], s_customers)
+            .Add(TabularSheetName.Create("Bestellungen"), [new Order(1, -1)], failing)
             .Build();
     }
 
     [Fact]
-    public async Task SeveralSheets_InvalidSecondDefinitionWritesNothing()
+    public async Task ExportAsync_SeveralSheetsWithAnInvalidSecondDefinition_WritesNothing()
     {
         // Arrange
         var target = new MemoryStream();
         var workbook = ExcelExport
             .Create()
-            .Add(TabularSheetName.Create("Kunden"), new[] { new Customer(1, "Ada") }, s_customers)
-            .Add(TabularSheetName.Create("KUNDEN"), new[] { new Customer(2, "Bob") }, s_customers)
+            .Add(TabularSheetName.Create("Kunden"), [new Customer(1, "Ada")], s_customers)
+            .Add(TabularSheetName.Create("KUNDEN"), [new Customer(2, "Bob")], s_customers)
             .Build();
 
         // Act
@@ -115,7 +115,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task SeveralSheets_ImportInConfiguredOrderWithTypedResults()
+    public async Task ImportAsync_SeveralSheets_ImportInConfiguredOrderWithTypedResults()
     {
         // Arrange
         var file = Workbook(
@@ -154,7 +154,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task SheetHandleOfAnotherDefinition_IsRejected()
+    public async Task ImportAsync_SheetHandleOfAnotherDefinition_IsRejected()
     {
         // Arrange
         var file = Workbook(("Kunden", [["Id", "Name"], [1, "Ada"]]));
@@ -180,7 +180,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task SeveralSheets_StrictFailureFailsEveryCheckedSheetAndLeavesLaterOnesNotStarted()
+    public async Task ImportAsync_SeveralSheetsWithAStrictFailure_FailEveryCheckedSheetAndLeaveLaterOnesNotStarted()
     {
         // Arrange
         var file = Workbook(
@@ -228,7 +228,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task MissingSheet_IsASchemaError()
+    public async Task ImportAsync_MissingSheet_IsASchemaError()
     {
         // Arrange
         var file = Workbook(("Kunden", [["Id", "Name"], [1, "Ada"]]));
@@ -246,7 +246,7 @@ public sealed partial class ExcelExportTests
     }
 
     [Fact]
-    public async Task SeveralSheets_SameMapWithOwnTranslationsDoNotMix()
+    public async Task ExportAsync_SeveralSheetsWithTheSameMapAndOwnTranslations_DoNotMix()
     {
         // Arrange
         var map = TabularMap
@@ -264,7 +264,7 @@ public sealed partial class ExcelExportTests
             .Create()
             .Add(
                 TabularSheetName.Create("Deutsch"),
-                new[] { new Customer(1, "Ada") },
+                [new Customer(1, "Ada")],
                 map,
                 new ExcelSheetExportOptions
                 {
@@ -273,7 +273,7 @@ public sealed partial class ExcelExportTests
                 })
             .Add(
                 TabularSheetName.Create("English"),
-                new[] { new Customer(1, "Ada") },
+                [new Customer(1, "Ada")],
                 map,
                 new ExcelSheetExportOptions
                 {

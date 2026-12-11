@@ -6,7 +6,7 @@ namespace Doka.Tabular.Tests;
 public sealed partial class MapConstructionTests
 {
     [Fact]
-    public void ThrowingFactorySetup_IsAConfigurationError()
+    public void Build_ThrowingFactorySetup_IsAConfigurationError()
     {
         // Act
         var exception = Assert.Throws<TabularConfigurationException>(() => TabularMap
@@ -25,7 +25,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void FieldsKeptAfterBuild_RefuseFurtherProperties()
+    public void Of_FieldsKeptAfterBuild_RefuseFurtherProperties()
     {
         // Arrange
         var (_, kept) = KeptFieldsMap();
@@ -39,7 +39,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public async Task FieldsKeptAfterBuild_CannotChangeTheBuiltMap()
+    public async Task ImportAsync_FieldsKeptAfterBuild_CannotChangeTheBuiltMap()
     {
         // Arrange
         var (map, kept) = KeptFieldsMap();
@@ -73,7 +73,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void FieldsOfAThrowingFactorySetup_AreClosedToo()
+    public void Of_FieldsOfAThrowingFactorySetup_AreClosedToo()
     {
         // Arrange
         TabularFields<TwoConstructors>? kept = null;
@@ -97,7 +97,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void FactorySetupWithAnExpressionThatIsNoProperty_IsAConfigurationError()
+    public void Build_FactorySetupWithAnExpressionThatIsNoProperty_IsAConfigurationError()
     {
         // Act
         var exception = Record.Exception(() => TabularMap
@@ -117,7 +117,7 @@ public sealed partial class MapConstructionTests
     }
 
     [Fact]
-    public void ValidFactorySetup_Builds()
+    public void Build_ValidFactorySetup_Succeeds()
     {
         // Act
         var exception = Record.Exception(() => TabularMap

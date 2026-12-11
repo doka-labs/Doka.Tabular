@@ -5,7 +5,7 @@ namespace Doka.Tabular.EntityFrameworkCore.Specification;
 public abstract partial class JournalSpecification
 {
     [Fact]
-    public async Task StoredExport_WithRetention_StoresTheFileWithItsId()
+    public async Task ExportAsync_StoredExportWithRetention_StoresTheFileWithItsId()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -20,7 +20,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task StoredExport_WithRetention_IsReadyWithItsExpiry()
+    public async Task QueryExports_StoredExportWithRetention_IsReadyWithItsExpiry()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -41,7 +41,7 @@ public abstract partial class JournalSpecification
     [Theory]
     [InlineData(-1, 1)]
     [InlineData(0, 0)]
-    public async Task StoredExport_WithRetention_IsAvailableUpToTheLastTickBeforeItsExpiry(
+    public async Task QueryExports_StoredExportWithRetention_IsAvailableUpToTheLastTickBeforeItsExpiry(
         long ticks,
         int expected
     )
@@ -60,7 +60,7 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task ExpiredExport_RetriesAFailedDeletionAndMarksTheLogDeleted()
+    public async Task DeleteExpiredExportsAsync_ExpiredExport_RetriesAFailedDeletionAndMarksTheLogDeleted()
     {
         // Arrange
         await using var database = await _provider.CreateAsync(Token);
@@ -110,14 +110,14 @@ public abstract partial class JournalSpecification
     }
 
     [Fact]
-    public async Task StoredExport_WithoutJournal_StoresTheFile()
+    public async Task ExportAsync_StoredExportWithoutJournal_StoresTheFile()
     {
         // Arrange
         var store = new MemoryFileStore();
 
         // Act
         var report = await s_csv.ExportAsync(
-            new[] { new UserDto(1, "a@example.org", "A") },
+            [new UserDto(1, "a@example.org", "A")],
             TestMaps.Users,
             TabularFileTarget.To(store, "users.csv"),
             Token);
@@ -138,9 +138,9 @@ public abstract partial class JournalSpecification
             .GetUtcNow()
             .AddDays(7);
 
-        public Task<ExportReport> ExportAsync() => new CsvFormat(new CsvFormatOptions { TimeProvider = Time })
-            .ExportAsync(
-                new[] { new UserDto(1, "a@example.org", "A") },
+        public Task<ExportReport> ExportAsync()
+            => new CsvFormat(new CsvFormatOptions { TimeProvider = Time }).ExportAsync(
+                [new UserDto(1, "a@example.org", "A")],
                 TestMaps.Users,
                 TabularFileTarget
                     .To(Store, "users.csv")

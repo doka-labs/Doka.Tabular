@@ -44,7 +44,7 @@ public sealed partial class TimeTests
         .ExcelAsUtc());
 
     [Fact]
-    public async Task OffsetFormatWithoutOffset_WithoutAFileZone_IsRejected()
+    public async Task ImportAsync_OffsetFormatWithoutOffsetWithoutAFileZone_IsRejected()
     {
         // Act
         var report = await ReadAsync(
@@ -58,7 +58,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task OffsetFormatWithoutOffset_InADaylightGapOfTheFileZone_IsRejected()
+    public async Task ImportAsync_OffsetFormatWithoutOffsetInADaylightGapOfTheFileZone_IsRejected()
     {
         // Act
         var report = await ReadAsync("2024-03-31 02:30", BerlinMinutes, null, null);
@@ -68,7 +68,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task OffsetFormatWithoutOffset_TakesTheOffsetOfTheFileZone()
+    public async Task ImportAsync_OffsetFormatWithoutOffset_TakesTheOffsetOfTheFileZone()
     {
         // Act
         var report = await ReadAsync("2024-04-01 08:30", BerlinMinutes, null, null);
@@ -87,7 +87,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task OffsetFormatWithOffset_ReadsTheOffsetFromTheText()
+    public async Task ImportAsync_OffsetFormatWithOffset_ReadsTheOffsetFromTheText()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c.Format("yyyy-MM-dd HH:mm zzz"));
@@ -101,7 +101,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ZerosBeyondTheSeventhDigit_NeedNoRounding()
+    public async Task ImportAsync_ZerosBeyondTheSeventhDigit_NeedNoRounding()
     {
         // Act
         var report = await ReadAsync("10:00:00.1234567000", Map<TimeOnly>(), null, null);
@@ -111,7 +111,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ADigitBeyondTheSeventh_NeedsRounding()
+    public async Task ImportAsync_ADigitBeyondTheSeventh_NeedsRounding()
     {
         // Act
         var report = await ReadAsync("10:00:00.12345670001", Map<TimeOnly>(), null, null);
@@ -126,7 +126,7 @@ public sealed partial class TimeTests
     [InlineData("DateTime", null, "04-01 08:30")]
     [InlineData("DateTime", "d", "04-01")]
     [InlineData("DateTimeOffset", "d", "04-01")]
-    public async Task CulturePatternWithoutYear_TakesNothingFromTheClock(
+    public async Task ImportAsync_CulturePatternWithoutYear_TakesNothingFromTheClock(
         string type,
         string? format,
         string text
@@ -171,7 +171,7 @@ public sealed partial class TimeTests
     [InlineData("DateOnly", "MM-dd")]
     [InlineData("TimeOnly", "h:mm")]
     [InlineData("DateTime", "t")]
-    public void IncompleteFormats_AreConfigurationErrors(
+    public void Build_IncompleteFormats_AreConfigurationErrors(
         string type,
         string format
     )
@@ -193,7 +193,7 @@ public sealed partial class TimeTests
     [InlineData(true, "+14:59")]
     [InlineData(false, "-14:59")]
     [InlineData(true, "-14:59")]
-    public async Task OffsetBeyondFourteenHours_IsAFieldError(
+    public async Task ImportAsync_OffsetBeyondFourteenHours_IsAFieldError(
         bool withOffset,
         string offset
     )
@@ -208,7 +208,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task TimestampWithOffset_IsRoundedOnTheUtcAxis()
+    public async Task ImportAsync_TimestampWithOffset_IsRoundedOnTheUtcAxis()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c.Rounding(TimeSpan.FromHours(3)));
@@ -230,7 +230,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DurationWithFormat_AppliesTheRounding()
+    public async Task ImportAsync_DurationWithFormat_AppliesTheRounding()
     {
         // Arrange
         var map = Map<TimeSpan>(c => c
@@ -245,7 +245,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DurationWithoutFormat_WithAnEighthDigit_IsRejectedWithoutRounding()
+    public async Task ImportAsync_DurationWithoutFormatWithAnEighthDigit_IsRejectedWithoutRounding()
     {
         // Act
         var report = await ReadAsync<TimeSpan>("00:00:00.00000005", null, null, null);
@@ -259,7 +259,7 @@ public sealed partial class TimeTests
     [InlineData("00:00:00.00000014", 2L, null, 2L)]
     [InlineData("-00:00:00.00000015", 1L, null, -2L)]
     [InlineData("0:00:00,00000014", 2L, "de-DE", 2L)]
-    public async Task DurationWithoutFormat_RoundsAnEighthDigitOnce(
+    public async Task ImportAsync_DurationWithoutFormat_RoundsAnEighthDigitOnce(
         string text,
         long roundingTicks,
         string? culture,
@@ -301,7 +301,7 @@ public sealed partial class TimeTests
 
     [Theory]
     [MemberData(nameof(AmbiguousExports))]
-    public async Task AmbiguousLocalTimeOnExport_MustReadBackToTheSameInstant(
+    public async Task ExportAsync_AmbiguousLocalTimeOnExport_MustReadBackToTheSameInstant(
         string instant,
         AmbiguousTimeResolution? resolution,
         bool written,
@@ -314,12 +314,12 @@ public sealed partial class TimeTests
         // Act
         var report = withOffset
             ? await CsvInstance.ExportAsync(
-                new[] { new Value<DateTimeOffset>(1, utc) },
+                [new Value<DateTimeOffset>(1, utc)],
                 Map<DateTimeOffset>(c => BerlinWith(c, resolution)),
                 new MemoryStream(),
                 Token)
             : await CsvInstance.ExportAsync(
-                new[] { new Value<DateTime>(1, utc.UtcDateTime) },
+                [new Value<DateTime>(1, utc.UtcDateTime)],
                 Map<DateTime>(c => BerlinWith(c, resolution)),
                 new MemoryStream(),
                 Token);
@@ -357,7 +357,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task AmbiguousLocalTimeWithItsOffsetInTheFormat_IsWrittenWithoutARule()
+    public async Task ExportAsync_AmbiguousLocalTimeWithItsOffsetInTheFormat_IsWrittenWithoutARule()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c
@@ -384,7 +384,7 @@ public sealed partial class TimeTests
     [InlineData("HH:mm 'day'", "14:30 day")]
     [InlineData("HH:mm \"by\"", "14:30 by")]
     [InlineData("HH:mm \\y", "14:30 y")]
-    public async Task LetterYInALiteral_IsWrittenAsLiteralText(
+    public async Task ExportAsync_LetterYInALiteral_IsWrittenAsLiteralText(
         string format,
         string text
     )
@@ -400,7 +400,7 @@ public sealed partial class TimeTests
     [InlineData("HH:mm 'day'", "14:30 day")]
     [InlineData("HH:mm \"by\"", "14:30 by")]
     [InlineData("HH:mm \\y", "14:30 y")]
-    public async Task LetterYInALiteral_IsReadAsLiteralText(
+    public async Task ImportAsync_LetterYInALiteral_IsReadAsLiteralText(
         string format,
         string text
     )
@@ -413,7 +413,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task EscapedQuoteInALiteral_KeepsTheLiteralOpenOnExport()
+    public async Task ExportAsync_EscapedQuoteInALiteral_KeepsTheLiteralOpenOnExport()
     {
         // Act
         var (_, text) = await ExportTextAsync(new DateTime(2024, 5, 1, 14, 30, 0), s_escapedQuote);
@@ -423,7 +423,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task EscapedQuoteInALiteral_KeepsTheLiteralOpenOnImport()
+    public async Task ImportAsync_EscapedQuoteInALiteral_KeepsTheLiteralOpenOnImport()
     {
         // Act
         var report = await ReadAsync("2024-05-01 14:30 a'y", s_escapedQuote, null, null);
@@ -436,7 +436,7 @@ public sealed partial class TimeTests
     [InlineData("HH:mm 'a\\'y'")]
     [InlineData("HH:mm 'abc")]
     [InlineData("d")]
-    public void FormatThatTimeOnlyCannotWrite_IsAConfigurationError(
+    public void Build_FormatThatTimeOnlyCannotWrite_IsAConfigurationError(
         string format
     )
     {
@@ -450,7 +450,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData("dd.MM.yy HH:mm")]
     [InlineData("'a\\'' yy-MM-dd")]
-    public void TwoDigitYearOutsideALiteral_IsAConfigurationError(
+    public void Build_TwoDigitYearOutsideALiteral_IsAConfigurationError(
         string format
     )
     {
@@ -462,7 +462,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UntrimmedDurationWithoutFormat_WithAnEighthDigit_IsRejectedWithoutRounding()
+    public async Task ImportAsync_UntrimmedDurationWithoutFormatWithAnEighthDigit_IsRejectedWithoutRounding()
     {
         // Act
         var report = await ReadAsync(" 00:00:00.00000005 ", Map<TimeSpan>(c => c.Trim(false)), null, null);
@@ -472,7 +472,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UntrimmedDurationWithoutFormat_RoundsAnEighthDigitOnce()
+    public async Task ImportAsync_UntrimmedDurationWithoutFormat_RoundsAnEighthDigitOnce()
     {
         // Arrange
         var twoTicks = Map<TimeSpan>(c => c
@@ -487,7 +487,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task NativeDateBeyondTheRange_IsAnErrorBeforeRounding()
+    public async Task ImportAsync_NativeDateBeyondTheRange_IsAnErrorBeforeRounding()
     {
         // Arrange
         // WHY: 2958466 is 10000-01-01 in the 1900 system; rounding down on a two-day grid would give 9999-12-31.
@@ -501,7 +501,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task NativeZonelessDateTime_IsRoundedAtTheCalendarOrigin()
+    public async Task ImportAsync_NativeZonelessDateTime_IsRoundedAtTheCalendarOrigin()
     {
         // Arrange
         // WHY: 7 hours do not divide a day; 1900-01-01 lies exactly on the 7-hour grid of 0001-01-01.
@@ -515,7 +515,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeWithFileZone_IsRoundedOnTheUtcAxisOnExport()
+    public async Task ExportAsync_DateTimeWithFileZone_IsRoundedOnTheUtcAxisOnExport()
     {
         // Act
         var (_, text) = await ExportTextAsync(
@@ -534,7 +534,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task DateTimeWithFileZone_IsRoundedOnTheUtcAxisOnImport()
+    public async Task ImportAsync_DateTimeWithFileZone_IsRoundedOnTheUtcAxisOnImport()
     {
         // Arrange
         var local = new DateTime(2024, 4, 1, 14, 30, 0);
@@ -560,7 +560,7 @@ public sealed partial class TimeTests
     [InlineData(-5, "9999-12-31T23:00:00", false)]
     [InlineData(5, "0001-01-01T01:00:00", true)]
     [InlineData(-5, "9999-12-31T23:00:00", true)]
-    public async Task LocalTimeOfAFileZoneOutsideTheUtcRange_IsARangeError(
+    public async Task ImportAsync_LocalTimeOfAFileZoneOutsideTheUtcRange_IsARangeError(
         int hours,
         string text,
         bool withOffset
@@ -580,13 +580,13 @@ public sealed partial class TimeTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task LateInstantBeyondTheRangeOfTheFileZone_IsARangeErrorOnExport(
+    public async Task ExportAsync_LateInstantBeyondTheRangeOfTheFileZone_IsARangeErrorOnExport(
         TabularType type
     )
     {
         // Act
         var (report, _) = await Export.ExportAsync(
-            new[] { new Value<DateTime>(1, s_lastUtcHour) },
+            [new Value<DateTime>(1, s_lastUtcHour)],
             Map<DateTime>(c => c.FileTimeZone(FixedZone(5))),
             type,
             Token);
@@ -597,7 +597,7 @@ public sealed partial class TimeTests
 
     [Theory]
     [MemberData(nameof(Types), MemberType = typeof(TestFiles))]
-    public async Task EarlyInstantBeyondTheRangeOfTheFileZone_IsARangeErrorOnExport(
+    public async Task ExportAsync_EarlyInstantBeyondTheRangeOfTheFileZone_IsARangeErrorOnExport(
         TabularType type
     )
     {
@@ -613,7 +613,7 @@ public sealed partial class TimeTests
 
         // Act
         var (report, _) = await Export.ExportAsync(
-            new[] { new Value<DateTime>(1, first) },
+            [new Value<DateTime>(1, first)],
             Map<DateTime>(c => c.FileTimeZone(FixedZone(-5))),
             type,
             Token);
@@ -623,11 +623,11 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task LateOffsetBeyondTheRangeOfTheFileZone_IsARangeErrorOnCsvExport()
+    public async Task ExportAsync_LateOffsetBeyondTheRangeOfTheFileZone_IsARangeErrorOnCsvExport()
     {
         // Act
         var (report, _) = await Export.ExportAsync(
-            new[] { new Value<DateTimeOffset>(1, new DateTimeOffset(s_lastUtcHour)) },
+            [new Value<DateTimeOffset>(1, new DateTimeOffset(s_lastUtcHour))],
             Map<DateTimeOffset>(c => c.FileTimeZone(FixedZone(5))),
             TabularType.Csv,
             Token);
@@ -645,12 +645,12 @@ public sealed partial class TimeTests
         $"Fixed{hours}");
 
     [Fact]
-    public async Task UtcExcelColumnWithFileZone_KeepsTheInstant()
+    public async Task ExportAsync_UtcExcelColumnWithFileZone_KeepsTheInstant()
     {
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await Export.ExportAsync(
-            new[] { new Value<DateTime>(1, s_utcNoon) },
+            [new Value<DateTime>(1, s_utcNoon)],
             BerlinUtcColumn,
             TabularType.Excel,
             Token);
@@ -663,11 +663,11 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UtcExcelColumnWithFileZone_RejectsALocalValue()
+    public async Task ExportAsync_UtcExcelColumnWithFileZone_RejectsALocalValue()
     {
         // Act
         var (report, _) = await Export.ExportAsync(
-            new[] { new Value<DateTime>(1, s_utcNoon.ToLocalTime()) },
+            [new Value<DateTime>(1, s_utcNoon.ToLocalTime())],
             BerlinUtcColumn,
             TabularType.Excel,
             Token);
@@ -677,7 +677,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UtcExcelColumnWithFileZone_WritesLocalTimeIntoCsv()
+    public async Task ExportAsync_UtcExcelColumnWithFileZone_WritesLocalTimeIntoCsv()
     {
         // Act
         var (_, text) = await ExportTextAsync(s_utcNoon, BerlinUtcColumn);
@@ -687,7 +687,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task FormatPath_AppliesTheRounding()
+    public async Task ImportAsync_FormatPath_AppliesTheRounding()
     {
         // Arrange
         var time = Map<TimeOnly>(c => c
@@ -702,7 +702,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task CulturePath_AppliesTheRounding()
+    public async Task ImportAsync_CulturePath_AppliesTheRounding()
     {
         // Arrange
         var dateTime = Map<DateTime>(c => c.Rounding(TimeSpan.FromSeconds(2)));
@@ -715,7 +715,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task OffsetExportWithFileZone_UsesTheFieldFormat()
+    public async Task ExportAsync_OffsetExportWithFileZone_UsesTheFieldFormat()
     {
         // Arrange
         var map = Map<DateTimeOffset>(c => c
@@ -739,15 +739,14 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task UtcExportWithFormatWithoutZone_IsAnError()
+    public async Task ExportAsync_UtcExportWithFormatWithoutZone_IsAnError()
     {
         // Arrange
         var map = Map<DateTime>(c => c.Format("yyyy-MM-dd HH:mm"));
 
         // Act
         var (report, file) = await CsvInstance.ExportAsync(
-            new[]
-            {
+            [
                 new Value<DateTime>(
                     1,
                     new DateTime(
@@ -758,7 +757,7 @@ public sealed partial class TimeTests
                         30,
                         0,
                         DateTimeKind.Utc)),
-            },
+            ],
             map,
             Token);
 
@@ -768,7 +767,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public void TimeOfDayStep_MustDivideADay()
+    public void Build_TimeOfDayRoundingStep_MustDivideADay()
     {
         // Act
         var exception = Record.Exception(() => Map<TimeOnly>(c => c.Rounding(TimeSpan.FromHours(7))));
@@ -778,7 +777,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task NativeDateTimeWithFileZone_IsCheckedOnTheUtcAxisOfTheImport()
+    public async Task ExportAsync_NativeDateTimeWithFileZone_IsCheckedOnTheUtcAxisOfTheImport()
     {
         // Arrange
         var map = Map<DateTime>(c => c
@@ -797,7 +796,7 @@ public sealed partial class TimeTests
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         // WHY: A refused export returns no file; the empty input then reads nothing, and the status shows the cause.
-        var (export, file) = await ExcelInstance.ExportAsync(new[] { new Value<DateTime>(1, utc) }, map, Token);
+        var (export, file) = await ExcelInstance.ExportAsync([new Value<DateTime>(1, utc)], map, Token);
         var report = await ExcelInstance.ImportAsync(file ?? new MemoryStream(), map, Token);
 
         // Assert
@@ -809,7 +808,7 @@ public sealed partial class TimeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ZonelessDateTimeWithFileZone_IsRoundedOnTheUtcAxisOnExport(
+    public async Task ExportAsync_ZonelessDateTimeWithFileZone_IsRoundedOnTheUtcAxisOnExport(
         bool excel
     )
     {
@@ -824,7 +823,7 @@ public sealed partial class TimeTests
 
         // Act
         var (_, file) = await Export.ExportAsync(
-            new[] { new Value<DateTime>(1, local) },
+            [new Value<DateTime>(1, local)],
             map,
             excel
                 ? TabularType.Excel
@@ -846,7 +845,7 @@ public sealed partial class TimeTests
     }
 
     [Fact]
-    public async Task ZonelessDateTimeWithFileZone_ReadsBackAsTheSameInstant()
+    public async Task ExportAsync_ZonelessDateTimeWithFileZone_ReadsBackAsTheSameInstant()
     {
         // Arrange
         var map = Map<DateTime>(c => c
@@ -856,7 +855,7 @@ public sealed partial class TimeTests
         // Act
         // WHY: The round trip of the own output is the checked contract, so export and reimport form one action.
         var (_, file) = await ExcelInstance.ExportAsync(
-            new[] { new Value<DateTime>(1, new DateTime(2024, 4, 1, 14, 0, 0)) },
+            [new Value<DateTime>(1, new DateTime(2024, 4, 1, 14, 0, 0))],
             map,
             Token);
 

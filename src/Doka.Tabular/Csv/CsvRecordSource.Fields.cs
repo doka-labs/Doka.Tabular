@@ -2,6 +2,9 @@ namespace Doka.Tabular.Csv;
 
 internal sealed partial class CsvRecordSource
 {
+    // WHY: ValueTask; reads complete synchronously per record. FormatImportBenchmarks csv-medium (100,000 rows)
+    // allocated 80,797 KB with Task vs 25,308 KB with ValueTask on this path (2026-12-10, BenchmarkDotNet 0.15.8
+    // ShortRun, .NET 10.0.16).
     private async ValueTask<RecordReadResult> ReadFieldsAsync(
         long recordLine,
         CancellationToken cancellationToken
@@ -73,10 +76,7 @@ internal sealed partial class CsvRecordSource
             .ConfigureAwait(false);
 
         return RecordReadResult.Broken(
-            SyntaxError(
-                fieldLine,
-                _cells.Count - 1,
-                "Characters follow the closing quote of a field."));
+            SyntaxError(fieldLine, _cells.Count - 1, "Characters follow the closing quote of a field."));
     }
 
     /// <summary>Reads the text up to the closing quote; a result is returned only when the field cannot be read.</summary>
@@ -98,10 +98,7 @@ internal sealed partial class CsvRecordSource
 
                 return _settings.AllowLineBreaksInFields
                     ? RecordReadResult.FatalError(
-                        SyntaxError(
-                            fieldLine,
-                            column,
-                            "A quoted field is not closed before the end of the input."))
+                        SyntaxError(fieldLine, column, "A quoted field is not closed before the end of the input."))
                     : RecordReadResult.Broken(SyntaxError(fieldLine, column, "A quoted field is not closed."));
             }
 
@@ -153,10 +150,7 @@ internal sealed partial class CsvRecordSource
                 .ConfigureAwait(false);
 
             return RecordReadResult.Broken(
-                SyntaxError(
-                    recordLine,
-                    column,
-                    "A line break inside a quoted field is not allowed."));
+                SyntaxError(recordLine, column, "A line break inside a quoted field is not allowed."));
         }
 
         Append([character], start);
@@ -228,10 +222,7 @@ internal sealed partial class CsvRecordSource
                 .ConfigureAwait(false);
 
             return RecordReadResult.Broken(
-                SyntaxError(
-                    fieldLine,
-                    _cells.Count,
-                    "A quote appears inside an unquoted field."));
+                SyntaxError(fieldLine, _cells.Count, "A quote appears inside an unquoted field."));
         }
     }
 }

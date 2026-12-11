@@ -160,35 +160,38 @@ internal sealed partial class ExportRun
             return;
         }
 
-        await using var view = await buffer
+        var view = await buffer
             .CompleteAsync(_cancellationToken)
             .ConfigureAwait(false);
 
-        var hash = Sha256Hash.FromBytes(
-            await SHA256
-                .HashDataAsync(view, _cancellationToken)
-                .ConfigureAwait(false));
-
-        view.Position = 0;
-        var request = new TabularFileWriteRequest(
-            _journal?.ExportId ?? Guid.NewGuid(),
-            target.FileName,
-            _contentType,
-            view.Length,
-            hash);
-
-        if (_journal is not null
-            && !await TryMarkStoringAsync(_journal)
-                .ConfigureAwait(false))
+        await using (view.ConfigureAwait(false))
         {
-            return;
-        }
+            var hash = Sha256Hash.FromBytes(
+                await SHA256
+                    .HashDataAsync(view, _cancellationToken)
+                    .ConfigureAwait(false));
 
-        if (await StoreAsync(target.Store, request, view)
-                .ConfigureAwait(false) is { } stored)
-        {
-            await MarkReadyAsync(stored)
-                .ConfigureAwait(false);
+            view.Position = 0;
+            var request = new TabularFileWriteRequest(
+                _journal?.ExportId ?? Guid.NewGuid(),
+                target.FileName,
+                _contentType,
+                view.Length,
+                hash);
+
+            if (_journal is not null
+                && !await TryMarkStoringAsync(_journal)
+                    .ConfigureAwait(false))
+            {
+                return;
+            }
+
+            if (await StoreAsync(target.Store, request, view)
+                    .ConfigureAwait(false) is { } stored)
+            {
+                await MarkReadyAsync(stored)
+                    .ConfigureAwait(false);
+            }
         }
     }
 

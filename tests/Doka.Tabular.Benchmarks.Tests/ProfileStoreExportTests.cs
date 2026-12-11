@@ -5,7 +5,7 @@ public sealed class ProfileStoreExportTests
 {
     [Theory]
     [MemberData(nameof(ProfileRuns.Stores), MemberType = typeof(ProfileRuns))]
-    public async Task StoreExport_StoresOneFileThatReadsBack(
+    public async Task ExportToStoreAsync_StoreExport_StoresOneFileThatReadsBack(
         string id
     )
     {

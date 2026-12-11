@@ -249,8 +249,7 @@ internal static class ExportChecks
         bool excel
     )
     {
-        if (excel
-            && result is { Report.Status: ReportStatus.Succeeded, File: { } file })
+        if (excel && result is { Report.Status: ReportStatus.Succeeded, File: { } file })
         {
             Assert.Empty(TestFiles.WorkbookProblems(file));
             file.Position = 0;
@@ -288,8 +287,7 @@ internal static class ExportChecks
         bool excel
     )
     {
-        if (excel
-            && report.Status == ReportStatus.Succeeded)
+        if (excel && report.Status == ReportStatus.Succeeded)
         {
             using var file = File.OpenRead(path);
             Assert.Empty(TestFiles.WorkbookProblems(file));

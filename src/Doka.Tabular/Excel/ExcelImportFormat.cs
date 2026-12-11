@@ -23,6 +23,16 @@ internal sealed class ExcelImportFormat : IImportFormat
 
     public bool NeedsSeekableInput => true;
 
+    // WHY: A package reads its parts at their places in the ZIP archive, so the read position tells nothing about the
+    // records read.
+    public bool ReadsInOrder => false;
+
+    public IImportFormat ForSecondPass(
+        IRecordSource first
+    ) => this;
+
+    // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
+    // Task vs 25,308 KB with ValueTask for this contract (2026-12-10, BenchmarkDotNet 0.15.8 ShortRun, .NET 10.0.16).
     public async ValueTask<(IRecordSource? Source, TabularError? Error, IAsyncDisposable? Owned)> OpenAsync(
         PreparedInput input,
         ConversionContext context,
@@ -59,7 +69,7 @@ internal sealed class ExcelImportFormat : IImportFormat
         }
 
         context.Uses1904DateSystem = package.Uses1904DateSystem;
-        var source = new ExcelSheetSource(package, sheet, _settings);
+        var source = new ExcelSheetSource(package, sheet, _settings, rereads: false);
 
         return (source, null, new CombinedDisposable(source, package));
     }
@@ -85,11 +95,12 @@ internal sealed class ExcelImportFormat : IImportFormat
             var found = package.Sheets.FirstOrDefault(sheet => sheet.Name == name);
 
             return found is null
-                ? (null, TabularError.Create(
-                    TabularErrorCodes.Schema.MissingSheet,
-                    TabularErrorKind.Data,
-                    $"The sheet {name} does not exist; the workbook contains: {names}.",
-                    new TabularErrorLocation { SheetName = name }))
+                ? (null,
+                    TabularError.Create(
+                        TabularErrorCodes.Schema.MissingSheet,
+                        TabularErrorKind.Data,
+                        $"The sheet {name} does not exist; the workbook contains: {names}.",
+                        new TabularErrorLocation { SheetName = name }))
                 : (found, null);
         }
 

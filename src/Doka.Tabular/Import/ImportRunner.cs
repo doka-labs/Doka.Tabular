@@ -1,33 +1,5 @@
 namespace Doka.Tabular;
 
-/// <summary>Input of an import: a caller-owned stream or a local path opened by the library.</summary>
-internal sealed record ImportInput(
-    Stream? Stream,
-    string? Path
-)
-{
-    /// <summary>
-    /// The configuration error of a stream that cannot be read; it is known before the input, a journal, or the
-    /// target is touched.
-    /// </summary>
-    public TabularError? Problem => Stream is { CanRead: false }
-        ? TabularError.Configuration("The input stream is not readable.")
-        : null;
-}
-
-/// <summary>Format-specific part of a single-table import.</summary>
-internal interface IImportFormat
-{
-    bool NeedsSeekableInput { get; }
-
-    /// <summary>Checks the content signature and creates the record source; returns an error before the first data row.</summary>
-    ValueTask<(IRecordSource? Source, TabularError? Error, IAsyncDisposable? Owned)> OpenAsync(
-        PreparedInput input,
-        ConversionContext context,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>Entry point of a single-table import.</summary>
 internal static class ImportRunner
 {

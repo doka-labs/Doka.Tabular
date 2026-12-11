@@ -4,11 +4,11 @@ namespace Doka.Tabular.Csv.Tests;
 public sealed partial class CsvTargetTests
 {
     [Fact]
-    public async Task ForbiddenFinalFlush_IsAFailedReport()
+    public async Task ExportAsync_ForbiddenFinalFlush_IsAFailedReport()
     {
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             new ForbiddenFlushStream(),
             Token);
@@ -18,7 +18,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task InvalidTemporaryDirectory_IsAFailedReportWithoutFile()
+    public async Task ExportAsync_InvalidTemporaryDirectory_IsAFailedReportWithoutFile()
     {
         // Arrange
         var format = new CsvFormat(
@@ -29,7 +29,7 @@ public sealed partial class CsvTargetTests
             });
 
         // Act
-        var (report, file) = await format.ExportAsync(new[] { new Name("Ada") }, s_map, Token);
+        var (report, file) = await format.ExportAsync([new Name("Ada")], s_map, Token);
 
         // Assert
         Assert.Equal((ReportStatus.Failed, null), (report.Status, file));
@@ -38,7 +38,7 @@ public sealed partial class CsvTargetTests
     [Theory]
     [InlineData("bad\0.csv")]
     [InlineData("")]
-    public async Task InvalidOrEmptyPath_IsAConfigurationReportOfTheImport(
+    public async Task ImportAsync_InvalidOrEmptyPath_IsAConfigurationReportOfTheImport(
         string path
     )
     {
@@ -55,7 +55,7 @@ public sealed partial class CsvTargetTests
     [Theory]
     [InlineData("bad\0.csv")]
     [InlineData("")]
-    public async Task InvalidOrEmptyPath_IsAConfigurationReportOfTheExport(
+    public async Task ExportAsync_InvalidOrEmptyPath_IsAConfigurationReportOfTheExport(
         string path
     )
     {
@@ -63,14 +63,14 @@ public sealed partial class CsvTargetTests
         var format = new CsvFormat(new CsvFormatOptions());
 
         // Act
-        var report = await format.ExportAsync(new[] { new Name("Ada") }, s_map, path, Token);
+        var report = await format.ExportAsync([new Name("Ada")], s_map, path, Token);
 
         // Assert
         Assert.Equal((ReportStatus.Failed, TabularErrorKind.Configuration), (report.Status, report.FatalError?.Kind));
     }
 
     [Fact]
-    public async Task NullPathOfTheImport_StaysAnArgumentError()
+    public async Task ImportAsync_NullPathOfTheImport_StaysAnArgumentError()
     {
         // Arrange
         var format = new CsvFormat(new CsvFormatOptions());
@@ -83,14 +83,14 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task NullPathOfTheExport_StaysAnArgumentError()
+    public async Task ExportAsync_NullPathOfTheExport_StaysAnArgumentError()
     {
         // Arrange
         var format = new CsvFormat(new CsvFormatOptions());
 
         // Act
         var exception = await Record.ExceptionAsync(() => format.ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             (string)null!,
             Token));
@@ -100,7 +100,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task KnownConfigurationError_CreatesNoTemporaryFile()
+    public async Task ExportAsync_KnownConfigurationError_CreatesNoTemporaryFile()
     {
         // Arrange
         // WHY: A missing directory makes every attempt to create the temporary file fail with its own error.
@@ -108,7 +108,7 @@ public sealed partial class CsvTargetTests
 
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             path,
             new CsvExportOptions { ColumnKeys = [ColumnKey.Create("missing")] },
@@ -122,7 +122,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task ReadOnlyTargetStream_IsAConfigurationErrorBeforeTheSourceIsRead()
+    public async Task ExportAsync_ReadOnlyTargetStream_IsAConfigurationErrorBeforeTheSourceIsRead()
     {
         // Arrange
         var read = false;
@@ -152,7 +152,7 @@ public sealed partial class CsvTargetTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task CancellationDuringTheFirstEnumeration_WritesNoByteToTheStream(
+    public async Task ExportAsync_CancellationDuringTheFirstEnumeration_WritesNoByteToTheStream(
         bool bom
     )
     {
@@ -193,13 +193,13 @@ public sealed partial class CsvTargetTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task UnrequestedCancellationOfTheTarget_IsAFailedReport(
+    public async Task ExportAsync_UnrequestedCancellationOfTheTarget_IsAFailedReport(
         bool atFlush
     )
     {
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ExportAsync(
-            new[] { new Name("Ada") },
+            [new Name("Ada")],
             s_map,
             new CancelingTargetStream(atFlush),
             Token);
@@ -209,7 +209,7 @@ public sealed partial class CsvTargetTests
     }
 
     [Fact]
-    public async Task UnrequestedCancellationOfTheInput_IsAFailedReport()
+    public async Task ImportAsync_UnrequestedCancellationOfTheInput_IsAFailedReport()
     {
         // Act
         var report = await new CsvFormat(new CsvFormatOptions()).ImportAsync(new CancelingInputStream(), s_map, Token);

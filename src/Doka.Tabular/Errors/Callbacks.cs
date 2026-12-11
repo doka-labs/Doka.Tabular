@@ -9,7 +9,7 @@ internal static class Callbacks
     /// </summary>
     public static bool Failed(
         Exception exception,
-        CancellationToken callCancellation
+        CancellationToken callCancellationToken
     ) => exception is not OutOfMemoryException
-        && !(exception is OperationCanceledException && callCancellation.IsCancellationRequested);
+        && !(exception is OperationCanceledException && callCancellationToken.IsCancellationRequested);
 }

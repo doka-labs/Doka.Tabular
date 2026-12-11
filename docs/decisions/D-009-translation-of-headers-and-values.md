@@ -1,7 +1,7 @@
 ---
 id: D-009
 status: implemented
-date: 2026-11-21
+date: 2026-12-10
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -42,6 +42,10 @@ free of application state and makes missing texts visible.
 ### Consequences
 
 - Good, because only keys of selected fields and occurring values are needed.
+- Good, because a call without translations treats every configured key like
+  a key missing from the dictionary: the export and the header-name import
+  follow `MissingTranslation`, so fixed texts are written only when the call
+  chooses `UseFixedText`.
 - Good, because headers for header-name import are formed exactly as on
   export.
 - Bad, because translated value collisions are reported only for the call that
@@ -52,6 +56,10 @@ free of application state and makes missing texts visible.
 - Performed 2026-11-17: the behavior tests cover translated headers and values
   in CSV and Excel, missing keys before writing and at the row, the fixed-text
   fallback, collisions, and import of translated and fixed texts.
+- Performed 2026-12-10: the behavior tests cover keys of headers, header
+  prefixes, enums, flags, export aliases, Boolean texts, and null texts that a
+  call cannot resolve, with and without a dictionary, in CSV and Excel, for
+  `Error` and `UseFixedText`, on export and import.
 
 ## Pros and Cons of the Options
 
@@ -71,7 +79,11 @@ free of application state and makes missing texts visible.
 ## More Information
 
 `tabular.translation.missing` has kind Configuration. A translated boolean or
-enum is a text cell in Excel.
+enum is a text cell in Excel; a Boolean column with translation keys is a text
+cell also when its key falls back to the fixed text. Value imports accept the
+fixed texts and the translations that the call has, so an unresolved value key
+is no import error; header keys of the header-name import follow
+`MissingTranslation` like the export.
 
 ### Re-evaluation Triggers
 
@@ -83,12 +95,17 @@ enum is a text cell in Excel.
 - 2026-11-17: Decision recorded with status proposed.
 - 2026-11-21: Status changed from proposed to accepted.
 - 2026-11-21: Status changed from accepted to implemented.
+- 2026-12-10: Consequences, confirmation, and more information extended: a
+  configured key in a call without translations follows `MissingTranslation`
+  like a key missing from a passed dictionary, instead of falling back to the
+  fixed text silently.
 
 ### Implementation References
 
-- [HeaderText in
-  ImportSettings.cs](../../src/Doka.Tabular/Import/ImportSettings.cs)
+- [HeaderText.cs](../../src/Doka.Tabular/Import/HeaderText.cs)
+- [Translations.cs](../../src/Doka.Tabular/Conversion/Translations.cs)
 - [BehaviorTests.cs](../../tests/Doka.Tabular.Tests/BehaviorTests.cs)
+- [UnresolvedTranslationTests.cs](../../tests/Doka.Tabular.Tests/UnresolvedTranslationTests.cs)
 
 ### Sources
 

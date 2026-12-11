@@ -301,13 +301,19 @@ public sealed partial class ExcelFormat
         var defaults = _options.Export ?? new ExcelExportOptions();
         var errors = new ErrorCollector(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails);
         using var scope = _runtime.Scope("export", "excel", "workbook");
-        var configuration = new List<TabularError>(_runtime.Problems);
+        List<TabularError> configuration = [.. _runtime.Problems];
         if (ErrorCollector.LimitProblem(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails) is { } limitProblem)
         {
             configuration.Add(limitProblem);
         }
 
         CheckWorkbookExport(definition, target, configuration);
+        var missingTranslation = workbook.MissingTranslation ?? defaults.MissingTranslation;
+        if (DefinedEnum.Problem(missingTranslation, nameof(workbook.MissingTranslation)) is { } translationProblem)
+        {
+            configuration.Add(TabularError.Configuration(translationProblem));
+        }
+
         var tables = new ExcelTableNames();
         var sheets = definition
             .Sheets
@@ -322,17 +328,20 @@ public sealed partial class ExcelFormat
             errors.AddFatal(error);
         }
 
+        var reporter = workbook.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
         return await ExportRunner
             .RunAsync(
                 target,
                 configuration.Count > 0
                     ? ExportRunner.NothingProduced
-                    : (stream, token) => ProduceWorkbookAsync(sheets, errors, stream, token),
+                    : (stream, token) => ProduceWorkbookAsync(sheets, errors, reporter, stream, token),
                 errors,
                 scope,
                 _runtime.Limits,
-                "excel",
-                TabularType.Excel.ContentType,
+                new ExportOutput("excel", TabularType.Excel.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
     }
@@ -367,35 +376,40 @@ public sealed partial class ExcelFormat
     private static async Task<ProduceResult> ProduceWorkbookAsync(
         List<PreparedExportSheet?> sheets,
         ErrorCollector errors,
+        ProgressReporter? reporter,
         Stream stream,
         CancellationToken cancellationToken
     )
     {
-        await using var writer = new ExcelWorkbookWriter(stream);
-        long read = 0;
-        long written = 0;
+        var writer = new ExcelWorkbookWriter(stream);
 
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var sheetIndex = 0; sheetIndex < sheets.Count; sheetIndex++)
+        await using (writer.ConfigureAwait(false))
         {
-            var sheet = sheets[sheetIndex];
-            var outcome = await sheet!
-                .WriteAsync(writer, errors, cancellationToken)
+            long read = 0;
+            long written = 0;
+
+            // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
+            // ReSharper disable once ForCanBeConvertedToForeach
+            for (var sheetIndex = 0; sheetIndex < sheets.Count; sheetIndex++)
+            {
+                var sheet = sheets[sheetIndex];
+                var outcome = await sheet!
+                    .WriteAsync(writer, errors, reporter, cancellationToken)
+                    .ConfigureAwait(false);
+
+                read += outcome.RowsRead;
+                written += outcome.RowsWritten;
+                if (!outcome.Success)
+                {
+                    return new ProduceResult(false, outcome.Canceled, read, written);
+                }
+            }
+
+            await writer
+                .CompleteAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            read += outcome.RowsRead;
-            written += outcome.RowsWritten;
-            if (!outcome.Success)
-            {
-                return new ProduceResult(false, outcome.Canceled, read, written);
-            }
+            return new ProduceResult(true, false, read, written);
         }
-
-        await writer
-            .CompleteAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        return new ProduceResult(true, false, read, written);
     }
 }

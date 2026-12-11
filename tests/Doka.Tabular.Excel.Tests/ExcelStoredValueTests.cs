@@ -31,7 +31,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task Date1904_IsKeptWhenAnExtensionRepeatsWorkbookPr()
+    public async Task ImportAsync_Date1904_IsKeptWhenAnExtensionRepeatsWorkbookPr()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -64,7 +64,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task EmptyValueElement_IsAStoredEmptyValueNotAMissingResult()
+    public async Task ImportAsync_EmptyValueElement_IsAStoredEmptyValueNotAMissingResult()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -89,7 +89,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task EmptyStoredFormulaResult_IsAnEmptyValueOfEveryCellType()
+    public async Task ImportAsync_EmptyStoredFormulaResult_IsAnEmptyValueOfEveryCellType()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -109,7 +109,7 @@ public sealed class ExcelStoredValueTests
     [InlineData("")]
     [InlineData(" t=\"b\"")]
     [InlineData(" t=\"d\"")]
-    public async Task RowWithOnlyAFormulaWithAnEmptyResult_IsADataRow(
+    public async Task ImportAsync_RowWithOnlyAFormulaWithAnEmptyResult_IsADataRow(
         string type
     )
     {
@@ -130,7 +130,7 @@ public sealed class ExcelStoredValueTests
     [InlineData("")]
     [InlineData(" t=\"b\"")]
     [InlineData(" t=\"d\"")]
-    public async Task RowWithOnlyAFormulaWithAnEmptyResult_IsRejectedByAFieldThatRejectsFormulas(
+    public async Task ImportAsync_RowWithOnlyAFormulaWithAnEmptyResult_IsRejectedByAFieldThatRejectsFormulas(
         string type
     )
     {
@@ -158,7 +158,7 @@ public sealed class ExcelStoredValueTests
         """);
 
     [Fact]
-    public async Task FormulaWithoutStoredResult_StaysAnErrorOfEveryCellType()
+    public async Task ImportAsync_FormulaWithoutStoredResult_StaysAnErrorOfEveryCellType()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -184,7 +184,7 @@ public sealed class ExcelStoredValueTests
     [InlineData("_x0064_._x006D_.", true)]
     [InlineData("0.00", false)]
     [InlineData("_x0030_.00", false)]
-    public async Task EscapedNumberFormatCode_IsReadAsTheFormatItEncodes(
+    public async Task ImportAsync_EscapedNumberFormatCode_IsReadAsTheFormatItEncodes(
         string code,
         bool date
     )
@@ -217,17 +217,13 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task LiteralEscapeTextInAnExportedNumberFormat_IsEscaped()
+    public async Task ExportAsync_LiteralEscapeTextInAnExportedNumberFormat_IsEscaped()
     {
         // Arrange
         var file = new MemoryStream();
 
         // Act
-        var report = await s_format.ExportAsync(
-            new[] { new FormulaValues(7, null, null, null) },
-            s_escapedFormat,
-            file,
-            Token);
+        var report = await s_format.ExportAsync([new FormulaValues(7, null, null, null)], s_escapedFormat, file, Token);
 
         // Assert
         Assert.Equal(ReportStatus.Succeeded, report.Status);
@@ -241,7 +237,7 @@ public sealed class ExcelStoredValueTests
     [Theory]
     [InlineData(null, "yyyy-mm-dd")]
     [InlineData("dd.mm.yyyy", "dd.mm.yyyy")]
-    public async Task DateOnly_IsADateSerialInItsFormatOrTheIsoDefaultThatReadsBack(
+    public async Task ExportAsync_DateOnly_IsADateSerialInItsFormatOrTheIsoDefaultThatReadsBack(
         string? numberFormat,
         string written
     )
@@ -265,7 +261,7 @@ public sealed class ExcelStoredValueTests
 
         // Act
         // WHY: The stored serial must read back to the date, so export and reimport form one action.
-        var report = await s_format.ExportAsync(new[] { new OneDate(new DateOnly(2024, 4, 1)) }, map, file, Token);
+        var report = await s_format.ExportAsync([new OneDate(new DateOnly(2024, 4, 1))], map, file, Token);
         file.Position = 0;
         var back = await s_format.ImportAsync(file, map, Partial, Token);
 
@@ -283,7 +279,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task DateOnly_WithANumberFormatWithoutADate_IsAFieldError()
+    public async Task ExportAsync_DateOnlyWithANumberFormatWithoutADate_IsAFieldError()
     {
         // Arrange
         var map = TabularMap
@@ -293,7 +289,7 @@ public sealed class ExcelStoredValueTests
 
         // Act
         var report = await s_format.ExportAsync(
-            new[] { new OneDate(new DateOnly(2024, 4, 1)) },
+            [new OneDate(new DateOnly(2024, 4, 1))],
             map,
             new MemoryStream(),
             Token);
@@ -307,14 +303,14 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task LiteralEscapeTextInAnExportedNumberFormat_ReadsBack()
+    public async Task ExportAsync_LiteralEscapeTextInAnExportedNumberFormat_ReadsBack()
     {
         // Arrange
         var file = new MemoryStream();
 
         // Act
         // WHY: The reimport of the export is the checked contract, so both form one action.
-        await s_format.ExportAsync(new[] { new FormulaValues(7, null, null, null) }, s_escapedFormat, file, Token);
+        await s_format.ExportAsync([new FormulaValues(7, null, null, null)], s_escapedFormat, file, Token);
         file.Position = 0;
         var report = await s_format.ImportAsync(file, s_escapedFormat, Partial, Token);
 
@@ -335,7 +331,7 @@ public sealed class ExcelStoredValueTests
         .Build();
 
     [Fact]
-    public async Task IsoDateCellsWithAZone_AreInstantsInAUtcColumn()
+    public async Task ImportAsync_IsoDateCellsWithAZone_AreInstantsInAUtcColumn()
     {
         // Arrange
         var utc = TabularMap
@@ -383,7 +379,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task IsoDateCellWithAZone_InAColumnWithoutUtc_IsAnInvalidFormat()
+    public async Task ImportAsync_IsoDateCellWithAZoneInAColumnWithoutUtc_IsAnInvalidFormat()
     {
         // Arrange
         var zoneless = TabularMap
@@ -415,7 +411,7 @@ public sealed class ExcelStoredValueTests
         """);
 
     [Fact]
-    public async Task IsoDateCellWithAZoneBeyondTheLastDate_IsARangeErrorOfTheField()
+    public async Task ImportAsync_IsoDateCellWithAZoneBeyondTheLastDate_IsARangeErrorOfTheField()
     {
         // Arrange
         var workbook = RawWorkbook.Create("""<row r="1"><c r="A1" t="d"><v>9999-12-31T23:30-02:00</v></c></row>""");
@@ -435,7 +431,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task IsoDateCellWithAZoneBeforeTheFirstDate_IsARangeErrorOfTheField()
+    public async Task ImportAsync_IsoDateCellWithAZoneBeforeTheFirstDate_IsARangeErrorOfTheField()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -466,7 +462,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task IsoDateCellWithAZone_WhoseLocalDateLiesBeforeTheFirstDate_IsReadAsItsInstant()
+    public async Task ImportAsync_IsoDateCellWithAZoneWhoseLocalDateLiesBeforeTheFirstDate_IsReadAsItsInstant()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -500,7 +496,7 @@ public sealed class ExcelStoredValueTests
     [InlineData("1899-12-29T23:00-02:00", true)]
     [InlineData("1899-12-30T10:00Z", false)]
     [InlineData("1899-12-30T23:00-02:00", false)]
-    public async Task IsoDateCellWithAZoneOnTheTimeOnlyDate_IsAnInstantAndNoTimeOfDay(
+    public async Task ImportAsync_IsoDateCellWithAZoneOnTheTimeOnlyDate_IsAnInstantAndNoTimeOfDay(
         string text,
         bool date1904
     )
@@ -530,7 +526,7 @@ public sealed class ExcelStoredValueTests
     [Theory]
     [InlineData("2")]
     [InlineData("garbage")]
-    public async Task BooleanCellWithAnotherValue_IsASyntaxError(
+    public async Task ImportAsync_BooleanCellWithAnotherValue_IsASyntaxError(
         string value
     )
     {
@@ -550,7 +546,7 @@ public sealed class ExcelStoredValueTests
     }
 
     [Fact]
-    public async Task IsoDateCells_ReadLikeTheSerialNumbersOfATransitionalWorkbook()
+    public async Task ImportAsync_IsoDateCells_ReadLikeTheSerialNumbersOfATransitionalWorkbook()
     {
         // Arrange
         var workbook = RawWorkbook.Create(
@@ -604,7 +600,7 @@ public sealed class ExcelStoredValueTests
     [InlineData("2024-04-01T08:30:00+24:00")]
     [InlineData("P1Y")]
     [InlineData("25:00:00")]
-    public async Task InvalidIsoDateCell_IsASyntaxErrorAndNotADamagedContainer(
+    public async Task ImportAsync_InvalidIsoDateCell_IsASyntaxErrorAndNotADamagedContainer(
         string text
     )
     {
@@ -630,9 +626,7 @@ public sealed class ExcelStoredValueTests
     );
 
     [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-    private sealed record OneDate(
-        DateOnly? Value
-    );
+    private sealed record OneDate(DateOnly? Value);
 
     private sealed record FormulaValues(
         int Id,

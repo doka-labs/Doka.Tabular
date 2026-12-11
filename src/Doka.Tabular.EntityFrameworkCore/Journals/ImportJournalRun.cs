@@ -113,6 +113,12 @@ internal sealed partial class ImportJournalRun : IImportEvidence
             yield return TabularError.Configuration("CompletionTimeout must be positive and at most 49 days.");
         }
 
+        var duplicates = _binding.Options.DuplicateBehavior;
+        if (DefinedEnum.Problem(duplicates, nameof(TabularImportLogOptions.DuplicateBehavior)) is { } duplicateProblem)
+        {
+            yield return TabularError.Configuration(duplicateProblem);
+        }
+
         if (JournalModel.Find(context, JournalModel.ImportLog(Name)) is null
             || JournalModel.Find(context, JournalModel.ImportClaim(Name)) is null)
         {
@@ -142,7 +148,7 @@ internal sealed partial class ImportJournalRun : IImportEvidence
             return [];
         }
 
-        var errors = new List<TabularError>();
+        List<TabularError> errors = [];
         var saved = false;
         try
         {
