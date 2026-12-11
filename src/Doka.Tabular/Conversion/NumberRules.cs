@@ -20,7 +20,7 @@ internal static partial class NumberRules
         where TValue : struct, IFormattable
     {
         if (settings.ExportFormat is { } exportFormat
-            && !CanFormat<TValue>(exportFormat))
+            && (!CanFormat<TValue>(exportFormat) || (isFloating && IsHexSpecifier(exportFormat))))
         {
             yield return $"The export format {exportFormat} is no valid .NET format of {typeof(TValue).Name}.";
         }
@@ -41,6 +41,18 @@ internal static partial class NumberRules
             yield return "Only floating-point fields have NaN and infinity; NonFiniteValues has no effect here.";
         }
     }
+
+    // WHY: .NET 11 writes binary floating point values in hexadecimal with the specifier X, which .NET 10 rejects as
+    // a format. The number parser of a culture does not read that text back, so every export would fail with a
+    // precision loss; the specifier stays an invalid export format on every target framework.
+    // https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/libraries#floating-point-hex-formatting-and-parsing
+    private static bool IsHexSpecifier(
+        string format
+    ) => format.Length > 0
+        && format[0] is 'X' or 'x'
+        && !format
+            .AsSpan(1)
+            .ContainsAnyExceptInRange('0', '9');
 
     private static bool CanFormat<TValue>(
         string format

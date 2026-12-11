@@ -226,7 +226,10 @@ public static class NestedMapsSample
                 && file is not null)
             {
                 using var reader = new StreamReader(file, leaveOpen: true);
-                await output.WriteLineAsync(await reader.ReadLineAsync(cancellationToken));
+                await output.WriteLineAsync(
+                    (await reader.ReadLineAsync(cancellationToken)).AsMemory(),
+                    cancellationToken);
+
                 file.Position = 0;
             }
 
@@ -245,7 +248,9 @@ public static class NestedMapsSample
 
             var same = reimport.Items!.SequenceEqual(Orders);
             await output.WriteLineAsync(
-                $"{type} {(translations is null ? "fixed texts" : "English")}: export {report.Status}, reimport {reimport.Status}, equal {same}");
+                $"{type} {(translations is null ? "fixed texts" : "English")}: export {report.Status}, reimport {reimport.Status}, equal {same}"
+                    .AsMemory(),
+                cancellationToken);
         }
     }
 
@@ -274,8 +279,8 @@ public static class NestedMapsSample
         await using (selection)
         {
             using var reader = new StreamReader(selection!);
-            await output.WriteLineAsync($"Selection {selected.Status}:");
-            await output.WriteLineAsync(await reader.ReadToEndAsync(cancellationToken));
+            await output.WriteLineAsync($"Selection {selected.Status}:".AsMemory(), cancellationToken);
+            await output.WriteLineAsync((await reader.ReadToEndAsync(cancellationToken)).AsMemory(), cancellationToken);
         }
     }
 }

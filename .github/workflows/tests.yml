@@ -1,9 +1,9 @@
 name: Tests
 
-# Runs every test project once, the MySQL tests once per engine, and uploads
-# per job the TRX results and, except for the benchmark tests, a Cobertura
-# coverage report. CI and the release candidate call it, so both run the same
-# matrix.
+# Runs every test project once per target framework, the MySQL tests once per
+# engine and framework, and uploads per job the TRX results and, except for the
+# benchmark tests, a Cobertura coverage report. CI and the release candidate
+# call it, so both run the same matrix.
 
 on:
   workflow_call:
@@ -13,17 +13,23 @@ permissions:
 
 jobs:
   tests:
-    name: Test ${{ matrix.name }}
+    name: Test ${{ matrix.suite.name }} on ${{ matrix.framework }}
     runs-on: ubuntu-26.04
     # WHY: A bound against hangs; the database tests start their server in a container first.
     timeout-minutes: 30
     strategy:
-      # WHY: Every project and engine reports its own result instead of stopping at the first failure.
+      # WHY: Every project, engine and framework reports its own result instead of stopping at the first failure.
       fail-fast: false
       matrix:
+        # WHY: Both packages target net10.0 and net11.0, and each framework resolves its own EF Core and
+        # Microsoft.Extensions versions, so every suite runs once per framework.
+        framework:
+          - net10.0
+          - net11.0
+
         # WHY: One test project per process. The MySQL tests run once per engine service of
         # docker/compose.yml, selected through DOKA_TABULAR_MYSQL_TARGET.
-        include:
+        suite:
           - name: Core
             project: Doka.Tabular.Tests
             target: ""
@@ -99,45 +105,49 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up the .NET SDK of global.json
+      # WHY: The SDK of global.json brings only the .NET 11 runtime. The net10.0 jobs also install SDK 10.0.405, the
+      # last .NET 10 SDK of this repository, for its .NET 10 runtime; global.json still selects the SDK.
+      - name: Set up the .NET SDK of global.json and the runtime of the target framework
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          dotnet-version: ${{ matrix.framework == 'net10.0' && '10.0.405' || '' }}
 
       - name: Restore the locked dependency graph
         run: dotnet restore Doka.Tabular.slnx --locked-mode
 
       # WHY: Coverage starts only with the coverlet switch; tests/Shared/testconfig.json sets its format and filter.
       # xUnit writes the TRX results the release qualification reads with --report-xunit-trx. Both files get a fixed
-      # name so each upload names one file.
+      # name per project and framework, so each upload names one file.
       - name: Run the tests with TRX results and, where measured, coverage
         env:
-          PROJECT: ${{ matrix.project }}
-          ARTIFACT: ${{ matrix.artifact }}
-          COVERAGE: ${{ matrix.coverage }}
-          DOKA_TABULAR_MYSQL_TARGET: ${{ matrix.target }}
+          PROJECT: ${{ matrix.suite.project }}
+          FRAMEWORK: ${{ matrix.framework }}
+          ARTIFACT: ${{ matrix.suite.artifact }}-${{ matrix.framework }}
+          COVERAGE: ${{ matrix.suite.coverage }}
+          DOKA_TABULAR_MYSQL_TARGET: ${{ matrix.suite.target }}
         run: |
           arguments=(--report-xunit-trx --report-xunit-trx-filename "$ARTIFACT.trx")
           if [ "$COVERAGE" = "true" ]; then
             arguments+=(--coverlet)
           fi
-          dotnet test --project "tests/$PROJECT" --configuration Release --no-restore \
+          dotnet test --project "tests/$PROJECT" --framework "$FRAMEWORK" --configuration Release --no-restore \
             --results-directory "$RUNNER_TEMP/results" -- "${arguments[@]}"
           if [ "$COVERAGE" = "true" ]; then
             mv "$RUNNER_TEMP"/results/coverage.cobertura.*.xml "$RUNNER_TEMP/coverage.cobertura.xml"
           fi
 
       - name: Upload the coverage report
-        if: matrix.coverage
+        if: matrix.suite.coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.artifact }}
+          name: coverage-${{ matrix.suite.artifact }}-${{ matrix.framework }}
           path: ${{ runner.temp }}/coverage.cobertura.xml
           if-no-files-found: error
 
       - name: Upload the TRX results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.artifact }}
-          path: ${{ runner.temp }}/results/${{ matrix.artifact }}.trx
+          name: test-results-${{ matrix.suite.artifact }}-${{ matrix.framework }}
+          path: ${{ runner.temp }}/results/${{ matrix.suite.artifact }}-${{ matrix.framework }}.trx
           if-no-files-found: error

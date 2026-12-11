@@ -274,7 +274,7 @@ flowchart LR
 | Area | Decisions |
 | --- | --- |
 | `(root)` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-017](decisions/D-017-cancellation-tokens-and-optional-parameters.md) |
-| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-030](decisions/D-030-formula-neutralization-in-csv-fields.md) |
+| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-030](decisions/D-030-formula-neutralization-in-csv-fields.md), [D-034](decisions/D-034-target-net10.0-and-net11.0-in-one-release-line.md) |
 | `Csv` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-018](decisions/D-018-csv-dialect-and-content.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-030](decisions/D-030-formula-neutralization-in-csv-fields.md) |
 | `Diagnostics` | [D-027](decisions/D-027-logging-and-tracing.md) |
 | `Errors` | [D-010](decisions/D-010-error-model-and-error-codes.md) |
@@ -329,7 +329,7 @@ flowchart LR
 | `Journals` | [D-025](decisions/D-025-import-journal-and-duplicate-detection.md), [D-026](decisions/D-026-export-journal-and-stored-files.md) |
 | `Matching` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md) |
 | `Properties` | - |
-| `Writing` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md), [D-024](decisions/D-024-ef-core-transactions-and-row-error-mapping.md), [D-031](decisions/D-031-application-defined-batch-destinations.md), [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
+| `Writing` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md), [D-024](decisions/D-024-ef-core-transactions-and-row-error-mapping.md), [D-031](decisions/D-031-application-defined-batch-destinations.md), [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md), [D-034](decisions/D-034-target-net10.0-and-net11.0-in-one-release-line.md) |
 
 `Writing` holds the write session and the targets, `Matching` the key
 matches, and `Journals` the import and export journals that run inside the
@@ -365,6 +365,8 @@ flowchart LR
   pkg_Doka_Tabular_Benchmarks --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_Benchmarks_Tests --> pkg_Doka_Tabular
   pkg_Doka_Tabular_Csv_Tests --> pkg_Doka_Tabular
+  pkg_Doka_Tabular_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
+  pkg_Doka_Tabular_EntityFrameworkCore_PostgreSql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_Specification --> pkg_Doka_Tabular
   pkg_Doka_Tabular_EntityFrameworkCore_Specification --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_Tests --> pkg_Doka_Tabular

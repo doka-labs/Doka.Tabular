@@ -92,11 +92,15 @@ public static class MultiTargetSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Users with addresses: {report.Status}, imported {report.RowsImported}, rejected record {report.Errors.Single().Location.RecordNumber}");
+            $"Users with addresses: {report.Status}, imported {report.RowsImported}, rejected record {report.Errors.Single().Location.RecordNumber}"
+                .AsMemory(),
+            cancellationToken);
 
         foreach (var row in report.Items!)
         {
-            await output.WriteLineAsync($"  {row.Get(userRole).Name}: {row.Get(addressRole).City}");
+            await output.WriteLineAsync(
+                $"  {row.Get(userRole).Name}: {row.Get(addressRole).City}".AsMemory(),
+                cancellationToken);
         }
     }
 
@@ -163,7 +167,9 @@ public static class MultiTargetSample
 
         await using var check = await factory.CreateDbContextAsync(cancellationToken);
         await output.WriteLineAsync(
-            $"Lookup: {lookup.Status}, {lookup.Errors.Single().Code}; Ada lives in {await check.Addresses.Where(address => address.UserId == adaId).Select(address => address.City).SingleAsync(cancellationToken)}");
+            $"Lookup: {lookup.Status}, {lookup.Errors.Single().Code}; Ada lives in {await check.Addresses.Where(address => address.UserId == adaId).Select(address => address.City).SingleAsync(cancellationToken)}"
+                .AsMemory(),
+            cancellationToken);
     }
 
     /// <summary>Registers Ada under tenant 7 with the external id ext-ada and returns her user id.</summary>

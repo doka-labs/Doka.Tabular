@@ -47,7 +47,7 @@ Expected: `Container doka-tabular-mariadb123-1 Healthy`. Run a sample against
 it:
 
 ```sh
-DOKA_TABULAR_SAMPLE_SERVER=mariadb123 dotnet run --project samples/Doka.Tabular.Samples.Journals
+DOKA_TABULAR_SAMPLE_SERVER=mariadb123 dotnet run --project samples/Doka.Tabular.Samples.Journals --framework net11.0
 ```
 
 The sample recreates its database at its start, named after the last part of

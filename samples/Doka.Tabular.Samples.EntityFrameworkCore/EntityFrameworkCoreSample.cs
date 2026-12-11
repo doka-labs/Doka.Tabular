@@ -108,7 +108,9 @@ public static class EntityFrameworkCoreSample
             },
             cancellationToken);
 
-        await output.WriteLineAsync($"Check: {check.Status}, {check.Items!.Count} valid rows");
+        await output.WriteLineAsync(
+            $"Check: {check.Status}, {check.Items!.Count} valid rows".AsMemory(),
+            cancellationToken);
     }
 
     /// <summary>Writes the file strictly and partially into the users table.</summary>
@@ -127,7 +129,9 @@ public static class EntityFrameworkCoreSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Strict upsert: {strict.Status}, imported {strict.RowsImported}, errors {string.Join(", ", strict.Errors.Select(error => $"{error.Code} in record {error.Location.RecordNumber}"))}");
+            $"Strict upsert: {strict.Status}, imported {strict.RowsImported}, errors {string.Join(", ", strict.Errors.Select(error => $"{error.Code} in record {error.Location.RecordNumber}"))}"
+                .AsMemory(),
+            cancellationToken);
 
         // 3. Partial upsert in commit groups of two: the other rows are stored.
         var partial = await csv.ImportAsync(
@@ -139,7 +143,9 @@ public static class EntityFrameworkCoreSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Partial upsert: {partial.Status}, imported {partial.RowsImported}, rejected {partial.RowsRejected}");
+            $"Partial upsert: {partial.Status}, imported {partial.RowsImported}, rejected {partial.RowsRejected}"
+                .AsMemory(),
+            cancellationToken);
     }
 
     /// <summary>Imports inside a transaction the application owns and commits.</summary>
@@ -159,7 +165,10 @@ public static class EntityFrameworkCoreSample
             .WithOptions(new TabularWriteOptions { JoinExistingTransaction = true });
 
         var report = await csv.ImportAsync(Input(ValidFile), s_importMap, joined, cancellationToken);
-        await output.WriteLineAsync($"Joined import: {report.Status}, pending {report.RowsPendingCommit}");
+        await output.WriteLineAsync(
+            $"Joined import: {report.Status}, pending {report.RowsPendingCommit}".AsMemory(),
+            cancellationToken);
+
         if (report.Status == ReportStatus.Succeeded)
         {
             await transaction.CommitAsync(cancellationToken);
@@ -206,8 +215,13 @@ public static class EntityFrameworkCoreSample
                 },
                 cancellationToken);
 
-            await output.WriteLineAsync($"Export: {export.Status}, {export.RowsWritten} rows, {export.PathOutput}");
-            await output.WriteLineAsync(await File.ReadAllTextAsync(path, cancellationToken));
+            await output.WriteLineAsync(
+                $"Export: {export.Status}, {export.RowsWritten} rows, {export.PathOutput}".AsMemory(),
+                cancellationToken);
+
+            await output.WriteLineAsync(
+                (await File.ReadAllTextAsync(path, cancellationToken)).AsMemory(),
+                cancellationToken);
         }
         finally
         {

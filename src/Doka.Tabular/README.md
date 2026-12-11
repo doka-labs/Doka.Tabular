@@ -36,13 +36,15 @@ files.
 
 | Package | .NET |
 | --- | --- |
-| `1.x` | 10 (`net10.0`) |
+| `1.x` | 10 (`net10.0`), 11 (`net11.0`) |
 
 ## Installation
 
-The package targets `net10.0`. It depends only on
+The package targets `net10.0` and `net11.0`. On .NET 10 it depends only on
 `Microsoft.Extensions.DependencyInjection.Abstractions` and
-`Microsoft.Extensions.Logging.Abstractions`, which NuGet installs with it.
+`Microsoft.Extensions.Logging.Abstractions`, which NuGet installs with it; .NET
+11 contains both in its shared framework, so there the package has no
+dependency.
 
 ```sh
 dotnet add package Doka.Tabular

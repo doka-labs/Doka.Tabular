@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Both packages support .NET 11 and EF Core 11 alongside .NET 10 and EF Core
+  10: they target `net10.0` and `net11.0` in the same `1.x` line.
+  `Doka.Tabular.EntityFrameworkCore` depends on
+  `Microsoft.EntityFrameworkCore.Relational` 11.0.1 on .NET 11, and
+  `Doka.Tabular` has no package dependency there, because .NET 11 contains the
+  Microsoft.Extensions abstractions it uses.
 - `Progress` in the CSV, Excel, workbook, and common import and export
   options receives `TabularProgress` reports with the phase (`Reading`,
   `Checking`, `Writing`, `Completed`), rows read, rejected, and written, the
@@ -71,7 +77,8 @@ All notable changes to this project are documented in this file. The format foll
   `Doka.Tabular` needs `Microsoft.Extensions.Logging.Abstractions` 10.0.16
   instead of 10.0.15, and `Doka.Tabular.EntityFrameworkCore` needs
   `Microsoft.EntityFrameworkCore.Relational` 10.0.16 instead of 10.0.15.
-- The repository builds with the .NET SDK 10.0.405.
+- The repository builds with the .NET SDK 11.0.101; the `net10.0` tests and
+  samples run on the .NET 10 runtime.
 - A call without `Translations` treats every translation key of the map like a
   key missing from a passed dictionary and follows `MissingTranslation`:
   header keys, header prefix keys, enum and flags keys, Boolean keys, and

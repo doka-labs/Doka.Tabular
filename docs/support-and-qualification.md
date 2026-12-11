@@ -2,15 +2,19 @@
 
 ## Product baseline
 
-Both packages target `net10.0` (`Directory.Build.props`). Their direct
-dependencies, with the lowest version NuGet resolves and no upper bound:
+Both packages target `net10.0` and `net11.0` (`Directory.Build.props`),
+[D-034](decisions/D-034-target-net10.0-and-net11.0-in-one-release-line.md).
+Their direct dependencies per framework, with the lowest version NuGet
+resolves and no upper bound:
 
-| Package | Dependency | Version range |
-| --- | --- | --- |
-| `Doka.Tabular` | `Microsoft.Extensions.DependencyInjection.Abstractions` | `>= 10.0.16` |
-| `Doka.Tabular` | `Microsoft.Extensions.Logging.Abstractions` | `>= 10.0.16` |
-| `Doka.Tabular.EntityFrameworkCore` | `Doka.Tabular` | exactly the version of the same release |
-| `Doka.Tabular.EntityFrameworkCore` | `Microsoft.EntityFrameworkCore.Relational` | `>= 10.0.16` |
+| Package | Framework | Dependency | Version range |
+| --- | --- | --- | --- |
+| `Doka.Tabular` | `net10.0` | `Microsoft.Extensions.DependencyInjection.Abstractions` | `>= 10.0.16` |
+| `Doka.Tabular` | `net10.0` | `Microsoft.Extensions.Logging.Abstractions` | `>= 10.0.16` |
+| `Doka.Tabular` | `net11.0` | none; the shared framework of .NET 11 contains both abstractions | - |
+| `Doka.Tabular.EntityFrameworkCore` | both | `Doka.Tabular` | exactly the version of the same release |
+| `Doka.Tabular.EntityFrameworkCore` | `net10.0` | `Microsoft.EntityFrameworkCore.Relational` | `>= 10.0.16` |
+| `Doka.Tabular.EntityFrameworkCore` | `net11.0` | `Microsoft.EntityFrameworkCore.Relational` | `>= 11.0.1` |
 
 ## Framework release lines
 
@@ -18,18 +22,23 @@ dependencies, with the lowest version NuGet resolves and no upper bound:
 
 | Line | Branch | Framework | Versions | Status |
 | --- | --- | --- | --- | --- |
-| main | `main` | .NET 10, EF Core 10 (generally available) | `1.x`, stable and pre-release | active |
+| main | `main` | .NET 10 with EF Core 10 and .NET 11 with EF Core 11 (generally available) | `1.x`, stable and pre-release | active |
 
 ## Platform matrix
 
 | Component | Supported | Tested in CI |
 | --- | --- | --- |
-| .NET 10 | yes | yes, SDK 10.0.405 on Linux (`ubuntu-26.04`) |
-| Operating systems that .NET 10 supports | yes | Linux only |
+| .NET 10 (`net10.0`) | yes | yes, built with SDK 11.0.101 and run on the .NET 10 runtime that SDK 10.0.405 installs, on Linux (`ubuntu-26.04`) |
+| .NET 11 (`net11.0`) | yes | yes, SDK 11.0.101 on Linux (`ubuntu-26.04`) |
+| Operating systems that .NET 10 and .NET 11 support | yes | Linux only |
 | EF Core 10 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 10.0.16) | yes | yes |
+| EF Core 11 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 11.0.1) | yes | yes |
 | EF Core 10 on PostgreSQL 18.7 (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4) | yes | yes |
+| EF Core 11 on PostgreSQL 18.7 (`Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0) | yes | yes |
 | EF Core 10 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
+| EF Core 11 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 11.0.1) | yes | yes, each engine |
 | EF Core 10 on MySQL 8.4 and 9.7 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
+| EF Core 11 on MySQL 8.4 and 9.7 (`Doka.EntityFrameworkCore.MySql` 11.0.1) | yes | yes, each engine |
 | CSV after RFC 4180, read and write | yes | yes |
 | XLSX Transitional, read and write | yes | yes |
 | XLSX Strict and XLSM, read | yes | yes |
@@ -44,6 +53,9 @@ The exact images of the database engines are pinned in
 Only the latest release receives fixes.
 
 ## Test ownership
+
+Every job runs once per target framework; GitHub names it after the job and the
+framework, for example `Test Core on net10.0` and `Test Core on net11.0`.
 
 | Area | Test project | Runs in |
 | --- | --- | --- |

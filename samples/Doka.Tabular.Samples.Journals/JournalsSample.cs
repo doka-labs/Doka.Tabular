@@ -96,10 +96,14 @@ public static class JournalsSample
                 cancellationToken);
 
             await output.WriteLineAsync(
-                $"{fileName}: {report.Status}, decision {report.Journal!.Decision}, existing {report.Journal.ExistingImportId is not null}");
+                $"{fileName}: {report.Status}, decision {report.Journal!.Decision}, existing {report.Journal.ExistingImportId is not null}"
+                    .AsMemory(),
+                cancellationToken);
         }
 
-        await output.WriteLineAsync($"Completion function: {string.Join("; ", completed)}");
+        await output.WriteLineAsync(
+            $"Completion function: {string.Join("; ", completed)}".AsMemory(),
+            cancellationToken);
     }
 
     /// <summary>
@@ -135,7 +139,9 @@ public static class JournalsSample
 
         var retried = await ImportAsync(csv, journal, factory, cancellationToken);
         await output.WriteLineAsync(
-            $"Uncertain import: {lost.FatalError?.Code.Value}; recover {recovery.State}; retry before resolve {blocked.Journal!.Decision}; resolve {resolution.Status}; retry {retried.Journal!.Decision} {retried.Status}");
+            $"Uncertain import: {lost.FatalError?.Code.Value}; recover {recovery.State}; retry before resolve {blocked.Journal!.Decision}; resolve {resolution.Status}; retry {retried.Journal!.Decision} {retried.Status}"
+                .AsMemory(),
+            cancellationToken);
     }
 
     private static Task<ImportReport<CustomerDto>> ImportAsync(
@@ -194,16 +200,22 @@ public static class JournalsSample
 
             await ExportAsync(csv, factory, target, output, cancellationToken);
             await output.WriteLineAsync(
-                $"Download now: {await DownloadAsync(journal, factory, store, exportId!.Value, time.GetUtcNow(), cancellationToken)}");
+                $"Download now: {await DownloadAsync(journal, factory, store, exportId!.Value, time.GetUtcNow(), cancellationToken)}"
+                    .AsMemory(),
+                cancellationToken);
 
             time.Advance(TimeSpan.FromDays(7));
             await output.WriteLineAsync(
-                $"Download after seven days: {await DownloadAsync(journal, factory, store, exportId.Value, time.GetUtcNow(), cancellationToken)}");
+                $"Download after seven days: {await DownloadAsync(journal, factory, store, exportId.Value, time.GetUtcNow(), cancellationToken)}"
+                    .AsMemory(),
+                cancellationToken);
 
             var deleted = await journal.DeleteExpiredExportsAsync(store, cancellationToken);
             var logs = await journal.DeleteImportLogsAsync(time.GetUtcNow(), cancellationToken);
             await output.WriteLineAsync(
-                $"Cleanup: {deleted.Count} expired export deleted, {logs.Count} import logs deleted, files left {Directory.GetFiles(directory).Length}");
+                $"Cleanup: {deleted.Count} expired export deleted, {logs.Count} import logs deleted, files left {Directory.GetFiles(directory).Length}"
+                    .AsMemory(),
+                cancellationToken);
         }
         finally
         {
@@ -230,7 +242,9 @@ public static class JournalsSample
             target,
             cancellationToken);
 
-        await output.WriteLineAsync($"Stored export: {exported.Status}, file id set {exported.FileId is not null}");
+        await output.WriteLineAsync(
+            $"Stored export: {exported.Status}, file id set {exported.FileId is not null}".AsMemory(),
+            cancellationToken);
     }
 
     /// <summary>

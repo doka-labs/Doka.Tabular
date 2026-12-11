@@ -84,16 +84,21 @@ public static class MinimalApiSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Buffered CSV export: {(int)valid.StatusCode} {valid.Content.Headers.ContentType}");
+            $"Buffered CSV export: {(int)valid.StatusCode} {valid.Content.Headers.ContentType}".AsMemory(),
+            cancellationToken);
 
-        await output.WriteLineAsync(await valid.Content.ReadAsStringAsync(cancellationToken));
+        await output.WriteLineAsync(
+            (await valid.Content.ReadAsStringAsync(cancellationToken)).AsMemory(),
+            cancellationToken);
 
         var invalid = await client.PostAsJsonAsync(
             "/contacts/export",
             new ContactExportRequest(TabularType.Excel, ["number", "postCode"], "codes"),
             cancellationToken);
 
-        await output.WriteLineAsync($"Export with an unknown column: {(int)invalid.StatusCode}");
+        await output.WriteLineAsync(
+            $"Export with an unknown column: {(int)invalid.StatusCode}".AsMemory(),
+            cancellationToken);
 
         var streamed = await client.PostAsJsonAsync(
             "/contacts/export/stream",
@@ -101,7 +106,9 @@ public static class MinimalApiSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Streamed Excel export: {(int)streamed.StatusCode}, {(await streamed.Content.ReadAsByteArrayAsync(cancellationToken)).Length} bytes");
+            $"Streamed Excel export: {(int)streamed.StatusCode}, {(await streamed.Content.ReadAsByteArrayAsync(cancellationToken)).Length} bytes"
+                .AsMemory(),
+            cancellationToken);
 
         using var upload = new MultipartFormDataContent();
         upload.Add(new StringContent("Csv"), "type");
@@ -112,7 +119,9 @@ public static class MinimalApiSample
 
         var imported = await client.PostAsync("/contacts/import", upload, cancellationToken);
         await output.WriteLineAsync(
-            $"Upload import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}");
+            $"Upload import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}"
+                .AsMemory(),
+            cancellationToken);
     }
 
     private static async Task<IResult> ExportBufferedAsync(

@@ -56,21 +56,21 @@ public sealed partial class ConversionTests
     }
 
     [Theory]
-    [InlineData(-13, "0;('1E+3')")]
-    [InlineData(-1, "0;(0'E+3')")]
-    [InlineData(-1, "0;(0'E-3')")]
-    [InlineData(-0.00125, "0;(0.0E+0)")]
-    [InlineData(0, "0;0;'Infinity'")]
-    [InlineData(0, "0;0;'NaN'")]
-    [InlineData(-1, "0;('1E+99999999999')")]
+    [InlineData("-13", "0;('1E+3')")]
+    [InlineData("-1", "0;(0'E+3')")]
+    [InlineData("-1", "0;(0'E-3')")]
+    [InlineData("-0.00125", "0;(0.0E+0)")]
+    [InlineData("0", "0;0;'Infinity'")]
+    [InlineData("0", "0;0;'NaN'")]
+    [InlineData("-1", "0;('1E+99999999999')")]
     public async Task ExportAsync_ExportFormatWhoseExponentChangesTheValue_IsAPrecisionLoss(
-        double value,
+        string value,
         string format
     )
     {
         // Act
         var report = await CsvInstance.ExportAsync(
-            [new Value<decimal>((decimal)value)],
+            [new Value<decimal>(decimal.Parse(value, CultureInfo.InvariantCulture))],
             Map<decimal>(c => c
                 .Culture(s_enUs)
                 .ExportFormat(format)),
@@ -82,19 +82,19 @@ public sealed partial class ConversionTests
     }
 
     [Theory]
-    [InlineData(-1000, "0;(0E+0)", "(1E+3)")]
-    [InlineData(-0.0015, "0.0E+0;(0.0E+0)", "(1.5E-3)")]
-    [InlineData(-1500, "0;(0.0e0)", "(1.5e3)")]
-    [InlineData(-12, "0;0.0E+00-", "1.2E+01-")]
+    [InlineData("-1000", "0;(0E+0)", "(1E+3)")]
+    [InlineData("-0.0015", "0.0E+0;(0.0E+0)", "(1.5E-3)")]
+    [InlineData("-1500", "0;(0.0e0)", "(1.5e3)")]
+    [InlineData("-12", "0;0.0E+00-", "1.2E+01-")]
     public async Task ExportAsync_ExportFormatWithAnExponentThatKeepsTheValue_IsWritten(
-        double value,
+        string value,
         string format,
         string expected
     )
     {
         // Act
         var (report, file) = await Export.ExportAsync(
-            [new Value<decimal>((decimal)value)],
+            [new Value<decimal>(decimal.Parse(value, CultureInfo.InvariantCulture))],
             Map<decimal>(c => c
                 .Culture(s_enUs)
                 .ExportFormat(format)),

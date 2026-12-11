@@ -113,12 +113,17 @@ internal abstract class TargetDefinition
 
         yield break;
 
+        // WHY: EF Core 11 types index members as IPropertyBase, and keys and indexes may use properties nested in a
+        // complex type, whose names can repeat a property of the entity. The match pairs only properties of the
+        // entity type itself, so a member of a complex type never covers it.
+        // https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew#complex-types-keys-indexes
         bool Covers(
-            IEnumerable<IReadOnlyProperty> properties
-        ) => properties
-            .Select(property => property.Name)
-            .ToHashSet(StringComparer.Ordinal)
-            .SetEquals(paired);
+            IReadOnlyList<IReadOnlyPropertyBase> members
+        ) => members.All(member => member.DeclaringType is IReadOnlyEntityType)
+            && members
+                .Select(member => member.Name)
+                .ToHashSet(StringComparer.Ordinal)
+                .SetEquals(paired);
     }
 
     /// <summary>The query state of the match for one write session.</summary>

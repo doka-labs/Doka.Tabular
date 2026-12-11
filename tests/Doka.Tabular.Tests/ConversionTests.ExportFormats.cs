@@ -249,6 +249,8 @@ public sealed partial class ConversionTests
     [InlineData("double?", "D2")]
     [InlineData("BigInteger", "Q")]
     [InlineData("Half", "X")]
+    [InlineData("double?", "x4")]
+    [InlineData("float", "X")]
     public void Build_InvalidExportFormatOfTheType_IsAConfigurationError(
         string type,
         string format
@@ -287,6 +289,7 @@ public sealed partial class ConversionTests
         "decimal" => Map<decimal>(c => c.ExportFormat(format)),
         "double?" => Map<double?>(c => c.ExportFormat(format)),
         "BigInteger" => Map<BigInteger>(c => c.ExportFormat(format)),
+        "float" => Map<float>(c => c.ExportFormat(format)),
         _ => Map<Half>(c => c.ExportFormat(format)),
     };
 

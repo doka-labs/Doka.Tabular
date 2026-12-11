@@ -55,14 +55,19 @@ public static class ControllerSample
                 new ArticleExportRequest(TabularType.Csv, ';'),
                 cancellationToken);
 
-            await output.WriteLineAsync($"CSV export: {(int)csv.StatusCode}");
-            await output.WriteLineAsync(await csv.Content.ReadAsStringAsync(cancellationToken));
+            await output.WriteLineAsync($"CSV export: {(int)csv.StatusCode}".AsMemory(), cancellationToken);
+            await output.WriteLineAsync(
+                (await csv.Content.ReadAsStringAsync(cancellationToken)).AsMemory(),
+                cancellationToken);
+
             var excel = await client.PostAsJsonAsync(
                 "articles/export",
                 new ArticleExportRequest(TabularType.Excel, ';'),
                 cancellationToken);
 
-            await output.WriteLineAsync($"Excel export: {(int)excel.StatusCode} {excel.Content.Headers.ContentType}");
+            await output.WriteLineAsync(
+                $"Excel export: {(int)excel.StatusCode} {excel.Content.Headers.ContentType}".AsMemory(),
+                cancellationToken);
 
             var streamed = await client.PostAsJsonAsync(
                 "articles/export/stream",
@@ -70,7 +75,9 @@ public static class ControllerSample
                 cancellationToken);
 
             await output.WriteLineAsync(
-                $"Streamed CSV export: {(int)streamed.StatusCode} {(await streamed.Content.ReadAsStringAsync(cancellationToken)).ReplaceLineEndings("|")}");
+                $"Streamed CSV export: {(int)streamed.StatusCode} {(await streamed.Content.ReadAsStringAsync(cancellationToken)).ReplaceLineEndings("|")}"
+                    .AsMemory(),
+                cancellationToken);
 
             var rejected = await client.PostAsJsonAsync(
                 "articles/export/stream",
@@ -78,7 +85,9 @@ public static class ControllerSample
                 cancellationToken);
 
             await output.WriteLineAsync(
-                $"Streamed export with an unknown column: {(int)rejected.StatusCode} {await rejected.Content.ReadAsStringAsync(cancellationToken)}");
+                $"Streamed export with an unknown column: {(int)rejected.StatusCode} {await rejected.Content.ReadAsStringAsync(cancellationToken)}"
+                    .AsMemory(),
+                cancellationToken);
 
             using var upload = new MultipartFormDataContent();
             upload.Add(new StringContent("Csv"), "type");
@@ -86,7 +95,9 @@ public static class ControllerSample
 
             var imported = await client.PostAsync("articles/import", upload, cancellationToken);
             await output.WriteLineAsync(
-                $"Import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}");
+                $"Import: {(int)imported.StatusCode} {await imported.Content.ReadAsStringAsync(cancellationToken)}"
+                    .AsMemory(),
+                cancellationToken);
         }
         finally
         {

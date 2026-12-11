@@ -34,7 +34,9 @@ public static class SftpSample
         var import = await ImportAsync(sftp, csv, output, cancellationToken);
         await ExportBufferedAsync(sftp, csv, import.Items!, output, cancellationToken);
         await ExportStreamedAsync(sftp, csv, import.Items!, cancellationToken);
-        await output.WriteLineAsync($"Server files: {string.Join(", ", sftp.Files.Order(StringComparer.Ordinal))}");
+        await output.WriteLineAsync(
+            $"Server files: {string.Join(", ", sftp.Files.Order(StringComparer.Ordinal))}".AsMemory(),
+            cancellationToken);
     }
 
     private static async Task<ImportReport<Customer>> ImportAsync(
@@ -67,7 +69,8 @@ public static class SftpSample
             cancellationToken);
 
         await output.WriteLineAsync(
-            $"Import {import.Status}: {import.RowsImported} imported, {import.RowsRejected} rejected");
+            $"Import {import.Status}: {import.RowsImported} imported, {import.RowsRejected} rejected".AsMemory(),
+            cancellationToken);
 
         return import;
     }
@@ -90,7 +93,7 @@ public static class SftpSample
             }
         }
 
-        await output.WriteLineAsync($"Buffered export {report.Status}");
+        await output.WriteLineAsync($"Buffered export {report.Status}".AsMemory(), cancellationToken);
     }
 
     private static async Task ExportStreamedAsync(

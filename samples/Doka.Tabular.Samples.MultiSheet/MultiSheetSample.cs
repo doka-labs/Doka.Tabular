@@ -131,7 +131,8 @@ public static class MultiSheetSample
         await using (file)
         {
             await output.WriteLineAsync(
-                $"Annual report: {exported.Status}, {exported.RowsWritten} rows, {file?.Length} bytes");
+                $"Annual report: {exported.Status}, {exported.RowsWritten} rows, {file?.Length} bytes".AsMemory(),
+                cancellationToken);
         }
     }
 
@@ -232,8 +233,10 @@ public static class MultiSheetSample
 
         await using var context = await factory.CreateDbContextAsync(cancellationToken);
         await output.WriteLineAsync(
-            $"{(perSheet ? "Per sheet" : "One transaction")}: {imported.Status}; Customers {imported.Get(customerSheet).Status} ({imported.Get(customerSheet).RowsImported}), "
-            + $"Orders {imported.Get(orderSheet).Status}; stored customers {await context.Customers.CountAsync(cancellationToken)}, orders {await context.Orders.CountAsync(cancellationToken)}");
+            ($"{(perSheet ? "Per sheet" : "One transaction")}: {imported.Status}; Customers {imported.Get(customerSheet).Status} ({imported.Get(customerSheet).RowsImported}), "
+                + $"Orders {imported.Get(orderSheet).Status}; stored customers {await context.Customers.CountAsync(cancellationToken)}, orders {await context.Orders.CountAsync(cancellationToken)}")
+            .AsMemory(),
+            cancellationToken);
     }
 
     private static async IAsyncEnumerable<BookingRow> Bookings()

@@ -32,12 +32,14 @@ with EF Core on a relational database.
 | Package | .NET | EF Core | Databases |
 | --- | --- | --- | --- |
 | `1.x` | 10 (`net10.0`) | 10 | SQLite; PostgreSQL 18.7; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
+| `1.x` | 11 (`net11.0`) | 11 | SQLite; PostgreSQL 18.7; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
 
 ## Installation
 
-The package targets `net10.0` and depends on `Doka.Tabular` and
-`Microsoft.EntityFrameworkCore.Relational`, which NuGet installs with it. The
-application adds the EF Core provider of its database.
+The package targets `net10.0` and `net11.0` and depends on `Doka.Tabular` and
+`Microsoft.EntityFrameworkCore.Relational` of the EF Core major of the
+framework, which NuGet installs with it. The application adds the EF Core
+provider of its database for the same major.
 
 ```sh
 dotnet add package Doka.Tabular.EntityFrameworkCore

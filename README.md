@@ -8,8 +8,8 @@
 [![Branch coverage](https://doka-labs.github.io/Doka.Tabular/quality/badges/branch-coverage.svg)](https://doka-labs.github.io/Doka.Tabular/quality/coverage.html)
 [![Quality gate](https://doka-labs.github.io/Doka.Tabular/quality/badges/quality-gate.svg)](https://doka-labs.github.io/Doka.Tabular/quality/gates.html)
 
-Typed CSV and Excel import and export for .NET 10, with optional EF Core targets
-and journals.
+Typed CSV and Excel import and export for .NET 10 and .NET 11, with optional EF
+Core targets and journals.
 
 - One immutable map per record type describes columns for import and export.
 - CSV follows RFC 4180 with explicit dialect rules; Excel reads XLSX
@@ -80,9 +80,10 @@ supported platforms and which versions receive fixes.
 
 ## Requirements
 
-.NET 10. Building the repository uses the SDK pinned in `global.json`; the
-database tests and the EF samples start servers with Testcontainers and need
-Docker.
+.NET 10 or .NET 11. Building the repository uses the SDK pinned in
+`global.json`, and the `net10.0` tests and samples run on the .NET 10 runtime;
+the database tests and the EF samples start servers with Testcontainers and
+need Docker.
 
 Maps compile their accessors and close generic types at run time. The entry
 points that build maps or run imports and exports are marked with
@@ -91,9 +92,9 @@ trims or publishes native AOT gets the warnings at its call sites.
 
 | Platform | Supported |
 | --- | --- |
-| .NET | 10 (`net10.0`) |
-| Operating systems | those that .NET 10 supports; CI tests on Linux |
-| EF Core | 10, for `Doka.Tabular.EntityFrameworkCore` |
+| .NET | 10 (`net10.0`) and 11 (`net11.0`) |
+| Operating systems | those that .NET 10 and .NET 11 support; CI tests on Linux |
+| EF Core | 10 on .NET 10 and 11 on .NET 11, for `Doka.Tabular.EntityFrameworkCore` |
 | SQLite | through `Microsoft.EntityFrameworkCore.Sqlite` |
 | PostgreSQL | 18.7 |
 | MariaDB | 10.11, 11.4, 11.8 and 12.3 |
