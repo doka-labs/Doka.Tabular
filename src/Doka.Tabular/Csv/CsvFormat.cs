@@ -37,6 +37,12 @@ public sealed partial class CsvFormat
                 options.MaxFieldCharacters,
                 null),
             "Doka.Tabular.Csv");
+
+        if (options.Import?.Progress is not null
+            || options.Export?.Progress is not null)
+        {
+            _runtime.Problems.Add(FormatRuntime.ProgressDefaultProblem());
+        }
     }
 
     [RequiresDynamicCode(
@@ -59,6 +65,10 @@ public sealed partial class CsvFormat
 
         var delimiter = call.Delimiter ?? ',';
         CheckDelimiter(delimiter, problems);
+        var candidates = call.DelimiterCandidates is { } requested
+            ? CandidatesOf(requested, call.Delimiter, problems)
+            : null;
+
         var settings = ImportSettingsOf(call, destination?.SourceKeys);
         problems.AddRange(settings.EnumProblems());
         if (ErrorCollector.LimitProblem(settings.MaxErrorDetails) is { } limitProblem)
@@ -79,8 +89,16 @@ public sealed partial class CsvFormat
                 call.AllowLineBreaksInFields ?? true,
                 call.RequireCrLf ?? false,
                 call.EmptyLinesAsRecords ?? false,
+                call.NeutralizeFormulas ?? false,
                 _runtime.Limits.MaxFieldCharacters),
-            call.Encoding ?? s_utf8);
+            call.Encoding ?? s_utf8,
+            candidates is null
+                ? null
+                : new CsvDelimiterSearch(
+                    candidates,
+                    settings.Binding == ColumnBinding.ByIndex
+                        ? CsvDelimiterDetector.RecordsWithoutHeader
+                        : 1));
 
         using var scope = _runtime.Scope(
             "import",
@@ -120,6 +138,7 @@ public sealed partial class CsvFormat
         IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
+        Progress = call.Progress,
     };
 
     private static void CheckDelimiter(
@@ -132,6 +151,43 @@ public sealed partial class CsvFormat
             problems.Add(
                 TabularError.Configuration("The delimiter must not be a quote, carriage return, or line feed."));
         }
+    }
+
+    /// <summary>Copies the candidates at the start of the call and checks them against the rules of a delimiter.</summary>
+    private static char[] CandidatesOf(
+        IReadOnlyList<char> requested,
+        char? delimiter,
+        List<TabularError> problems
+    )
+    {
+        char[] candidates = [.. requested];
+        if (delimiter is not null)
+        {
+            problems.Add(
+                TabularError.Configuration("Delimiter and DelimiterCandidates exclude each other; set only one."));
+        }
+
+        if (candidates.Length == 0)
+        {
+            problems.Add(TabularError.Configuration("DelimiterCandidates must name at least one delimiter."));
+        }
+
+        if (candidates.Any(candidate => candidate is '"' or '\r' or '\n'))
+        {
+            problems.Add(
+                TabularError.Configuration(
+                    "A delimiter candidate must not be a quote, carriage return, or line feed."));
+        }
+
+        if (candidates
+                .Distinct()
+                .Count()
+            != candidates.Length)
+        {
+            problems.Add(TabularError.Configuration("The delimiter candidates must be distinct."));
+        }
+
+        return candidates;
     }
 
     /// <summary>The export encoding must write the delimiter; quote and line breaks are in every supported encoding.</summary>
@@ -202,14 +258,23 @@ public sealed partial class CsvFormat
             errors.AddFatal(error);
         }
 
+        var reporter = call.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
         Func<Stream, CancellationToken, Task<ProduceResult>> produce = configuration.Count > 0
             ? ExportRunner.NothingProduced
             : new TableExport<TSource>(
                 source!,
                 plan!,
-                new CsvWriteSettings(delimiter, call.Encoding ?? s_utf8, call.WriteBom ?? false),
+                new CsvWriteSettings(
+                    delimiter,
+                    call.Encoding ?? s_utf8,
+                    call.WriteBom ?? false,
+                    call.NeutralizeFormulas ?? false),
                 settings.WriteHeader,
-                errors).ProduceAsync;
+                errors,
+                reporter).ProduceAsync;
 
         return await ExportRunner
             .RunAsync(
@@ -218,8 +283,7 @@ public sealed partial class CsvFormat
                 errors,
                 scope,
                 _runtime.Limits,
-                "csv",
-                TabularType.Csv.ContentType,
+                new ExportOutput("csv", TabularType.Csv.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
     }
@@ -242,8 +306,17 @@ public sealed partial class CsvFormat
         var defaults = _options.Import ?? new CsvImportOptions();
         if (call is null)
         {
-            return defaults;
+            // WHY: Progress is a setting of the call; the configuration error of a default must not report to it.
+            return defaults.Progress is null
+                ? defaults
+                : defaults with { Progress = null };
         }
+
+        // WHY: A fixed delimiter and candidates exclude each other, so the call that sets one of them replaces both
+        // of the format instance; otherwise a default could never be overridden by the other choice.
+        var dialect = call.Delimiter is null && call.DelimiterCandidates is null
+            ? defaults
+            : call;
 
         return new CsvImportOptions
         {
@@ -258,11 +331,14 @@ public sealed partial class CsvFormat
             IncludeRejectedRecordLocations =
                 call.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations,
             SourceKey = call.SourceKey ?? defaults.SourceKey,
-            Delimiter = call.Delimiter ?? defaults.Delimiter,
+            Delimiter = dialect.Delimiter,
+            DelimiterCandidates = dialect.DelimiterCandidates,
             Encoding = call.Encoding ?? defaults.Encoding,
             AllowLineBreaksInFields = call.AllowLineBreaksInFields ?? defaults.AllowLineBreaksInFields,
             RequireCrLf = call.RequireCrLf ?? defaults.RequireCrLf,
             EmptyLinesAsRecords = call.EmptyLinesAsRecords ?? defaults.EmptyLinesAsRecords,
+            NeutralizeFormulas = call.NeutralizeFormulas ?? defaults.NeutralizeFormulas,
+            Progress = call.Progress,
         };
     }
 
@@ -273,7 +349,10 @@ public sealed partial class CsvFormat
         var defaults = _options.Export ?? new CsvExportOptions();
         if (call is null)
         {
-            return defaults;
+            // WHY: Progress is a setting of the call; the configuration error of a default must not report to it.
+            return defaults.Progress is null
+                ? defaults
+                : defaults with { Progress = null };
         }
 
         return new CsvExportOptions
@@ -287,6 +366,8 @@ public sealed partial class CsvFormat
             Delimiter = call.Delimiter ?? defaults.Delimiter,
             Encoding = call.Encoding ?? defaults.Encoding,
             WriteBom = call.WriteBom ?? defaults.WriteBom,
+            NeutralizeFormulas = call.NeutralizeFormulas ?? defaults.NeutralizeFormulas,
+            Progress = call.Progress,
         };
     }
 
@@ -309,7 +390,8 @@ public sealed partial class CsvFormat
         ExportPlan<TSource> Plan,
         CsvWriteSettings WriteSettings,
         bool WriteHeader,
-        ErrorCollector Errors
+        ErrorCollector Errors,
+        ProgressReporter? Reporter
     )
     {
         public async Task<ProduceResult> ProduceAsync(
@@ -321,6 +403,7 @@ public sealed partial class CsvFormat
 
             await using (writer.ConfigureAwait(false))
             {
+                Reporter?.Begin(TabularProgressPhase.Writing, null);
                 var outcome = await ExportEngine
                     .WriteTableAsync(
                         Source,
@@ -329,6 +412,7 @@ public sealed partial class CsvFormat
                         writer,
                         Errors,
                         null,
+                        Reporter,
                         cancellationToken)
                     .ConfigureAwait(false);
 

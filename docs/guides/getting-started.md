@@ -19,8 +19,44 @@ var import = new TabularImport(csv, excel);
 var export = new TabularExport(csv, excel);
 ```
 
-Tabular registers nothing in a dependency container; register the instances
-yourself if you use one.
+## Register the formats in a dependency container
+
+`AddTabular()` registers `CsvFormat`, `ExcelFormat`, `TabularImport` and
+`TabularExport` as singletons, as an alternative to creating them yourself.
+The entry points use the two registered formats.
+
+```csharp
+builder.Services.AddTabular(options =>
+{
+    options.Csv = new CsvFormatOptions
+    {
+        Import = new CsvImportOptions { Delimiter = ';' },
+        Export = new CsvExportOptions { Delimiter = ';', WriteHeader = true }
+    };
+});
+```
+
+`AddTabular()` without arguments registers both formats with their default
+settings. The settings are read once, during the call.
+
+- `UseContainerServices` decides where the formats take their logger factory
+  and clock from. With `true`, the default, both formats always take the
+  `ILoggerFactory` and the `TimeProvider` of the container when it has them;
+  a logger factory or clock set in `Csv` or `Excel` is then not used, and
+  only when the container lacks one does the value of the format settings
+  stay. With `false`, the format settings are used exactly as given:
+  `NullLoggerFactory.Instance` keeps the formats silent even when the
+  container has a logger factory, and a `null` value stays the configuration
+  error the format reports. To keep the logs of Tabular out of an
+  application with a logger factory, set `UseContainerServices` to `false` or
+  filter the categories `Doka.Tabular.Csv` and `Doka.Tabular.Excel` in its
+  logging configuration.
+- A type that is already registered keeps its registration, so an
+  application can register its own `CsvFormat` before `AddTabular()`, and the
+  entry points use that instance. A second call of `AddTabular()` adds
+  nothing; the settings of the first call apply.
+- The registration creates the instances with their constructors, without
+  reflection, so it adds no trimming or native AOT warning of its own.
 
 ## Describe the columns
 

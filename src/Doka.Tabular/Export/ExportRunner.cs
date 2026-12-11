@@ -15,15 +15,7 @@ internal static class ExportRunner
         ErrorCollector errors,
         OperationScope scope,
         ResourceLimits limits,
-        string formatName,
-        string contentType,
+        ExportOutput output,
         CancellationToken cancellationToken
-    ) => new ExportRun(
-        produce,
-        errors,
-        scope,
-        limits,
-        formatName,
-        contentType,
-        cancellationToken).RunAsync(target);
+    ) => new ExportRun(produce, errors, scope, limits, output, cancellationToken).RunAsync(target);
 }

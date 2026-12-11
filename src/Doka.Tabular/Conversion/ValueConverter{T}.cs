@@ -99,10 +99,21 @@ internal abstract class ValueConverter<T> : ValueConverter
             return false;
         }
 
-        cell = OutputCell.FromText(output.Slice(start));
+        cell = IsFreeText(value, settings)
+            ? OutputCell.FromFreeText(output.Slice(start))
+            : OutputCell.FromText(output.Slice(start));
 
         return true;
     }
+
+    /// <summary>
+    /// Gets whether the written text of <paramref name="value" /> is free text: the text of a text value or a label,
+    /// not the formatted text of a number, date, time, or identifier. The default is formatted text.
+    /// </summary>
+    protected virtual bool IsFreeText(
+        T value,
+        FieldSettings settings
+    ) => false;
 
     protected static ReadStatus Read(
         T result,

@@ -328,17 +328,20 @@ public sealed partial class ExcelFormat
             errors.AddFatal(error);
         }
 
+        var reporter = workbook.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
         return await ExportRunner
             .RunAsync(
                 target,
                 configuration.Count > 0
                     ? ExportRunner.NothingProduced
-                    : (stream, token) => ProduceWorkbookAsync(sheets, errors, stream, token),
+                    : (stream, token) => ProduceWorkbookAsync(sheets, errors, reporter, stream, token),
                 errors,
                 scope,
                 _runtime.Limits,
-                "excel",
-                TabularType.Excel.ContentType,
+                new ExportOutput("excel", TabularType.Excel.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
     }
@@ -373,6 +376,7 @@ public sealed partial class ExcelFormat
     private static async Task<ProduceResult> ProduceWorkbookAsync(
         List<PreparedExportSheet?> sheets,
         ErrorCollector errors,
+        ProgressReporter? reporter,
         Stream stream,
         CancellationToken cancellationToken
     )
@@ -390,7 +394,7 @@ public sealed partial class ExcelFormat
             {
                 var sheet = sheets[sheetIndex];
                 var outcome = await sheet!
-                    .WriteAsync(writer, errors, cancellationToken)
+                    .WriteAsync(writer, errors, reporter, cancellationToken)
                     .ConfigureAwait(false);
 
                 read += outcome.RowsRead;

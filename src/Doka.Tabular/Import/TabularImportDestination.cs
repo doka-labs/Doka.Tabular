@@ -1,8 +1,8 @@
 namespace Doka.Tabular;
 
 /// <summary>
-/// Write target of an import, created by the EF package (for example <c>TabularWriteTarget&lt;TDto&gt;</c>). Without a
-/// destination an import returns its records in the report.
+/// Write target of an import, created by <see cref="TabularBatchDestination" /> or by the EF package (for example
+/// <c>TabularWriteTarget&lt;TDto&gt;</c>). Without a destination an import returns its records in the report.
 /// </summary>
 /// <typeparam name="T">The record type of the map; <see cref="TabularRow" /> for a <see cref="RowMap" />.</typeparam>
 [PublicAPI]

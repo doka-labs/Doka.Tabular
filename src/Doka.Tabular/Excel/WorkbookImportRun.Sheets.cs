@@ -102,6 +102,7 @@ internal sealed partial class WorkbookImportRun
                     _cancellationToken)
                 .ConfigureAwait(false);
 
+            _reporter?.Watch(input.Stream, inOrder: false);
             if (!await PassGateAsync(input)
                 .ConfigureAwait(false))
             {
@@ -271,7 +272,7 @@ internal sealed partial class WorkbookImportRun
         try
         {
             run = await _prepared[index]
-                .ReadAsync(package, sheet, _errors, _cancellationToken)
+                .ReadAsync(package, sheet, _errors, _reporter, _cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -293,24 +294,8 @@ internal sealed partial class WorkbookImportRun
 
         if (!Shared)
         {
-            _written[index] = await run
-                .WriteAsync(new ImportSinkWrite(_strategy, run.Counts.Aborted, true), _errors, _cancellationToken)
+            return await WriteSheetAsync(run, index)
                 .ConfigureAwait(false);
-
-            _statuses[index] = SheetStatus(run.Counts, _written[index]);
-            if (_written[index] is { ScopeRolledBack: true })
-            {
-                RolledBackEarlier(index);
-            }
-
-            if (_written[index] is { Canceled: true })
-            {
-                _canceled = true;
-
-                return false;
-            }
-
-            return !run.Counts.Aborted && _errors.Fatal is null;
         }
 
         if (run.Counts.HasErrors)
@@ -324,49 +309,4 @@ internal sealed partial class WorkbookImportRun
 
         return true;
     }
-
-    /// <summary>Writes all sheets in one transaction; the first failing sheet abandons every earlier one.</summary>
-    private async Task WriteSharedAsync()
-    {
-        var lastWriter = _prepared.FindLastIndex(sheet => sheet.Sink is not null);
-        for (var index = 0; index < _prepared.Count; index++)
-        {
-            _written[index] = await _runs[index]!
-                .WriteAsync(new ImportSinkWrite(_strategy, false, index == lastWriter), _errors, _cancellationToken)
-                .ConfigureAwait(false);
-
-            // WHY: When the last writer confirmed the commit of the shared transaction, every earlier sheet is stored;
-            // an error after the commit, such as a failing release, must not abandon them.
-            if (_written[index] is { CommitConfirmed: true }
-                && (_written[index] is { HadErrors: true } || _errors.Fatal is not null))
-            {
-                Array.Fill(_statuses, ReportStatus.Succeeded, 0, index + 1);
-                Array.Fill(_statuses, ReportStatus.NotStarted, index + 1, _statuses.Length - index - 1);
-
-                return;
-            }
-
-            if (_written[index] is { HadErrors: true } or { Canceled: true }
-                || _errors.Fatal is not null)
-            {
-                await AbandonAsync(index)
-                    .ConfigureAwait(false);
-
-                return;
-            }
-
-            _statuses[index] = ReportStatus.Succeeded;
-        }
-    }
-
-    private ReportStatus SheetStatus(
-        TableCounts counts,
-        SinkCounts? written
-    ) => new ImportStatusFacts(
-        Canceled: counts.Canceled || written is { Canceled: true },
-        Failed: counts.Aborted || counts.SchemaFailed || written is { Failed: true },
-        GateStopped: false,
-        Skipped: false,
-        HadErrors: counts.HasErrors || written is { HadErrors: true },
-        ErrorsFail: _strategy == ImportStrategy.Strict).Decide();
 }

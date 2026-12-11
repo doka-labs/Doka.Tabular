@@ -2,15 +2,21 @@ namespace Doka.Tabular.EntityFrameworkCore;
 
 internal sealed partial class WriteSession
 {
-    /// <summary>Writes the rows of one table according to strategy and transaction mode.</summary>
+    /// <summary>
+    /// Writes the rows of one table according to strategy and transaction mode, each as it is read; the rows are no
+    /// longer taken once the table ends early.
+    /// </summary>
+    [RequiresDynamicCode(
+        "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
+    [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
     public async Task<WriteResult> WriteAsync(
-        IReadOnlyList<RowWork> rows,
+        IRowWorkFeed rows,
         IReadOnlyList<BoundTarget> targets,
         ImportSinkWrite write,
         CancellationToken cancellationToken
     )
     {
-        var result = new WriteResult();
+        var result = new WriteResult { TracksCommitted = rows.TracksCommitted };
         var strict = write.Strategy == ImportStrategy.Strict;
         List<(int Index, bool Skipped)> group = [];
         try
@@ -30,7 +36,7 @@ internal sealed partial class WriteSession
                 _tablesInImportSavepoint++;
             }
 
-            if (!await WriteRowsAsync(rows, targets, strict, group, result, cancellationToken)
+            if (!await WriteRowsAsync(rows, targets, write, group, result, cancellationToken)
                 .ConfigureAwait(false))
             {
                 return result;
@@ -51,33 +57,40 @@ internal sealed partial class WriteSession
                 "A transaction or savepoint operation failed.");
         }
 
-        await FinishTableAsync(write, strict, group, result)
+        await FinishTableAsync(rows, write, strict, group, result)
             .ConfigureAwait(false);
 
         return result;
     }
 
-    /// <summary>Writes the rows; <see langword="false" /> when a failed group commit already ended the table.</summary>
+    /// <summary>
+    /// Writes the rows and reports the progress after each committed group; <see langword="false" /> when a failed
+    /// group commit already ended the table.
+    /// </summary>
+    [RequiresDynamicCode(
+        "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
+    [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
     private async Task<bool> WriteRowsAsync(
-        IReadOnlyList<RowWork> rows,
+        IRowWorkFeed rows,
         IReadOnlyList<BoundTarget> targets,
-        bool strict,
+        ImportSinkWrite write,
         List<(int Index, bool Skipped)> group,
         WriteResult result,
         CancellationToken cancellationToken
     )
     {
+        var strict = write.Strategy == ImportStrategy.Strict;
         var groupSize = strict
             ? int.MaxValue
             : Options.CommitGroupSize;
 
         var rowSavepoints = Joined || strict || groupSize > 1;
 
-        // WHY: Indexed access reads the list without an enumerator through the interface.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
+        while (await rows
+            .MoveNextAsync()
+            .ConfigureAwait(false))
         {
-            var row = rows[rowIndex];
+            var row = rows.Current;
             if (cancellationToken.IsCancellationRequested)
             {
                 result.Canceled = true;
@@ -94,7 +107,7 @@ internal sealed partial class WriteSession
             var outcome = await ExecuteRowAsync(row, targets, rowSavepoints, cancellationToken)
                 .ConfigureAwait(false);
 
-            if (!Take(outcome, result))
+            if (!Take(row, outcome, result))
             {
                 // WHY: Written parts of a row whose reset failed stay in the open group; its rollback then covers them,
                 // and an unconfirmed rollback counts the row as uncertain.
@@ -126,15 +139,24 @@ internal sealed partial class WriteSession
                 continue;
             }
 
-            if (!strict
-                && !Joined
-                && group.Count >= groupSize
-                && !await CommitGroupAsync(group, result)
-                    .ConfigureAwait(false))
+            if (strict
+                || Joined
+                || group.Count < groupSize)
+            {
+                continue;
+            }
+
+            if (!await CommitGroupAsync(group, result)
+                .ConfigureAwait(false))
             {
                 return false;
             }
+
+            write.Progress?.Written(result.RowsImported, result.RowsRejected);
         }
+
+        // WHY: Reading stops between rows when the call is canceled; the open group must not commit then.
+        result.Canceled |= rows.Canceled;
 
         return true;
     }
@@ -162,6 +184,7 @@ internal sealed partial class WriteSession
 
     /// <summary>Records a row outcome; <see langword="false" /> when cancellation or a fatal error ends the table.</summary>
     private static bool Take(
+        RowWork row,
         RowOutcome outcome,
         WriteResult result
     )
@@ -183,6 +206,7 @@ internal sealed partial class WriteSession
         if (outcome.Error is not null)
         {
             result.Errors.Add(outcome.Error);
+            result.Rejected.Add(row.Source);
             result.RowsRejected++;
         }
 

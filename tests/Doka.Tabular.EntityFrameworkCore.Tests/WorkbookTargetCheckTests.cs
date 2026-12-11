@@ -49,7 +49,7 @@ public sealed class WorkbookTargetCheckTests
         // Assert
         Assert.Equal(
             (ReportStatus.Failed,
-                "A strict workbook import over several databases cannot be atomic; use one TabularDatabase or TransactionPerSheet."),
+                "A strict workbook import whose write targets do not share one transaction cannot be atomic; use write targets with one shared transaction or TransactionPerSheet."),
             (report.Status, Assert.Single(report.Errors)
                 .Message));
 

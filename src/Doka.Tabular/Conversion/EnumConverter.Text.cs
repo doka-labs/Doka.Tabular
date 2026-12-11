@@ -156,7 +156,7 @@ internal sealed partial class EnumConverter
             return false;
         }
 
-        cell = OutputCell.FromText(output.Slice(start));
+        cell = OutputCell.FromFreeText(output.Slice(start));
 
         return true;
     }

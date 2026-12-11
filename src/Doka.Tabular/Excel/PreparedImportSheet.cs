@@ -21,6 +21,7 @@ internal abstract class PreparedImportSheet
         ExcelPackage package,
         ExcelSheetInfo sheet,
         ErrorCollector errors,
+        ProgressReporter? reporter,
         CancellationToken cancellationToken
     );
 

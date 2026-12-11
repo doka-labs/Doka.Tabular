@@ -62,7 +62,7 @@ internal sealed class CsvTableWriter : ITableWriter
         for (var index = 0; index < columns.Count; index++)
         {
             var text = (columns[index].Header ?? string.Empty).AsSpan();
-            WriteField(text, index, columns.Count, line, null);
+            WriteField(text, true, index, columns.Count, line, null);
             line += LineBreaks(text);
         }
 
@@ -86,7 +86,7 @@ internal sealed class CsvTableWriter : ITableWriter
                 ? ReadOnlySpan<char>.Empty
                 : cells[index].Text.Span;
 
-            WriteField(text, index, cells.Count, line, recordNumber);
+            WriteField(text, cells[index].IsFreeText, index, cells.Count, line, recordNumber);
             line += LineBreaks(text);
         }
 
@@ -141,10 +141,12 @@ internal sealed class CsvTableWriter : ITableWriter
 
     /// <summary>
     /// Writes one field starting on the physical <paramref name="line" />; a field with a delimiter, quote, or line
-    /// break is quoted with doubled quotes. A header has no <paramref name="recordNumber" />.
+    /// break is quoted with doubled quotes. Free text that starts like a formula gets the single-quote prefix when
+    /// the call neutralizes formulas. A header has no <paramref name="recordNumber" />.
     /// </summary>
     private void WriteField(
         ReadOnlySpan<char> text,
+        bool isFreeText,
         int index,
         int count,
         long line,
@@ -157,8 +159,21 @@ internal sealed class CsvTableWriter : ITableWriter
         }
 
         var quoted = text.ContainsAny(_quoteTriggers) || (count == 1 && text.IsEmpty);
+        var prefixed = isFreeText && _settings.NeutralizeFormulas && FormulaNeutralization.NeedsPrefix(text);
+
         try
         {
+            if (quoted)
+            {
+                Encode([Quote]);
+            }
+
+            // WHY: The prefix stands behind the opening quote, so it is the first character of the field content.
+            if (prefixed)
+            {
+                Encode([FormulaNeutralization.Prefix]);
+            }
+
             if (!quoted)
             {
                 Encode(text);
@@ -166,7 +181,6 @@ internal sealed class CsvTableWriter : ITableWriter
                 return;
             }
 
-            Encode([Quote]);
             var rest = text;
             for (var quote = rest.IndexOf(Quote); quote >= 0; quote = rest.IndexOf(Quote))
             {

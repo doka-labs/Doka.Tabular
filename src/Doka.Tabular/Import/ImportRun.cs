@@ -16,12 +16,14 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
     private readonly ResourceLimits _limits;
     private readonly TableOutcome<TItem> _outcome;
     private readonly IReadOnlyList<TabularError> _preconditions;
+    private readonly ProgressReporter? _reporter;
     private readonly OperationScope _scope;
     private readonly ImportSettings _settings;
     private readonly ImportShape<TItem> _shape;
     private readonly IImportSink<TItem>? _sink;
     private bool _canceled;
     private bool _configurationFailed;
+    private char? _delimiter;
     private bool _gateStop;
     private ImportJournalResult? _journal;
     private FileStream? _ownedFile;
@@ -46,7 +48,12 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         _format = format;
         _shape = shape;
         _settings = settings;
-        _outcome = new TableOutcome<TItem>(settings.IncludeRejectedRecordLocations);
+        _reporter = settings.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
+        _outcome = new TableOutcome<TItem>(settings.IncludeRejectedRecordLocations) { Progress = _reporter };
+        _reporter?.Track(_outcome);
         _context = context;
         _sink = sink;
         _limits = limits;
@@ -158,15 +165,18 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
             }
         }
 
+        var twoPasses = TwoPasses(stream);
         _prepared = await PreparedInput
             .CreateAsync(
                 stream,
-                _format.NeedsSeekableInput,
+                _format.NeedsSeekableInput || twoPasses,
                 _sink is { RequiresInputHash: true },
                 _limits,
                 _files,
                 _cancellationToken)
             .ConfigureAwait(false);
+
+        _reporter?.Watch(_prepared.Stream, _format.ReadsInOrder);
 
         // WHY: The pattern binds the checked non-null value; inlining would read the field or property again.
         // ReSharper disable once InlineTemporaryVariable
@@ -183,17 +193,17 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
             return;
         }
 
-        await ImportEngine
-            .ReadTableAsync(source, plan, _outcome, _errors, _cancellationToken)
-            .ConfigureAwait(false);
-
-        _canceled = _outcome.Canceled;
-        if (_sink is not null
-            && !_canceled)
+        if (_sink is null
+            || (TableStream<TItem>.NeedsCheckFor(_settings) && !twoPasses))
         {
-            await WriteAsync(_sink)
+            await ReadIntoMemoryAsync(plan, source)
                 .ConfigureAwait(false);
+
+            return;
         }
+
+        await StreamAsync(_sink, plan, source)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Builds the plan and prepares the sink; <see langword="null" /> when the configuration fails.</summary>
@@ -347,7 +357,9 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         _sourceResources = owned;
         if (openError is null)
         {
-            return source!;
+            _delimiter = source!.Delimiter;
+
+            return source;
         }
 
         if (openError.Kind == TabularErrorKind.Technical)
@@ -363,51 +375,13 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         return null;
     }
 
-    /// <summary>Writes the valid rows; a strict import with errors writes nothing.</summary>
-    private async Task WriteAsync(
-        IImportSink<TItem> sink
-    )
-    {
-        var rows = Strict && (_outcome.HadDataErrors || _outcome.Aborted || _outcome.SchemaFailed)
-            ? []
-            : _outcome.Valid;
-
-        if (rows.Count == 0 && Strict)
-        {
-            return;
-        }
-
-        _written = await sink
-            .WriteAsync(rows, new ImportSinkWrite(_settings.Strategy, _outcome.Aborted, true), _cancellationToken)
-            .ConfigureAwait(false);
-
-        // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        for (var errorIndex = 0; errorIndex < _written.Errors.Count; errorIndex++)
-        {
-            var error = _written.Errors[errorIndex];
-            _errors.Add(error);
-        }
-
-        if (_written.Fatal is not null)
-        {
-            _errors.AddFatal(_written.Fatal);
-        }
-
-        if (_written.PersistenceUncertain)
-        {
-            _scope.PersistenceUncertain();
-        }
-
-        _canceled |= _written.Canceled;
-    }
-
     /// <summary>
     /// Releases the source, the prepared input, and the opened file; before the cleanup of the call, so that a
     /// temporary file whose delete fails is reported.
     /// </summary>
     private async Task ReleaseInputAsync()
     {
+        _reporter?.Release();
         if (_sourceResources is not null)
         {
             await _sourceResources

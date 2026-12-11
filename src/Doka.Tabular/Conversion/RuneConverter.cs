@@ -31,4 +31,9 @@ internal sealed class RuneConverter : ValueConverter<Rune>
 
         return true;
     }
+
+    protected override bool IsFreeText(
+        Rune value,
+        FieldSettings settings
+    ) => true;
 }

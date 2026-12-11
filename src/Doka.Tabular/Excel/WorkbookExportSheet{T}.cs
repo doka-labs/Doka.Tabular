@@ -115,6 +115,7 @@ internal sealed class WorkbookExportSheet<T> : WorkbookExportSheet
         public override async Task<TableExportOutcome> WriteAsync(
             ExcelWorkbookWriter workbook,
             ErrorCollector errors,
+            ProgressReporter? reporter,
             CancellationToken cancellationToken
         )
         {
@@ -124,6 +125,8 @@ internal sealed class WorkbookExportSheet<T> : WorkbookExportSheet
 
             await using (sheet.ConfigureAwait(false))
             {
+                reporter?.Begin(TabularProgressPhase.Writing, Plan.Name);
+
                 return await ExportEngine
                     .WriteTableAsync(
                         _source,
@@ -132,6 +135,7 @@ internal sealed class WorkbookExportSheet<T> : WorkbookExportSheet
                         sheet,
                         errors,
                         Plan.Name,
+                        reporter,
                         cancellationToken)
                     .ConfigureAwait(false);
             }

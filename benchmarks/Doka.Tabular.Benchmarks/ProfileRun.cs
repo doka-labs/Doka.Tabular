@@ -209,6 +209,7 @@ public sealed class ProfileRun
     /// <summary>Imports the standard records of the input into a destination, such as an EF target.</summary>
     public async Task<ProfileOutcome> ImportIntoAsync(
         TabularImportDestination<ProfileRow> destination,
+        ImportStrategy strategy,
         CancellationToken cancellationToken
     )
     {
@@ -218,13 +219,21 @@ public sealed class ProfileRun
                 input,
                 ProfileMaps.Standard,
                 destination,
-                new ExcelImportOptions { Binding = Binding },
+                new ExcelImportOptions
+                {
+                    Binding = Binding,
+                    Strategy = strategy,
+                },
                 cancellationToken)
             : await _formats.Csv.ImportAsync(
                 input,
                 ProfileMaps.Standard,
                 destination,
-                new CsvImportOptions { Binding = Binding },
+                new CsvImportOptions
+                {
+                    Binding = Binding,
+                    Strategy = strategy,
+                },
                 cancellationToken);
 
         return new ProfileOutcome(report.Status, report.RowsImported, [], ErrorRecords(report.Errors));

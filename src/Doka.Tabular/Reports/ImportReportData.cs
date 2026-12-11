@@ -18,4 +18,6 @@ internal sealed record ImportReportData(
 )
 {
     public IReadOnlyList<TabularRejectedRecord> RejectedRecordLocations { get; init; } = [];
+
+    public char? CsvDelimiter { get; init; }
 }

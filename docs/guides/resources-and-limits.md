@@ -26,3 +26,33 @@ unchanged. Exports into a stream write while the source is read;
 
 Own temporary files are removed on success, failure, and cancellation. A
 buffered file handed to the caller is removed when its stream is disposed.
+
+## Memory of imports into a target
+
+An import into a write target does not hold the rows of a table. A partial
+import without source key reads the table once and passes each valid row to
+the target as it is read; an EF Core target commits its groups and a
+[batch destination](custom-destinations.md#reading-and-memory) completes its
+batches as it goes, so a failure or cancellation while reading keeps the groups
+committed before it, like a parser abort. A strict import, or one with a source key, first reads and
+checks every record and the keys, then reads the input a second time and
+passes the released rows; the first pass keeps the typed key values and two
+numbers per valid row, and the numbers of the rejected records. Errors, counters
+and rejected locations are the same as when the table is read into memory.
+
+| Input of a strict or keyed import | Second pass reads |
+| --- | --- |
+| Path, or seekable stream at position 0 | the input again |
+| Excel workbook, or import with journal | the buffered copy that the call makes anyway |
+| Other stream, `AllowSpill = true` and no `MaxTemporaryBytes` | a copy in the import buffer, spilled when larger |
+| Other stream otherwise | nothing: the table is read into memory, so the copy cannot add a limit error |
+
+Converters and rules run once per record in the first pass and once more for
+each released record in the second. A workbook sheet that is read twice counts
+once against `MaxExpandedBytes`. An import without target still returns its
+records in the report and holds them; `ReturnItems` of an EF Core target holds
+the written items for the same reason.
+
+Measured with the benchmark profiles on SQLite, the managed heap of a partial
+import of 1,000,000 CSV rows into EF Core grows by about 12 MB, the same as for
+100,000 rows; reading the table into memory first needed about 490 MB.

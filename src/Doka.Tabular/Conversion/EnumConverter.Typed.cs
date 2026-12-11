@@ -70,6 +70,12 @@ internal sealed class EnumConverter<TEnum> : ValueConverter<TEnum>
         out _,
         out failure);
 
+    /// <summary>A name or label is free text; the number of <c>ExportAsNumber</c> is not.</summary>
+    protected override bool IsFreeText(
+        TEnum value,
+        FieldSettings settings
+    ) => !settings.ExportAsNumber;
+
     public override bool TryWriteExcel(
         TEnum value,
         FieldSettings settings,

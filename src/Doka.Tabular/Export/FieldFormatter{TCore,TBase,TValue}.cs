@@ -281,7 +281,9 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
             var start = output.Length;
             output.Append(text.Span);
             Masking.Apply(output.Written(start), mask);
-            cell = OutputCell.FromText(output.Slice(start));
+            cell = cell.IsFreeText
+                ? OutputCell.FromFreeText(output.Slice(start))
+                : OutputCell.FromText(output.Slice(start));
         }
 
         return true;
@@ -329,7 +331,7 @@ internal sealed class FieldFormatter<TCore, TBase, TValue> : FieldFormatter
             return false;
         }
 
-        cell = OutputCell.FromText(nullText.AsMemory());
+        cell = OutputCell.FromFreeText(nullText.AsMemory());
 
         return true;
     }

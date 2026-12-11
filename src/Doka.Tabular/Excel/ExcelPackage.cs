@@ -204,6 +204,20 @@ internal sealed partial class ExcelPackage : IAsyncDisposable
     }
 
     /// <summary>
+    /// Opens a part that a first pass of the same call already read under the expansion budget; the second read
+    /// unpacks the same bytes and is not counted again, so that reading a sheet twice keeps the budget of one read.
+    /// </summary>
+    public Task<Stream> ReopenPartAsync(
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        var entry = _archive.GetEntry(path) ?? throw new InvalidDataException($"The part {path} is missing.");
+
+        return entry.OpenAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Checks stored text while it is read. An escape spells one character with seven, so the stored text may be up to
     /// seven times the limit; the decoded value is checked with <see cref="CheckLength" />.
     /// </summary>

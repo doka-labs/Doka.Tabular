@@ -9,6 +9,7 @@ internal abstract class PreparedExportSheet
     public abstract Task<TableExportOutcome> WriteAsync(
         ExcelWorkbookWriter workbook,
         ErrorCollector errors,
+        ProgressReporter? reporter,
         CancellationToken cancellationToken
     );
 }

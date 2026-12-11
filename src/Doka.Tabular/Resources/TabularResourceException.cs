@@ -1,6 +1,9 @@
 namespace Doka.Tabular;
 
-/// <summary>Thrown inside the pipeline when a limit or an I/O step fails; converted to a technical error.</summary>
+/// <summary>
+/// Thrown inside the pipeline when a limit, an I/O step, or the progress callback fails; converted to the technical error
+/// it carries.
+/// </summary>
 internal sealed class TabularResourceException : Exception
 {
     private TabularResourceException(
@@ -24,4 +27,9 @@ internal sealed class TabularResourceException : Exception
     public static TabularResourceException Io(
         string message
     ) => new(TabularError.Create(TabularErrorCodes.Io.Failed, TabularErrorKind.Technical, message));
+
+    /// <summary>Ends the run after the progress callback failed; the error is the failure of the call.</summary>
+    public static TabularResourceException ProgressFailed(
+        TabularError error
+    ) => new(error);
 }

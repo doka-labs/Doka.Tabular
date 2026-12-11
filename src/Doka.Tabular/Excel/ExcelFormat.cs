@@ -31,6 +31,12 @@ public sealed partial class ExcelFormat
                 options.MaxFieldCharacters,
                 options.MaxExpandedBytes),
             "Doka.Tabular.Excel");
+
+        if (options.Import?.Progress is not null
+            || options.Export?.Progress is not null)
+        {
+            _runtime.Problems.Add(FormatRuntime.ProgressDefaultProblem());
+        }
     }
 
     [RequiresDynamicCode(
@@ -109,6 +115,7 @@ public sealed partial class ExcelFormat
         IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
+        Progress = call.Progress,
     };
 
     private static void CheckImport(
@@ -195,10 +202,20 @@ public sealed partial class ExcelFormat
             errors.AddFatal(error);
         }
 
+        var reporter = call.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
         Func<Stream, CancellationToken, Task<ProduceResult>> produce = configuration.Count > 0
             ? ExportRunner.NothingProduced
-            : new SheetExport<TSource>(source!, plan!, sheetPlan!, sheetName, settings.WriteHeader, errors)
-                .ProduceAsync;
+            : new SheetExport<TSource>(
+                source!,
+                plan!,
+                sheetPlan!,
+                sheetName,
+                settings.WriteHeader,
+                errors,
+                reporter).ProduceAsync;
 
         return await ExportRunner
             .RunAsync(
@@ -207,8 +224,7 @@ public sealed partial class ExcelFormat
                 errors,
                 scope,
                 _runtime.Limits,
-                "excel",
-                TabularType.Excel.ContentType,
+                new ExportOutput("excel", TabularType.Excel.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
     }
@@ -252,7 +268,10 @@ public sealed partial class ExcelFormat
         var defaults = _options.Import ?? new ExcelImportOptions();
         if (call is null)
         {
-            return defaults;
+            // WHY: Progress is a setting of the call; the configuration error of a default must not report to it.
+            return defaults.Progress is null
+                ? defaults
+                : defaults with { Progress = null };
         }
 
         return new ExcelImportOptions
@@ -273,6 +292,7 @@ public sealed partial class ExcelFormat
             EndRow = call.EndRow ?? defaults.EndRow,
             VisibleRowsOnly = call.VisibleRowsOnly ?? defaults.VisibleRowsOnly,
             ExpectedVariant = call.ExpectedVariant ?? defaults.ExpectedVariant,
+            Progress = call.Progress,
         };
     }
 
@@ -283,7 +303,10 @@ public sealed partial class ExcelFormat
         var defaults = _options.Export ?? new ExcelExportOptions();
         if (call is null)
         {
-            return defaults;
+            // WHY: Progress is a setting of the call; the configuration error of a default must not report to it.
+            return defaults.Progress is null
+                ? defaults
+                : defaults with { Progress = null };
         }
 
         return new ExcelExportOptions
@@ -296,6 +319,7 @@ public sealed partial class ExcelFormat
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
             SheetName = call.SheetName ?? defaults.SheetName,
             Layout = call.Layout ?? defaults.Layout,
+            Progress = call.Progress,
         };
     }
 
@@ -319,7 +343,8 @@ public sealed partial class ExcelFormat
         ExcelSheetPlan SheetPlan,
         TabularSheetName SheetName,
         bool WriteHeader,
-        ErrorCollector Errors
+        ErrorCollector Errors,
+        ProgressReporter? Reporter
     )
     {
         public async Task<ProduceResult> ProduceAsync(
@@ -331,6 +356,7 @@ public sealed partial class ExcelFormat
 
             await using (workbook.ConfigureAwait(false))
             {
+                Reporter?.Begin(TabularProgressPhase.Writing, null);
                 TableExportOutcome outcome;
                 var sheet = await workbook
                     .AddSheetAsync(SheetPlan, cancellationToken)
@@ -346,6 +372,7 @@ public sealed partial class ExcelFormat
                             sheet,
                             Errors,
                             SheetName,
+                            Reporter,
                             cancellationToken)
                         .ConfigureAwait(false);
                 }

@@ -16,6 +16,9 @@ with EF Core on a relational database.
   from one target to the next.
 - Commit a strict import in one transaction or a partial import in commit
   groups; a row that fails is reset through its savepoint.
+- Write while the file is read, without holding its rows in memory: a partial
+  import commits each group as it reads, a strict or keyed one checks the file
+  first and writes in a second read.
 - Write into a transaction of the application, which Tabular never commits.
 - Skip or reject a file that was already imported, recognized by the SHA-256
   hash of its bytes in an import journal.

@@ -42,6 +42,7 @@ other systems through CSV and Excel files and needs:
 - imports into EF Core entities with insert, upsert, and lookup, transactions,
   and protection against importing the same file twice; or
 - no third-party dependency: the core package depends only on
+  `Microsoft.Extensions.DependencyInjection.Abstractions` and
   `Microsoft.Extensions.Logging.Abstractions`, the EF package only on
   `Microsoft.EntityFrameworkCore.Relational`.
 

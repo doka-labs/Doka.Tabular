@@ -34,6 +34,8 @@ internal sealed partial class CsvRecordSource : IRecordSource
 
     public TabularSheetName? SheetName => null;
 
+    public char? Delimiter => _settings.Delimiter;
+
     public bool MissingIsStructural => true;
 
     // WHY: ValueTask; called once per record. FormatImportBenchmarks csv-medium (100,000 rows) allocated 35,466 KB with
@@ -247,7 +249,21 @@ internal sealed partial class CsvRecordSource : IRecordSource
         long fieldLine
     )
     {
-        _cells.Add(SourceCell.FromText(_text.Slice(fieldStart)));
+        // WHY: The quote of the export comes off before trimming, null markers, and header binding see the field, so
+        // they compare the text the export was given (D-030).
+        var neutralized = _settings.NeutralizeFormulas
+            && FormulaNeutralization.HasPrefix(
+                _text.Slice(fieldStart)
+                    .Span);
+
+        _cells.Add(
+            SourceCell.FromText(
+                _text.Slice(
+                    fieldStart
+                    + (neutralized
+                        ? 1
+                        : 0))));
+
         _lineOffsets.Add((int)(fieldLine - _recordLine));
     }
 

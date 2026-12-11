@@ -61,7 +61,8 @@ The commands reproduce them locally from the repository root.
 
 - The projects under `src/` take no dependency beyond the ones
   [D-002](docs/decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md)
-  allows: `Microsoft.Extensions.Logging.Abstractions` for `Doka.Tabular` and
+  allows: `Microsoft.Extensions.DependencyInjection.Abstractions` and
+  `Microsoft.Extensions.Logging.Abstractions` for `Doka.Tabular` and
   `Microsoft.EntityFrameworkCore.Relational` for
   `Doka.Tabular.EntityFrameworkCore`.
 - `Csv/` and `Excel/` never use each other, and neither uses `Formats/`; the

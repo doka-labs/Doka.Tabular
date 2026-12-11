@@ -18,7 +18,20 @@ public static class ProfileRuns
 
     public static TheoryData<string> Exports => new(FormatExportBenchmarks.Profiles.Select(profile => profile.Id));
 
-    public static TheoryData<string> Storage => new(StorageBenchmarks.Profiles.Select(profile => profile.Id));
+    public static TheoryData<string, ImportStrategy> StorageStrategies
+    {
+        get
+        {
+            var data = new TheoryData<string, ImportStrategy>();
+            foreach (var profile in StorageBenchmarks.Profiles)
+            {
+                data.Add(profile.Id, ImportStrategy.Strict);
+                data.Add(profile.Id, ImportStrategy.Partial);
+            }
+
+            return data;
+        }
+    }
 
     public static TheoryData<string> Stores => new(FileStoreBenchmarks.Profiles.Select(profile => profile.Id));
 

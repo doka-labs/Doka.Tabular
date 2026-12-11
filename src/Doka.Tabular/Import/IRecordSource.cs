@@ -6,6 +6,9 @@ internal interface IRecordSource
     /// <summary>Gets the worksheet, for error locations; <see langword="null" /> for CSV.</summary>
     TabularSheetName? SheetName { get; }
 
+    /// <summary>Gets the field delimiter the records are read with; <see langword="null" /> for a worksheet.</summary>
+    char? Delimiter { get; }
+
     /// <summary>Gets whether missing positions are structural errors (CSV) or empty cells (Excel).</summary>
     bool MissingIsStructural { get; }
 

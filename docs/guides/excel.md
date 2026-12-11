@@ -69,4 +69,7 @@ var customers = report.Get(customerSheet).Items;
 ```
 
 A strict import covers all sheets; `TabularWriteOptions.TransactionPerSheet`
-gives each sheet its own transaction.
+gives each sheet its own transaction. Sheets with a target are written while
+they are read: a strict import checks every sheet of its transaction before the
+first write and then reads them a second time, see
+[memory of imports into a target](resources-and-limits.md#memory-of-imports-into-a-target).

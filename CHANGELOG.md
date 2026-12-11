@@ -6,11 +6,47 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `Progress` in the CSV, Excel, workbook, and common import and export
+  options receives `TabularProgress` reports with the phase (`Reading`,
+  `Checking`, `Writing`, `Completed`), rows read, rejected, and written, the
+  bytes read and total of the input where known, and the sheet of a workbook:
+  at each phase change, every 1000 records, after each commit group or batch,
+  and once at the end with the counters of the report. An exception of the
+  callback fails the call with `tabular.callback.failed`; a progress in the
+  defaults of a format instance is a configuration error.
+- `AddTabular()` and `AddTabular(Action<TabularServiceOptions>)` on
+  `IServiceCollection` register `CsvFormat`, `ExcelFormat`, `TabularImport`,
+  and `TabularExport` as singletons; with
+  `TabularServiceOptions.UseContainerServices`, on by default, the formats
+  take the logger factory and the clock of the container, and with it off
+  they use their settings exactly as given; existing registrations are
+  kept. `Doka.Tabular` now depends on
+  `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.16.
+- `NeutralizeFormulas` in `CsvExportOptions` puts a single quote before free
+  text, headers included, that starts with `=`, `+`, `-`, `@`, a tab, CR, LF,
+  or a full-width form of the first four, against formula injection in
+  spreadsheet programs; numbers, dates, and other formatted values stay
+  unchanged. The same option in `CsvImportOptions` removes that quote again.
+  Both are off by default and reachable through `TabularExportOptions.Csv`
+  and `TabularImportOptions.Csv`.
+- `TabularBatchDestination.For` creates an import destination of the core
+  package from an `ITabularBatchWriter<T>` or a function over a batch, for
+  typed and row maps and for workbook sheets. The writer receives the valid
+  records in batches of `TabularBatchOptions.BatchSize` while the input is
+  read, is completed or abandoned per the strategy like an EF Core target, and
+  can reject single rows with an own error code or report an uncertain batch.
+- `DelimiterCandidates` in the CSV import options detects the delimiter from
+  a list such as `;`, `,` and tab: the header record, or the first 20 records
+  without a header, must split into the same number of fields for exactly
+  one candidate; a file without any candidate uses the first one, and an
+  ambiguous or inconsistent file is `tabular.schema.formatMismatch`.
+  `ImportReport<T>.CsvDelimiter` names the delimiter a CSV import used.
 - `IncludeRejectedRecordLocations` in the CSV, Excel, workbook, and common
   import options lists the record and row number of every record rejected
-  because of its own data errors in `ImportReport<T>.RejectedRecordLocations`,
-  also when `MaxErrorDetails` limits the error details. The list holds
-  coordinates only and stays empty by default.
+  because of its own data errors or by the write target, an EF Core target or
+  a batch writer, in `ImportReport<T>.RejectedRecordLocations`, also when
+  `MaxErrorDetails` limits the error details. The list holds coordinates only
+  and stays empty by default.
 - `FileTimeZoneFrom(ColumnKey)` on `DateTime`, `DateTime?`, `DateTimeOffset`,
   and `DateTimeOffset?` columns takes the time zone of each row from a string
   column of the same map, as an IANA or Windows ID, on import and export; an
@@ -21,6 +57,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- An import into a write target no longer holds the rows of a table in memory.
+  A partial import without source key passes each row to the target while it
+  reads the file, and the target commits its groups as it goes; a strict import
+  or one with a source key first checks every record and the keys, keeping only
+  key values and row coordinates, then reads the input a second time and writes.
+  Report, errors, and rejected locations stay the same. A forward-only input of
+  such a strict or keyed import is now copied to the import buffer, which may
+  spill; with `AllowSpill = false` or a `MaxTemporaryBytes` budget the table is
+  read into memory as before. In a partial import without source key, a failed
+  or canceled read keeps the groups committed before it.
 - The dependency floors rise to the December 2026 servicing release:
   `Doka.Tabular` needs `Microsoft.Extensions.Logging.Abstractions` 10.0.16
   instead of 10.0.15, and `Doka.Tabular.EntityFrameworkCore` needs

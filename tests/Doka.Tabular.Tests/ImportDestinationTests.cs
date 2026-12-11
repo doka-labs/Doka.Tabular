@@ -336,26 +336,27 @@ public sealed class ImportDestinationTests
                 CancellationToken cancellationToken
             ) => Task.FromResult(_owner.Gate());
 
-            public Task<SinkOutcome<Line>> WriteAsync(
-                IReadOnlyList<ImportedRow<Line>> rows,
+            public async Task<SinkOutcome<Line>> WriteAsync(
+                IImportRowFeed<Line> rows,
                 ImportSinkWrite write,
                 CancellationToken cancellationToken
             )
             {
                 _owner.Writes++;
-                var items = rows
-                    .Select(row => row.Item)
-                    .ToList();
+                List<Line> items = [];
+                while (await rows.MoveNextAsync())
+                {
+                    items.Add(rows.Current.Item);
+                }
 
                 _owner.Written.AddRange(items);
 
-                return Task.FromResult(
-                    new SinkOutcome<Line>
-                    {
-                        RowsImported = items.Count,
-                        Items = items,
-                        CommitConfirmed = true,
-                    });
+                return new SinkOutcome<Line>
+                {
+                    RowsImported = items.Count,
+                    Items = items,
+                    CommitConfirmed = true,
+                };
             }
 
             public Task<SinkOutcome<Line>> AbandonAsync() => Task.FromResult(new SinkOutcome<Line>());

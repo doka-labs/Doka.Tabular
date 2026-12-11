@@ -1,22 +1,102 @@
 #nullable enable
+Doka.Tabular.Csv.CsvExportOptions.NeutralizeFormulas.get -> bool?
+Doka.Tabular.Csv.CsvExportOptions.NeutralizeFormulas.init -> void
+Doka.Tabular.Csv.CsvExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Csv.CsvExportOptions.Progress.init -> void
+Doka.Tabular.Csv.CsvImportOptions.DelimiterCandidates.get -> System.Collections.Generic.IReadOnlyList<char>?
+Doka.Tabular.Csv.CsvImportOptions.DelimiterCandidates.init -> void
 Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.Csv.CsvImportOptions.NeutralizeFormulas.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.NeutralizeFormulas.init -> void
+Doka.Tabular.Csv.CsvImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Csv.CsvImportOptions.Progress.init -> void
+Doka.Tabular.Excel.ExcelExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelExportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelImportOptions.Progress.init -> void
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.Progress.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.Progress.init -> void
+Doka.Tabular.ITabularBatchWriter<T>
+Doka.Tabular.ITabularBatchWriter<T>.AbandonAsync() -> System.Threading.Tasks.Task!
+Doka.Tabular.ITabularBatchWriter<T>.CompleteAsync() -> System.Threading.Tasks.Task!
+Doka.Tabular.ITabularBatchWriter<T>.WriteAsync(System.Collections.Generic.IReadOnlyList<T>! batch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Doka.Tabular.TabularBatchResult!>!
+Doka.Tabular.ImportReport<T>.CsvDelimiter.get -> char?
 Doka.Tabular.ImportReport<T>.RejectedRecordLocations.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularRejectedRecord>!
+Doka.Tabular.TabularBatchDestination
+Doka.Tabular.TabularBatchOptions
+Doka.Tabular.TabularBatchOptions.<Clone>$() -> Doka.Tabular.TabularBatchOptions!
+Doka.Tabular.TabularBatchOptions.BatchSize.get -> int
+Doka.Tabular.TabularBatchOptions.BatchSize.init -> void
+Doka.Tabular.TabularBatchOptions.Equals(Doka.Tabular.TabularBatchOptions? other) -> bool
+Doka.Tabular.TabularBatchOptions.TabularBatchOptions() -> void
+Doka.Tabular.TabularBatchOptions.TransactionPerSheet.get -> bool
+Doka.Tabular.TabularBatchOptions.TransactionPerSheet.init -> void
+Doka.Tabular.TabularBatchRejection
+Doka.Tabular.TabularBatchRejection.Code.get -> Doka.Tabular.TabularErrorCode!
+Doka.Tabular.TabularBatchRejection.Index.get -> int
+Doka.Tabular.TabularBatchRejection.TabularBatchRejection(int index, Doka.Tabular.TabularErrorCode! code) -> void
+Doka.Tabular.TabularBatchResult
+Doka.Tabular.TabularExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.TabularExportOptions.Progress.init -> void
 Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.init -> void
+Doka.Tabular.TabularImportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
+Doka.Tabular.TabularImportOptions.Progress.init -> void
+Doka.Tabular.TabularProgress
+Doka.Tabular.TabularProgress.BytesRead.get -> long?
+Doka.Tabular.TabularProgress.Phase.get -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgress.RowsRead.get -> long
+Doka.Tabular.TabularProgress.RowsRejected.get -> long
+Doka.Tabular.TabularProgress.RowsWritten.get -> long
+Doka.Tabular.TabularProgress.SheetName.get -> Doka.Tabular.TabularSheetName?
+Doka.Tabular.TabularProgress.TabularProgress() -> void
+Doka.Tabular.TabularProgress.TotalBytes.get -> long?
+Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Checking = 1 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Completed = 3 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Reading = 0 -> Doka.Tabular.TabularProgressPhase
+Doka.Tabular.TabularProgressPhase.Writing = 2 -> Doka.Tabular.TabularProgressPhase
 Doka.Tabular.TabularRejectedRecord
 Doka.Tabular.TabularRejectedRecord.RecordNumber.get -> long
 Doka.Tabular.TabularRejectedRecord.RowNumber.get -> long?
 Doka.Tabular.TabularRejectedRecord.TabularRejectedRecord() -> void
+Doka.Tabular.TabularServiceCollectionExtensions
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddTabular() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Doka.Tabular.TabularServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddTabular(System.Action<Doka.Tabular.TabularServiceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Doka.Tabular.TabularServiceOptions
+Doka.Tabular.TabularServiceOptions.Csv.get -> Doka.Tabular.Csv.CsvFormatOptions!
+Doka.Tabular.TabularServiceOptions.Csv.set -> void
+Doka.Tabular.TabularServiceOptions.Excel.get -> Doka.Tabular.Excel.ExcelFormatOptions!
+Doka.Tabular.TabularServiceOptions.Excel.set -> void
+Doka.Tabular.TabularServiceOptions.TabularServiceOptions() -> void
+Doka.Tabular.TabularServiceOptions.UseContainerServices.get -> bool
+Doka.Tabular.TabularServiceOptions.UseContainerServices.set -> void
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 Doka.Tabular.TabularTimeColumnExtensions.extension<TBuilder>(Doka.Tabular.TabularValueBuilder<System.DateTimeOffset?, TBuilder!>!).FileTimeZoneFrom(Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
+const Doka.Tabular.TabularProgress.RowInterval = 1000 -> int
+override Doka.Tabular.TabularBatchOptions.Equals(object? obj) -> bool
+override Doka.Tabular.TabularBatchOptions.GetHashCode() -> int
+override Doka.Tabular.TabularBatchOptions.ToString() -> string!
+static Doka.Tabular.TabularBatchDestination.For<T>(Doka.Tabular.ITabularBatchWriter<T>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.For<T>(System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchOptions.operator !=(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
+static Doka.Tabular.TabularBatchOptions.operator ==(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
+static Doka.Tabular.TabularBatchResult.Rejected(System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularBatchRejection!>! rejections) -> Doka.Tabular.TabularBatchResult!
+static Doka.Tabular.TabularBatchResult.Uncertain.get -> Doka.Tabular.TabularBatchResult!
+static Doka.Tabular.TabularBatchResult.Written.get -> Doka.Tabular.TabularBatchResult!
 static Doka.Tabular.TabularErrorCodes.Conversion.UnknownTimeZone.get -> Doka.Tabular.TabularErrorCode!
+static Doka.Tabular.TabularServiceCollectionExtensions.AddTabular(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Doka.Tabular.TabularServiceCollectionExtensions.AddTabular(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Doka.Tabular.TabularServiceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTime?, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!
 static Doka.Tabular.TabularTimeColumnExtensions.FileTimeZoneFrom<TBuilder>(this Doka.Tabular.TabularValueBuilder<System.DateTimeOffset, TBuilder!>! builder, Doka.Tabular.ColumnKey! zoneColumn) -> TBuilder!

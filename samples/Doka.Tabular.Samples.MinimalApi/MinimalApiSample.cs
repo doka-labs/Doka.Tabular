@@ -27,31 +27,11 @@ public static class MinimalApiSample
 
         builder.Services.AddSingleton<ContactStore>();
 
-        // The format instances carry defaults, limits, and logging; the application registers them itself.
-        builder.Services.AddSingleton(provider => new CsvFormat(
-            new CsvFormatOptions
-            {
-                Diagnostics =
-                    new TabularDiagnosticsOptions { LoggerFactory = provider.GetRequiredService<ILoggerFactory>() },
-                Export = new CsvExportOptions { Delimiter = ';' },
-            }));
-
-        builder.Services.AddSingleton(provider => new ExcelFormat(
-            new ExcelFormatOptions
-            {
-                Diagnostics = new TabularDiagnosticsOptions
-                {
-                    LoggerFactory = provider.GetRequiredService<ILoggerFactory>(),
-                },
-            }));
-
-        builder.Services.AddSingleton(provider => new TabularExport(
-            provider.GetRequiredService<CsvFormat>(),
-            provider.GetRequiredService<ExcelFormat>()));
-
-        builder.Services.AddSingleton(provider => new TabularImport(
-            provider.GetRequiredService<CsvFormat>(),
-            provider.GetRequiredService<ExcelFormat>()));
+        // The formats and entry points are singletons; the formats take the logger factory of the host.
+        builder.Services.AddTabular(options => options.Csv = new CsvFormatOptions
+        {
+            Export = new CsvExportOptions { Delimiter = ';' },
+        });
 
         var app = builder.Build();
         app.MapPost("/contacts/export", ExportBufferedAsync);

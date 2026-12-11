@@ -188,6 +188,14 @@ internal sealed class BooleanConverter : ValueConverter<bool>
         return true;
     }
 
+    /// <summary>A label of the application, fixed or translated, is free text; the standard words are not.</summary>
+    protected override bool IsFreeText(
+        bool value,
+        FieldSettings settings
+    ) => value
+        ? settings.TrueText is not null || settings.TrueTranslationKey is not null
+        : settings.FalseText is not null || settings.FalseTranslationKey is not null;
+
     public override bool TryWriteExcel(
         bool value,
         FieldSettings settings,

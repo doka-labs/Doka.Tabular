@@ -71,6 +71,7 @@ public sealed record ReferenceProfile(
         Of("xlsx-errors", ProfileFormat.Xlsx, Medium) with { ErrorsPerThousand = 10 },
         Of("ef-csv-medium", ProfileFormat.Csv, Medium) with { Target = ProfileTarget.EntityFramework },
         Of("ef-xlsx-medium", ProfileFormat.Xlsx, Medium) with { Target = ProfileTarget.EntityFramework },
+        Of("ef-csv-large", ProfileFormat.Csv, Large) with { Target = ProfileTarget.EntityFramework },
         Of("store-csv-medium", ProfileFormat.Csv, Medium) with { Target = ProfileTarget.FileStore },
         Of("store-xlsx-medium", ProfileFormat.Xlsx, Medium) with { Target = ProfileTarget.FileStore },
     ];

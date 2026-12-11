@@ -22,15 +22,7 @@ public static class ControllerSample
             .AddApplicationPart(typeof(ArticlesController).Assembly)
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-        builder.Services.AddSingleton(new CsvFormat(new CsvFormatOptions()));
-        builder.Services.AddSingleton(new ExcelFormat(new ExcelFormatOptions()));
-        builder.Services.AddSingleton(provider => new TabularExport(
-            provider.GetRequiredService<CsvFormat>(),
-            provider.GetRequiredService<ExcelFormat>()));
-
-        builder.Services.AddSingleton(provider => new TabularImport(
-            provider.GetRequiredService<CsvFormat>(),
-            provider.GetRequiredService<ExcelFormat>()));
+        builder.Services.AddTabular();
 
         var app = builder.Build();
         app.MapControllers();

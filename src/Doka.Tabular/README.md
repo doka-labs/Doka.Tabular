@@ -11,7 +11,9 @@ files.
 - Describe the columns of a record type once in an immutable map and use it
   for import and export in CSV and Excel.
 - Read and write CSV after RFC 4180 with a chosen delimiter, encoding, header
-  mode and line-break rules.
+  mode and line-break rules; imports can detect the delimiter from candidates,
+  and CSV exports can be protected against formula injection with a quote
+  prefix that the import removes again.
 - Read XLSX Transitional, XLSX Strict and XLSM workbooks and write XLSX, with
   sheet selection, row ranges and a table layout with a styled header.
 - Import and export workbooks with several sheets in one call.
@@ -20,10 +22,15 @@ files.
   directions.
 - Import strictly or partially and read the status, the counters and a stable
   error code with its location for every rejected record from the report.
+- Write imported records in batches into an own store through a function or a
+  writer that completes, abandons, or rejects single rows.
 - Import from and export to streams, paths or a buffered file, with limits for
   memory, temporary files and input size.
 - Follow every call in logs and traces through `ILogger` and an
   `ActivitySource`, without source values in the events.
+- Register both formats and the common entry points as singletons in a
+  dependency container with `AddTabular()`; the formats take the logger
+  factory and the clock of the container.
 
 ## Compatibility
 
@@ -34,6 +41,7 @@ files.
 ## Installation
 
 The package targets `net10.0`. It depends only on
+`Microsoft.Extensions.DependencyInjection.Abstractions` and
 `Microsoft.Extensions.Logging.Abstractions`, which NuGet installs with it.
 
 ```sh
@@ -154,6 +162,7 @@ var lines = report.RejectedRecordLocations.Select(record => record.RowNumber);
 - [CSV](https://github.com/doka-labs/Doka.Tabular/blob/main/docs/guides/csv.md)
 - [Excel](https://github.com/doka-labs/Doka.Tabular/blob/main/docs/guides/excel.md)
 - [Errors and reports](https://github.com/doka-labs/Doka.Tabular/blob/main/docs/guides/errors-and-reports.md)
+- [Custom destinations](https://github.com/doka-labs/Doka.Tabular/blob/main/docs/guides/custom-destinations.md)
 - [API reference](https://doka-labs.github.io/Doka.Tabular/)
 
 ## Feedback and support

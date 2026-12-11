@@ -17,6 +17,7 @@ internal sealed partial class WorkbookImportRun
     private readonly List<IImportSinkHandle> _journals;
     private readonly bool _perSheet;
     private readonly List<PreparedImportSheet> _prepared;
+    private readonly ProgressReporter? _reporter;
     private readonly SheetRun?[] _runs;
     private readonly FormatRuntime _runtime;
     private readonly OperationScope _scope;
@@ -53,6 +54,10 @@ internal sealed partial class WorkbookImportRun
         _strategy = workbook.Strategy ?? defaults.Strategy ?? ImportStrategy.Strict;
         _errors = new ErrorCollector(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails);
         _files = new TemporaryFiles(runtime.Limits);
+        _reporter = workbook.Progress is { } progress
+            ? new ProgressReporter(progress, cancellationToken)
+            : null;
+
         _configuration = [.. runtime.Problems];
         if (ErrorCollector.LimitProblem(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails) is { } limitProblem)
         {
@@ -189,7 +194,7 @@ internal sealed partial class WorkbookImportRun
         {
             _configuration.Add(
                 TabularError.Configuration(
-                    "A strict workbook import over several databases cannot be atomic; use one TabularDatabase or TransactionPerSheet."));
+                    "A strict workbook import whose write targets do not share one transaction cannot be atomic; use write targets with one shared transaction or TransactionPerSheet."));
         }
 
         if (_journals.Count > 1)

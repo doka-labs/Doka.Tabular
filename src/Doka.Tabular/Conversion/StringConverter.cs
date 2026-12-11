@@ -89,6 +89,11 @@ internal sealed class StringConverter : ValueConverter<string>
         return true;
     }
 
+    protected override bool IsFreeText(
+        string value,
+        FieldSettings settings
+    ) => true;
+
     public override bool TryWriteExcel(
         string value,
         FieldSettings settings,
@@ -102,7 +107,7 @@ internal sealed class StringConverter : ValueConverter<string>
         if (settings.Padding is null)
         {
             failure = default;
-            cell = OutputCell.FromText(value.AsMemory());
+            cell = OutputCell.FromFreeText(value.AsMemory());
 
             return true;
         }

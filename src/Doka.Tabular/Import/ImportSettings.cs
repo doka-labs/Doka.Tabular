@@ -26,6 +26,9 @@ internal sealed class ImportSettings
     /// <summary>Gets the source keys of the write targets; applied together with <see cref="SourceKey" />.</summary>
     public IReadOnlyList<TabularSourceKey> TargetKeys { get; init; } = [];
 
+    /// <summary>Gets the progress of a single-table call; a workbook import reports for all its sheets itself.</summary>
+    public IProgress<TabularProgress>? Progress { get; init; }
+
     public IEnumerable<TabularSourceKey> AllKeys => SourceKey is null
         ? TargetKeys
         : TargetKeys.Prepend(SourceKey);

@@ -1,6 +1,6 @@
 namespace Doka.Tabular.Excel;
 
-internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
+internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
 {
     private readonly TabularImportDestination<T>? _destination;
     private readonly ImportShape<T> _shape;
@@ -94,7 +94,7 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
         };
     }
 
-    private sealed class Prepared : PreparedImportSheet
+    private sealed partial class Prepared : PreparedImportSheet
     {
         private readonly bool _includeRejectedRecordLocations;
         private readonly ImportPlan<T> _plan;
@@ -115,6 +115,11 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
 
         public override IImportSinkHandle? Sink => _sink;
 
+        /// <summary>
+        /// Reads a sheet without target into memory. A sheet with target is read while it is written; when it needs
+        /// a check, this first pass reads, converts, and checks every record without keeping the rows. The progress
+        /// of the call counts the records of the sheet from here on.
+        /// </summary>
         [RequiresDynamicCode(
             "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
         [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
@@ -122,46 +127,49 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
             ExcelPackage package,
             ExcelSheetInfo sheet,
             ErrorCollector errors,
+            ProgressReporter? reporter,
             CancellationToken cancellationToken
         )
         {
             Context.Uses1904DateSystem = package.Uses1904DateSystem;
-            var source = new ExcelSheetSource(package, sheet, ReadSettings);
+            var outcome = new TableOutcome<T>(_includeRejectedRecordLocations) { Progress = reporter };
+            reporter?.Track(outcome);
+            var table = new TableStream<T>(_plan, outcome, errors, cancellationToken);
+            var run = new Run(this, outcome, table, package, sheet);
 
+            // WHY: The rows checked before a technical abort stay with the workbook report of this sheet.
+            LastRun = run;
+            if (_sink is not null
+                && !table.NeedsCheck)
+            {
+                return run;
+            }
+
+            reporter?.Begin(
+                _sink is null
+                    ? TabularProgressPhase.Reading
+                    : TabularProgressPhase.Checking,
+                Name);
+
+            var source = new ExcelSheetSource(package, sheet, ReadSettings, rereads: false);
             await using (source.ConfigureAwait(false))
             {
-                var outcome = new TableOutcome<T>(_includeRejectedRecordLocations);
-                try
+                if (_sink is null)
                 {
                     await ImportEngine
                         .ReadTableAsync(source, _plan, outcome, errors, cancellationToken)
                         .ConfigureAwait(false);
                 }
-                catch (Exception exception) when (exception is not OutOfMemoryException)
+                else
                 {
-                    // WHY: The rows checked before a technical abort stay with the workbook report of this sheet.
-                    LastRun = RunOf(outcome);
-
-                    throw;
+                    await table
+                        .CheckAsync(source)
+                        .ConfigureAwait(false);
                 }
-
-                return LastRun = RunOf(outcome);
             }
-        }
 
-        private Run RunOf(
-            TableOutcome<T> outcome
-        ) => new(this, outcome)
-        {
-            Counts = new TableCounts(
-                outcome.RowsRead,
-                outcome.RowsRejected,
-                outcome.HadDataErrors,
-                outcome.Aborted,
-                outcome.Canceled,
-                outcome.SchemaFailed,
-                outcome.Valid.Count),
-        };
+            return run;
+        }
 
         public override object EmptyReport(
             ReportStatus status,
@@ -185,148 +193,6 @@ internal sealed class WorkbookImportSheet<T> : WorkbookImportSheet
             _sink is null
                 ? []
                 : null);
-
-        private sealed class Run : SheetRun
-        {
-            private readonly TableOutcome<T> _outcome;
-            private readonly Prepared _owner;
-            private SinkOutcome<T>? _written;
-
-            public Run(
-                Prepared owner,
-                TableOutcome<T> outcome
-            )
-            {
-                _owner = owner;
-                _outcome = outcome;
-            }
-
-            public override async Task<SinkCounts?> WriteAsync(
-                ImportSinkWrite write,
-                ErrorCollector errors,
-                CancellationToken cancellationToken
-            )
-            {
-                if (_owner._sink is null)
-                {
-                    return null;
-                }
-
-                var rows = write.Strategy == ImportStrategy.Strict && Counts.HasErrors
-                    ? []
-                    : _outcome.Valid;
-
-                _written = await _owner
-                    ._sink
-                    .Sink
-                    .WriteAsync(rows, write, cancellationToken)
-                    .ConfigureAwait(false);
-
-                return Collect(_written, errors);
-            }
-
-            public override async Task<SinkCounts?> AbandonAsync(
-                ErrorCollector errors
-            )
-            {
-                if (_owner._sink is null)
-                {
-                    return null;
-                }
-
-                _written = await _owner
-                    ._sink
-                    .Sink
-                    .AbandonAsync()
-                    .ConfigureAwait(false);
-
-                return Collect(_written, errors);
-            }
-
-            /// <summary>The valid items of an import without sink, or none when they are not released.</summary>
-            private List<T> ValidItems(
-                bool release
-            ) => release
-
-                // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
-                // ReSharper disable once UseCollectionExpression
-                ? _outcome
-                    .Valid
-                    .Select(row => row.Item)
-                    .ToList()
-                : [];
-
-            public override object Report(
-                ReportStatus status,
-                SinkCounts? written,
-                bool releaseItems,
-                TabularReportDiagnostics diagnostics
-            )
-            {
-                var items = _owner._sink is null
-                    ? ValidItems(releaseItems)
-                    : _written?.Items;
-
-                var imported = _owner._sink is null
-                    ? items!.Count
-                    : written?.RowsImported ?? 0;
-
-                var data = new ImportReportData(
-                    status,
-                    Counts is { Aborted: false, Canceled: false, SchemaFailed: false }
-                    && written is not ({ Failed: true } or { Canceled: true }),
-                    Counts.RowsRead,
-                    imported,
-                    Counts.RowsRejected + (written?.RowsRejected ?? 0),
-                    written?.RowsSkipped ?? 0,
-                    written?.RowsPendingCommit ?? 0,
-                    written?.RowsUncertain ?? 0,
-                    [],
-                    0,
-                    0,
-                    null,
-                    diagnostics,
-                    null)
-                {
-                    RejectedRecordLocations = _outcome.RejectedRecordLocations,
-                };
-
-                return new ImportReport<T>(data, items);
-            }
-
-            private static SinkCounts Collect(
-                SinkOutcome<T> outcome,
-                ErrorCollector errors
-            )
-            {
-                // WHY: Lists are read by index throughout Tabular; foreach is kept for arrays, spans, and sequences.
-                // ReSharper disable once ForCanBeConvertedToForeach
-                for (var errorIndex = 0; errorIndex < outcome.Errors.Count; errorIndex++)
-                {
-                    var error = outcome.Errors[errorIndex];
-                    errors.Add(error);
-                }
-
-                if (outcome.Fatal is not null)
-                {
-                    errors.AddFatal(outcome.Fatal);
-                }
-
-                // WHY: A technical end of the writing phase fails the sheet; one after a confirmed commit does not.
-                return new SinkCounts(
-                    outcome.RowsImported,
-                    outcome.RowsPendingCommit,
-                    outcome.RowsSkipped,
-                    outcome.RowsUncertain,
-                    outcome.RowsRejected,
-                    outcome.Errors.Count > 0 || outcome.Fatal is not null || outcome.RowsRejected > 0,
-                    outcome.Canceled,
-                    outcome.CommitConfirmed,
-                    outcome.Fatal is not null && !outcome.CommitConfirmed,
-                    outcome.ScopeRolledBack,
-                    outcome.PersistenceUncertain);
-            }
-        }
 
         private sealed class SinkHandle : IImportSinkHandle
         {

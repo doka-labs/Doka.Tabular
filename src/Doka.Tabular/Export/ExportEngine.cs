@@ -9,10 +9,18 @@ internal static class ExportEngine
         ITableWriter writer,
         ErrorCollector errors,
         TabularSheetName? sheetName,
+        ProgressReporter? reporter,
         CancellationToken cancellationToken
     ) => cancellationToken.IsCancellationRequested
         ? Task.FromResult(new TableExportOutcome(false, true, 0, 0))
-        : new TableWrite<TSource>(source, plan, writer, errors, sheetName, cancellationToken).RunAsync(writeHeader);
+        : new TableWrite<TSource>(
+            source,
+            plan,
+            writer,
+            errors,
+            sheetName,
+            reporter,
+            cancellationToken).RunAsync(writeHeader);
 
     /// <summary>One table write: the rows of the source, formatted by the plan, into the writer.</summary>
     private sealed class TableWrite<TSource>
@@ -20,6 +28,7 @@ internal static class ExportEngine
         private readonly CancellationToken _cancellationToken;
         private readonly ErrorCollector _errors;
         private readonly ExportPlan<TSource> _plan;
+        private readonly ProgressReporter? _reporter;
         private readonly TabularSheetName? _sheetName;
         private readonly ExportSource<TSource> _source;
         private readonly ITableWriter _writer;
@@ -32,6 +41,7 @@ internal static class ExportEngine
             ITableWriter writer,
             ErrorCollector errors,
             TabularSheetName? sheetName,
+            ProgressReporter? reporter,
             CancellationToken cancellationToken
         )
         {
@@ -40,6 +50,7 @@ internal static class ExportEngine
             _writer = writer;
             _errors = errors;
             _sheetName = sheetName;
+            _reporter = reporter;
             _cancellationToken = cancellationToken;
         }
 
@@ -209,6 +220,7 @@ internal static class ExportEngine
                 }
 
                 _written++;
+                _reporter?.Exported(_read, _written);
             }
 
             return Canceled;

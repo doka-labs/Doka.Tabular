@@ -32,8 +32,8 @@ public sealed record ExcelImportOptions
     public int? MaxErrorDetails { get; init; }
 
     /// <summary>
-    /// Gets whether the report lists the coordinates of every record rejected because of its own data errors, also
-    /// beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
+    /// Gets whether the report lists the coordinates of every record rejected because of its own data errors or by
+    /// the write target, also beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
     /// </summary>
     public bool? IncludeRejectedRecordLocations { get; init; }
 
@@ -54,4 +54,13 @@ public sealed record ExcelImportOptions
 
     /// <summary>Gets the expected Excel variant; <see langword="null" /> accepts every supported variant.</summary>
     public ExcelVariant? ExpectedVariant { get; init; }
+
+    /// <summary>
+    /// Gets the progress that receives the reports of this call, see <see cref="TabularProgress" />;
+    /// <see langword="null" /> reports nothing. The import calls its Report method directly between two steps; an
+    /// exception of the callback fails the call with <see cref="TabularErrorCodes.Callback.Failed" />.
+    /// Progress is a setting of the call only: set in the defaults of the format instance, it is a configuration
+    /// error of every call.
+    /// </summary>
+    public IProgress<TabularProgress>? Progress { get; init; }
 }

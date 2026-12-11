@@ -9,7 +9,9 @@ flowchart LR
   pkg_Doka_Tabular["Doka.Tabular"]
   pkg_Doka_Tabular_EntityFrameworkCore["Doka.Tabular.EntityFrameworkCore"]
   reg_Microsoft_EntityFrameworkCore_Relational(["Microsoft.EntityFrameworkCore.Relational"])
+  reg_Microsoft_Extensions_DependencyInjection_Abstractions(["Microsoft.Extensions.DependencyInjection.Abstractions"])
   reg_Microsoft_Extensions_Logging_Abstractions(["Microsoft.Extensions.Logging.Abstractions"])
+  pkg_Doka_Tabular --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
   pkg_Doka_Tabular --> reg_Microsoft_Extensions_Logging_Abstractions
   pkg_Doka_Tabular_EntityFrameworkCore --> reg_Microsoft_EntityFrameworkCore_Relational
 ```
@@ -35,6 +37,11 @@ passed context; a target they prepare describes the writes, and each import
 opens its own write session with a context from the factory or the context
 that the application passed in.
 
+`AddTabular()` registers the two formats and the two entry points as
+singletons in a dependency container instead; with
+`TabularServiceOptions.UseContainerServices` on, the default, the formats take
+the logger factory and the clock of the container.
+
 ## Import flow
 
 ```mermaid
@@ -57,12 +64,14 @@ flowchart LR
 2. The format checks the configuration of the call and the first bytes of the
    content before the first record.
 3. The input is buffered within the limits of the call when a second read is
-   needed.
+   needed, also for the second pass of a strict or keyed import into a target.
 4. The reader yields records; every field is converted and validated as the
    map describes, and errors are collected per record.
 5. Valid records are created through their constructor or factory, and the
    strategy decides which records are taken over.
-6. A destination receives the records that were taken over.
+6. A destination receives the records that were taken over while the table is
+   read; a strict or keyed import checks the whole table in a first pass and
+   passes the records in a second, so no table is held in memory.
 7. The call returns the report and removes its temporary files.
 
 ## Export flow
@@ -163,6 +172,7 @@ flowchart LR
   area_Import["Import"]
   area_Mapping["Mapping"]
   area_Primitives["Primitives"]
+  area_Progress["Progress"]
   area_Properties["Properties"]
   area_Reports["Reports"]
   area_Resources["Resources"]
@@ -177,6 +187,7 @@ flowchart LR
   area_Csv --> area_Import
   area_Csv --> area_Mapping
   area_Csv --> area_Primitives
+  area_Csv --> area_Progress
   area_Csv --> area_Reports
   area_Csv --> area_Resources
   area_Csv --> area_Storage
@@ -192,6 +203,7 @@ flowchart LR
   area_Excel --> area_Import
   area_Excel --> area_Mapping
   area_Excel --> area_Primitives
+  area_Excel --> area_Progress
   area_Excel --> area_Reports
   area_Excel --> area_Resources
   area_Excel --> area_Storage
@@ -201,16 +213,19 @@ flowchart LR
   area_Export --> area_Import
   area_Export --> area_Mapping
   area_Export --> area_Primitives
+  area_Export --> area_Progress
   area_Export --> area_Reports
   area_Export --> area_Resources
   area_Export --> area_Storage
   area_Formats --> area_Csv
+  area_Formats --> area_Diagnostics
   area_Formats --> area_Errors
   area_Formats --> area_Excel
   area_Formats --> area_Export
   area_Formats --> area_Import
   area_Formats --> area_Mapping
   area_Formats --> area_Primitives
+  area_Formats --> area_Progress
   area_Formats --> area_Reports
   area_Formats --> area_Storage
   area_Import --> area_Conversion
@@ -218,6 +233,7 @@ flowchart LR
   area_Import --> area_Errors
   area_Import --> area_Mapping
   area_Import --> area_Primitives
+  area_Import --> area_Progress
   area_Import --> area_Reports
   area_Import --> area_Resources
   area_Mapping --> area_Conversion
@@ -225,6 +241,9 @@ flowchart LR
   area_Mapping --> area_Export
   area_Mapping --> area_Import
   area_Mapping --> area_Primitives
+  area_Progress --> area_Errors
+  area_Progress --> area_Primitives
+  area_Progress --> area_Resources
   area_Reports --> area_Errors
   area_Resources --> area_Errors
   area_Resources --> area_Primitives
@@ -237,15 +256,16 @@ flowchart LR
 | --- | --- |
 | `(root)` | - |
 | `Conversion` | `Errors`, `Mapping`, `Primitives` |
-| `Csv` | `Conversion`, `Diagnostics`, `Errors`, `Export`, `Import`, `Mapping`, `Primitives`, `Reports`, `Resources`, `Storage` |
+| `Csv` | `Conversion`, `Diagnostics`, `Errors`, `Export`, `Import`, `Mapping`, `Primitives`, `Progress`, `Reports`, `Resources`, `Storage` |
 | `Diagnostics` | `Errors`, `Primitives`, `Reports`, `Resources` |
 | `Errors` | `Primitives` |
-| `Excel` | `Conversion`, `Diagnostics`, `Errors`, `Export`, `Import`, `Mapping`, `Primitives`, `Reports`, `Resources`, `Storage` |
-| `Export` | `Conversion`, `Diagnostics`, `Errors`, `Import`, `Mapping`, `Primitives`, `Reports`, `Resources`, `Storage` |
-| `Formats` | `Csv`, `Errors`, `Excel`, `Export`, `Import`, `Mapping`, `Primitives`, `Reports`, `Storage` |
-| `Import` | `Conversion`, `Diagnostics`, `Errors`, `Mapping`, `Primitives`, `Reports`, `Resources` |
+| `Excel` | `Conversion`, `Diagnostics`, `Errors`, `Export`, `Import`, `Mapping`, `Primitives`, `Progress`, `Reports`, `Resources`, `Storage` |
+| `Export` | `Conversion`, `Diagnostics`, `Errors`, `Import`, `Mapping`, `Primitives`, `Progress`, `Reports`, `Resources`, `Storage` |
+| `Formats` | `Csv`, `Diagnostics`, `Errors`, `Excel`, `Export`, `Import`, `Mapping`, `Primitives`, `Progress`, `Reports`, `Storage` |
+| `Import` | `Conversion`, `Diagnostics`, `Errors`, `Mapping`, `Primitives`, `Progress`, `Reports`, `Resources` |
 | `Mapping` | `Conversion`, `Errors`, `Export`, `Import`, `Primitives` |
 | `Primitives` | - |
+| `Progress` | `Errors`, `Primitives`, `Resources` |
 | `Properties` | - |
 | `Reports` | `Errors` |
 | `Resources` | `Errors`, `Primitives` |
@@ -254,16 +274,17 @@ flowchart LR
 | Area | Decisions |
 | --- | --- |
 | `(root)` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-017](decisions/D-017-cancellation-tokens-and-optional-parameters.md) |
-| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
-| `Csv` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-018](decisions/D-018-csv-dialect-and-content.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
+| `Conversion` | [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-007](decisions/D-007-enums-and-flags.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-030](decisions/D-030-formula-neutralization-in-csv-fields.md) |
+| `Csv` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-018](decisions/D-018-csv-dialect-and-content.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-030](decisions/D-030-formula-neutralization-in-csv-fields.md) |
 | `Diagnostics` | [D-027](decisions/D-027-logging-and-tracing.md) |
 | `Errors` | [D-010](decisions/D-010-error-model-and-error-codes.md) |
-| `Excel` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-016](decisions/D-016-resource-contract-streams-and-temporary-files.md), [D-019](decisions/D-019-excel-import-formats-and-reading-rules.md), [D-020](decisions/D-020-excel-export-layout-and-cell-types.md), [D-021](decisions/D-021-escaped-strings-in-excel-cells.md), [D-022](decisions/D-022-multi-sheet-import-and-export.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
-| `Export` | [D-008](decisions/D-008-date-and-time-rules.md), [D-015](decisions/D-015-export-into-the-output-buffer.md), [D-028](decisions/D-028-json-conversion-of-own-value-types.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
-| `Formats` | [D-013](decisions/D-013-common-entry-point-and-per-call-options.md) |
-| `Import` | [D-004](decisions/D-004-immutable-maps-dto-construction-column-binding-and-headers.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-011](decisions/D-011-validation-and-pre-checks.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
+| `Excel` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-014](decisions/D-014-format-selection-and-content-detection.md), [D-016](decisions/D-016-resource-contract-streams-and-temporary-files.md), [D-019](decisions/D-019-excel-import-formats-and-reading-rules.md), [D-020](decisions/D-020-excel-export-layout-and-cell-types.md), [D-021](decisions/D-021-escaped-strings-in-excel-cells.md), [D-022](decisions/D-022-multi-sheet-import-and-export.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
+| `Export` | [D-008](decisions/D-008-date-and-time-rules.md), [D-015](decisions/D-015-export-into-the-output-buffer.md), [D-028](decisions/D-028-json-conversion-of-own-value-types.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
+| `Formats` | [D-002](decisions/D-002-package-boundaries-format-slices-and-allowed-dependencies.md), [D-013](decisions/D-013-common-entry-point-and-per-call-options.md) |
+| `Import` | [D-004](decisions/D-004-immutable-maps-dto-construction-column-binding-and-headers.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-009](decisions/D-009-translation-of-headers-and-values.md), [D-011](decisions/D-011-validation-and-pre-checks.md), [D-018](decisions/D-018-csv-dialect-and-content.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md), [D-031](decisions/D-031-application-defined-batch-destinations.md), [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
 | `Mapping` | [D-004](decisions/D-004-immutable-maps-dto-construction-column-binding-and-headers.md), [D-005](decisions/D-005-row-maps-nested-maps-and-composed-values.md), [D-006](decisions/D-006-value-conversion-and-field-options.md), [D-008](decisions/D-008-date-and-time-rules.md), [D-011](decisions/D-011-validation-and-pre-checks.md), [D-029](decisions/D-029-typed-pipeline-compiled-accessors-and-aot-marking.md) |
 | `Primitives` | [D-013](decisions/D-013-common-entry-point-and-per-call-options.md), [D-028](decisions/D-028-json-conversion-of-own-value-types.md) |
+| `Progress` | [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
 | `Properties` | - |
 | `Reports` | [D-012](decisions/D-012-import-and-export-reports.md) |
 | `Resources` | [D-015](decisions/D-015-export-into-the-output-buffer.md), [D-016](decisions/D-016-resource-contract-streams-and-temporary-files.md) |
@@ -271,7 +292,8 @@ flowchart LR
 
 The slices `Csv` and `Excel` read and write their formats over the shared
 pipeline of `Mapping`, `Conversion`, `Import` and `Export`; `Formats` holds the
-common entry point above both slices.
+common entry point above both slices, and `Progress` the progress reports that
+imports and exports send to the application.
 
 #### Doka.Tabular.EntityFrameworkCore
 
@@ -307,7 +329,7 @@ flowchart LR
 | `Journals` | [D-025](decisions/D-025-import-journal-and-duplicate-detection.md), [D-026](decisions/D-026-export-journal-and-stored-files.md) |
 | `Matching` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md) |
 | `Properties` | - |
-| `Writing` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md), [D-024](decisions/D-024-ef-core-transactions-and-row-error-mapping.md) |
+| `Writing` | [D-023](decisions/D-023-ef-core-write-targets-insert-upsert-and-lookup.md), [D-024](decisions/D-024-ef-core-transactions-and-row-error-mapping.md), [D-031](decisions/D-031-application-defined-batch-destinations.md), [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md), [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md) |
 
 `Writing` holds the write session and the targets, `Matching` the key
 matches, and `Journals` the import and export journals that run inside the
@@ -343,8 +365,6 @@ flowchart LR
   pkg_Doka_Tabular_Benchmarks --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_Benchmarks_Tests --> pkg_Doka_Tabular
   pkg_Doka_Tabular_Csv_Tests --> pkg_Doka_Tabular
-  pkg_Doka_Tabular_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
-  pkg_Doka_Tabular_EntityFrameworkCore_PostgreSql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_Specification --> pkg_Doka_Tabular
   pkg_Doka_Tabular_EntityFrameworkCore_Specification --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_Tests --> pkg_Doka_Tabular
@@ -397,5 +417,9 @@ the SQLite, PostgreSQL and MySQL test projects run.
   EF Core targets and transactions.
 - [D-025](decisions/D-025-import-journal-and-duplicate-detection.md) and
   [D-026](decisions/D-026-export-journal-and-stored-files.md): the journals.
+- [D-032](decisions/D-032-imports-into-a-target-read-while-writing-in-one-or-two-passes.md):
+  imports into a target that read while they write.
+- [D-033](decisions/D-033-progress-reporting-for-imports-and-exports.md):
+  progress reports of imports and exports.
 - [Getting started](guides/getting-started.md) and the other
   [guides](README.md).

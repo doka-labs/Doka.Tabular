@@ -1,6 +1,9 @@
 namespace Doka.Tabular;
 
-/// <summary>Source coordinates of a record rejected because of its own data errors.</summary>
+/// <summary>
+/// Source coordinates of a record rejected because of its own data errors or by the write target: an EF Core target or
+/// the writer of a <see cref="TabularBatchDestination" />.
+/// </summary>
 [PublicAPI]
 public readonly struct TabularRejectedRecord
 {

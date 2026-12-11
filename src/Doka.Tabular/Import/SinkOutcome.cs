@@ -15,6 +15,9 @@ internal sealed class SinkOutcome<TItem>
 
     public List<TabularError> Errors { get; } = [];
 
+    /// <summary>Gets the coordinates of the rows the write target rejected.</summary>
+    public List<TabularRejectedRecord> RejectedRecords { get; } = [];
+
     public TabularError? Fatal { get; init; }
 
     public bool Canceled { get; init; }

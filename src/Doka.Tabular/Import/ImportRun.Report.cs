@@ -11,6 +11,13 @@ internal sealed partial class ImportRun<TItem>
         await ReleaseSinkAsync()
             .ConfigureAwait(false);
 
+        // WHY: A write target keeps a failure of the progress callback after a commit; it ends the run like a
+        // failure that reading threw, before the outcome is decided.
+        if (_reporter?.TakeFailure() is { } progressFailure)
+        {
+            _errors.AddFatal(progressFailure);
+        }
+
         var ending = new Ending(
             Aborted: _outcome.Aborted || _errors.Fatal is not null,
             DataFailed: _outcome.HadDataErrors
@@ -27,8 +34,9 @@ internal sealed partial class ImportRun<TItem>
 
         AddDuplicateError();
         var (items, imported) = Items(ending);
-        var data = await CompleteSinkAsync(ReportData(status, ending, imported))
-            .ConfigureAwait(false);
+        var data = CompleteProgress(
+            await CompleteSinkAsync(ReportData(status, ending, imported))
+                .ConfigureAwait(false));
 
         ReportCompleted(data);
 
@@ -137,6 +145,7 @@ internal sealed partial class ImportRun<TItem>
         _journal)
     {
         RejectedRecordLocations = _outcome.RejectedRecordLocations,
+        CsvDelimiter = _delimiter,
     };
 
     /// <summary>Lets the sink finish; errors of its completion function are added to the report.</summary>
@@ -167,6 +176,29 @@ internal sealed partial class ImportRun<TItem>
         }
 
         _scope.CompletionFailed();
+
+        return data with
+        {
+            Errors = _errors.Snapshot(),
+            TotalErrorCount = _errors.TotalCount,
+            OmittedErrorCount = _errors.OmittedCount,
+        };
+    }
+
+    /// <summary>
+    /// Reports the end with the counters of the report; an exception of the callback is added to the errors without
+    /// changing the decided outcome, like an error of the completion function.
+    /// </summary>
+    private ImportReportData CompleteProgress(
+        ImportReportData data
+    )
+    {
+        if (_reporter?.Complete(data.RowsRead, data.RowsRejected, data.RowsImported) is not { } failure)
+        {
+            return data;
+        }
+
+        _errors.Add(failure);
 
         return data with
         {

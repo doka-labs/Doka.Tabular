@@ -7,11 +7,16 @@
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="FsCheck.Xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
 
   <!-- WHY: Topic partials stay listed under their main file in the IDE; one wildcard per partial family. -->
   <ItemGroup>
+    <Compile Update="BatchDestinationTests.*.cs">
+      <DependentUpon>BatchDestinationTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="BehaviorTests.*.cs">
       <DependentUpon>BehaviorTests.cs</DependentUpon>
     </Compile>
@@ -24,6 +29,10 @@
       <DependentUpon>EnumTests.cs</DependentUpon>
     </Compile>
 
+    <Compile Update="FormulaNeutralizationTests.*.cs">
+      <DependentUpon>FormulaNeutralizationTests.cs</DependentUpon>
+    </Compile>
+
     <Compile Update="MapConstructionTests.*.cs">
       <DependentUpon>MapConstructionTests.cs</DependentUpon>
     </Compile>
@@ -34,6 +43,18 @@
 
     <Compile Update="PipelineTests.*.cs">
       <DependentUpon>PipelineTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="ProgressTests.*.cs">
+      <DependentUpon>ProgressTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="ServiceRegistrationTests.*.cs">
+      <DependentUpon>ServiceRegistrationTests.cs</DependentUpon>
+    </Compile>
+
+    <Compile Update="StreamingImportTests.*.cs">
+      <DependentUpon>StreamingImportTests.cs</DependentUpon>
     </Compile>
 
     <Compile Update="StructureTests.*.cs">

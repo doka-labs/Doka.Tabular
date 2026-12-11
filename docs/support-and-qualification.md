@@ -7,6 +7,7 @@ dependencies, with the lowest version NuGet resolves and no upper bound:
 
 | Package | Dependency | Version range |
 | --- | --- | --- |
+| `Doka.Tabular` | `Microsoft.Extensions.DependencyInjection.Abstractions` | `>= 10.0.16` |
 | `Doka.Tabular` | `Microsoft.Extensions.Logging.Abstractions` | `>= 10.0.16` |
 | `Doka.Tabular.EntityFrameworkCore` | `Doka.Tabular` | exactly the version of the same release |
 | `Doka.Tabular.EntityFrameworkCore` | `Microsoft.EntityFrameworkCore.Relational` | `>= 10.0.16` |

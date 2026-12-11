@@ -84,30 +84,19 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
         CancellationToken cancellationToken
     ) => _journal!.GateAsync(hash, byteSize, cancellationToken);
 
+    [RequiresDynamicCode(
+        "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
+    [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
     public async Task<SinkOutcome<TItem>> WriteAsync(
-        IReadOnlyList<ImportedRow<TItem>> rows,
+        IImportRowFeed<TItem> rows,
         ImportSinkWrite write,
         CancellationToken cancellationToken
     )
     {
-        var work = new List<RowWork>(rows.Count);
-
-        // WHY: Fills the presized list with each row and its position, without iterator or delegate.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (var index = 0; index < rows.Count; index++)
-        {
-            var row = rows[index];
-            work.Add(
-                new RowWork(
-                    index,
-                    _records(row.Item),
-                    new TabularErrorLocation
-                    {
-                        RowNumber = row.RowNumber,
-                        RecordNumber = row.RecordNumber,
-                        SheetName = row.SheetName,
-                    }));
-        }
+        var work = new RowWorkFeed<TItem>(
+            rows,
+            _records,
+            _options is { ReturnItems: true, JoinExistingTransaction: false });
 
         var result = await _session
             .WriteAsync(work, _targets, write, cancellationToken)
@@ -128,6 +117,7 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
         };
 
         outcome.Errors.AddRange(result.Errors);
+        outcome.RejectedRecords.AddRange(result.Rejected);
         if (_options.ReturnItems)
         {
             // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
@@ -136,7 +126,7 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
                 ? []
                 : result
                     .Committed
-                    .Select(index => rows[index].Item)
+                    .Select(index => work.Items![index])
                     .ToList();
         }
 

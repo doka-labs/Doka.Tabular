@@ -1,7 +1,7 @@
 ---
 id: D-012
 status: implemented
-date: 2026-12-10
+date: 2026-12-11
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "The content and status of the reports returned by every call"
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ["D-031"]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -47,7 +47,10 @@ because it shows every outcome, including partial ones, in one place.
   stored `FileId`.
 - Good, because `ImportReport<T>.RejectedRecordLocations` lists the record and
   row number of every record rejected for its own data errors when the call
-  sets `IncludeRejectedRecordLocations`, also beyond `MaxErrorDetails`.
+  sets `IncludeRejectedRecordLocations`, also beyond `MaxErrorDetails`, and,
+  per [D-031](D-031-application-defined-batch-destinations.md), the rows that
+  the write target rejects, the writer of a batch destination or an EF Core
+  target with a row error, after the records rejected while reading.
 - Bad, because applications check the status instead of catching exceptions.
 
 ### Confirmation
@@ -59,6 +62,9 @@ because it shows every outcome, including partial ones, in one place.
   `ExcelRejectedRecordTests` check the rejected-record coordinates of CSV,
   Excel, and workbook imports with and without the option, and the CSV smoke
   tests check the start line of records that span several lines.
+- Performed 2026-12-11: `TargetRejectedRecordTests` check that rows an EF Core
+  target rejects are listed after the records rejected while reading, for CSV,
+  Excel, and workbook imports into SQLite, and not listed without the option.
 
 ## Pros and Cons of the Options
 
@@ -91,6 +97,10 @@ never turned into Canceled afterwards.
 - 2026-11-21: Status changed from accepted to implemented.
 - 2026-12-10: Consequences and confirmation extended with the opt-in list of
   rejected-record coordinates in import reports.
+- 2026-12-10: Amended by D-031: the list also holds the rows that the writer of
+  a batch destination rejects.
+- 2026-12-11: Amended by D-031: the list also holds the rows that an EF Core
+  target rejects.
 
 ### Implementation References
 

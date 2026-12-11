@@ -1,6 +1,6 @@
 namespace Doka.Tabular;
 
-/// <summary>Write target of an import, implemented by the EF package.</summary>
+/// <summary>Write target of an import, implemented by the EF package and by batch destinations.</summary>
 internal interface IImportSink<TItem> : IAsyncDisposable
 {
     /// <summary>Gets whether the target needs the SHA-256 hash of the input before reading (import journal).</summary>
@@ -30,9 +30,15 @@ internal interface IImportSink<TItem> : IAsyncDisposable
         CancellationToken cancellationToken
     );
 
-    /// <summary>Writes one table (CSV file or sheet) of validated rows according to the strategy.</summary>
+    /// <summary>
+    /// Writes one table (CSV file or sheet) of validated rows according to the strategy, taking each row as it is read;
+    /// the target may stop taking rows early, and reads how reading ended from <paramref name="rows" /> afterwards.
+    /// </summary>
+    [RequiresDynamicCode(
+        "Tabular compiles typed accessors and closes generic types over the mapped types at run time.")]
+    [RequiresUnreferencedCode("Tabular binds the properties and constructors of the mapped types by reflection.")]
     Task<SinkOutcome<TItem>> WriteAsync(
-        IReadOnlyList<ImportedRow<TItem>> rows,
+        IImportRowFeed<TItem> rows,
         ImportSinkWrite write,
         CancellationToken cancellationToken
     );

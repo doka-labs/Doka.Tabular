@@ -25,6 +25,7 @@ public sealed class ImportReport<T>
         FatalError = data.FatalError;
         Diagnostics = data.Diagnostics;
         Journal = data.Journal;
+        CsvDelimiter = data.CsvDelimiter;
 
         // WHY: The report is immutable; a list handed out as IReadOnlyList could still be cast back and changed.
         Items = items switch
@@ -51,8 +52,10 @@ public sealed class ImportReport<T>
     public long RowsRejected { get; }
 
     /// <summary>
-    /// Gets the coordinates of the records rejected because of their own data errors when the call requested them;
-    /// rejections by the write target and an error that ended the run are not listed.
+    /// Gets the coordinates of the records rejected because of their own data errors or by the write target, an EF
+    /// Core target or the writer of a <see cref="TabularBatchDestination" />, when the call requested them. Per table
+    /// the records rejected while reading come first, then those the target rejected; an error that ended the run is
+    /// not listed.
     /// </summary>
     public IReadOnlyList<TabularRejectedRecord> RejectedRecordLocations { get; }
 
@@ -82,6 +85,13 @@ public sealed class ImportReport<T>
 
     /// <summary>Gets the journal decision; <see langword="null" /> without import log.</summary>
     public ImportJournalResult? Journal { get; }
+
+    /// <summary>
+    /// Gets the field delimiter a CSV import read the records with: the set or default delimiter, or the candidate
+    /// detected from <c>DelimiterCandidates</c>. It is <see langword="null" /> for Excel and when the import ended
+    /// before the records were opened, for example after a configuration error or an ambiguous delimiter.
+    /// </summary>
+    public char? CsvDelimiter { get; }
 
     /// <summary>
     /// Gets the imported records without write target; empty after a strict failure. With EF it is <see langword="null" />

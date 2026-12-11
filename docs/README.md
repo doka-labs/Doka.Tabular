@@ -19,6 +19,7 @@ public type, member and error code.
 | [CSV](guides/csv.md) | Read and write CSV with the dialect, header and record options. |
 | [Excel](guides/excel.md) | Read and write workbooks, choose sheets, and lay out exports. |
 | [Entity Framework Core](guides/entity-framework-core.md) | Write imports into EF Core targets with matches and transactions, and export queries. |
+| [Custom destinations](guides/custom-destinations.md) | Write imports in batches into an own store through a function or a writer. |
 | [Journals](guides/journals.md) | Detect repeated files, recover uncertain imports, and store exports. |
 | [Errors and reports](guides/errors-and-reports.md) | Choose a strategy and react to errors and report fields. |
 | [Resources and limits](guides/resources-and-limits.md) | Set buffers, temporary files and limits, and pass streams and paths. |

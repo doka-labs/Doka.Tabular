@@ -38,13 +38,19 @@ public sealed record TabularImportOptions
     public int? MaxErrorDetails { get; init; }
 
     /// <summary>
-    /// Gets whether the report lists the coordinates of every record rejected because of its own data errors, also
-    /// beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
+    /// Gets whether the report lists the coordinates of every record rejected because of its own data errors or by
+    /// the write target, also beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
     /// </summary>
     public bool? IncludeRejectedRecordLocations { get; init; }
 
     /// <summary>Gets the source key for duplicate detection without a write target.</summary>
     public TabularSourceKey? SourceKey { get; init; }
+
+    /// <summary>
+    /// Gets the progress that receives the reports of this call, see <see cref="TabularProgress" />;
+    /// <see langword="null" /> reports nothing.
+    /// </summary>
+    public IProgress<TabularProgress>? Progress { get; init; }
 
     /// <summary>Gets settings used only when the call imports CSV.</summary>
     public CsvImportOptions? Csv { get; init; }
@@ -68,6 +74,7 @@ public sealed record TabularImportOptions
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
             SourceKey = inner.SourceKey ?? SourceKey,
+            Progress = inner.Progress ?? Progress,
         };
     }
 
@@ -87,6 +94,7 @@ public sealed record TabularImportOptions
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
             SourceKey = inner.SourceKey ?? SourceKey,
+            Progress = inner.Progress ?? Progress,
         };
     }
 }

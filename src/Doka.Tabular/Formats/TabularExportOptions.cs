@@ -31,6 +31,12 @@ public sealed record TabularExportOptions
     /// <summary>Gets the limit of error details.</summary>
     public int? MaxErrorDetails { get; init; }
 
+    /// <summary>
+    /// Gets the progress that receives the reports of this call, see <see cref="TabularProgress" />;
+    /// <see langword="null" /> reports nothing.
+    /// </summary>
+    public IProgress<TabularProgress>? Progress { get; init; }
+
     /// <summary>Gets settings used only when the call exports CSV.</summary>
     public CsvExportOptions? Csv { get; init; }
 
@@ -49,6 +55,7 @@ public sealed record TabularExportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             ColumnKeys = inner.ColumnKeys ?? ColumnKeys,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            Progress = inner.Progress ?? Progress,
         };
     }
 
@@ -64,6 +71,7 @@ public sealed record TabularExportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             ColumnKeys = inner.ColumnKeys ?? ColumnKeys,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            Progress = inner.Progress ?? Progress,
         };
     }
 }

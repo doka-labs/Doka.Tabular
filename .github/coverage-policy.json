@@ -22,15 +22,15 @@
     },
     {
       "assembly": "Doka.Tabular",
-      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadRecordAsync>d__18",
+      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadRecordAsync>d__20",
       "minimumLinePercent": 98,
       "minimumBranchPercent": 98
     },
     {
       "assembly": "Doka.Tabular",
-      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadQuotedTextAsync>d__31",
+      "name": "Doka.Tabular.Csv.CsvRecordSource/<ReadQuotedTextAsync>d__33",
       "minimumLinePercent": 98,
-      "minimumBranchPercent": 89
+      "minimumBranchPercent": 98
     },
     {
       "assembly": "Doka.Tabular",
@@ -58,7 +58,7 @@
     },
     {
       "assembly": "Doka.Tabular",
-      "name": "Doka.Tabular.Excel.ExcelPackage/<ReadContentTypesAsync>d__46",
+      "name": "Doka.Tabular.Excel.ExcelPackage/<ReadContentTypesAsync>d__47",
       "minimumLinePercent": 98,
       "minimumBranchPercent": 98
     },
@@ -76,9 +76,9 @@
     },
     {
       "assembly": "Doka.Tabular",
-      "name": "Doka.Tabular.Excel.ExcelSheetSource/<ReadRowCellsAsync>d__40",
-      "minimumLinePercent": 95,
-      "minimumBranchPercent": 92
+      "name": "Doka.Tabular.Excel.ExcelSheetSource/<ReadRowCellsAsync>d__43",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 95
     },
     {
       "assembly": "Doka.Tabular",

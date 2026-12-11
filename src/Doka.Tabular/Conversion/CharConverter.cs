@@ -35,4 +35,9 @@ internal sealed class CharConverter : ValueConverter<char>
 
         return true;
     }
+
+    protected override bool IsFreeText(
+        char value,
+        FieldSettings settings
+    ) => true;
 }

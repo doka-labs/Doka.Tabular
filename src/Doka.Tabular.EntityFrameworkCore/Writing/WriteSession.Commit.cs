@@ -2,8 +2,12 @@ namespace Doka.Tabular.EntityFrameworkCore;
 
 internal sealed partial class WriteSession
 {
-    /// <summary>Discards, keeps pending, or commits the open group at the end of a table.</summary>
+    /// <summary>
+    /// Discards, keeps pending, or commits the open group at the end of a table; a committed group is reported to the
+    /// progress of the call.
+    /// </summary>
     private async Task FinishTableAsync(
+        IRowWorkFeed rows,
         ImportSinkWrite write,
         bool strict,
         List<(int Index, bool Skipped)> group,
@@ -13,7 +17,7 @@ internal sealed partial class WriteSession
         if (result.Fatal is not null
             || result.Canceled
             || (strict && result.Errors.Count > 0)
-            || (!strict && write.ReadAborted))
+            || rows.ReadFailed)
         {
             // WHY: After a parser abort the open group is incomplete; confirmed groups stay, the open one is discarded.
             await DiscardOpenAsync(result, group.Count)
@@ -41,11 +45,11 @@ internal sealed partial class WriteSession
             return;
         }
 
-        if (group.Count > 0
-            || _transaction is not null)
+        if ((group.Count > 0 || _transaction is not null)
+            && await CommitGroupAsync(group, result)
+                .ConfigureAwait(false))
         {
-            await CommitGroupAsync(group, result)
-                .ConfigureAwait(false);
+            write.Progress?.Written(result.RowsImported, result.RowsRejected);
         }
     }
 
@@ -198,7 +202,10 @@ internal sealed partial class WriteSession
                 result.RowsImported++;
             }
 
-            result.Committed.Add(index);
+            if (result.TracksCommitted)
+            {
+                result.Committed.Add(index);
+            }
         }
 
         group.Clear();

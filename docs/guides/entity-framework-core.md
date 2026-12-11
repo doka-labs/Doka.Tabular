@@ -77,8 +77,17 @@ its value is read. If one target of a row fails, the whole row is reset.
 | Partial | Commit groups of `CommitGroupSize` valid rows (default 100) |
 | `JoinExistingTransaction` | Writes into the passed context's transaction behind a savepoint; Tabular never commits |
 
+The target writes while the file is read. A partial import without source key
+commits each group before it reads the rows of the next, so the rows of the
+file are not held in memory; a strict import, or one whose match supplies a
+source key, checks the whole file first and writes in a second read of the
+input, see [memory of imports into a target](resources-and-limits.md#memory-of-imports-into-a-target).
+
 Every row runs in a savepoint and is reset on a row error, including its
-change-tracker state. Before the first write the import checks pending changes
+change-tracker state. A row error counts in `RowsRejected`, and with
+`IncludeRejectedRecordLocations` the record and row number of the row are
+listed in `RejectedRecordLocations`, see
+[rejected records](errors-and-reports.md#rejected-records). Before the first write the import checks pending changes
 of a passed context, active transactions, savepoint support, retrying execution
 strategies, and the isolation level.
 
