@@ -170,9 +170,18 @@ Publishing and an immutable GitHub release
 ([release process](../release-process.md),
 [release verification](release-verification.md)).
 
+The runtime dependencies are official Microsoft packages only:
+`Doka.Tabular` depends on `Microsoft.Extensions.Logging.Abstractions` and
+`Microsoft.Extensions.DependencyInjection.Abstractions`, and
+`Doka.Tabular.EntityFrameworkCore` adds
+`Microsoft.EntityFrameworkCore.Relational`. Versions are pinned centrally,
+restored in locked mode from committed lock files in CI, audited by NuGet on
+every restore and checked by dependency review on every pull request.
+
 **Residual risk.** A compromised signing key or GitHub account of the
 maintainer; the [publication runbook](../operations/release-publication.md#signing-key-compromised)
-describes the response.
+describes the response. A compromised dependency release reaches an
+application only through a reviewed version update.
 
 ## Abuse cases
 
