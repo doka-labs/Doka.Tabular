@@ -66,7 +66,7 @@ responsibility.
 
 ## Status
 
-`1.0.0` is the first stable version; its public API changes only as
+`1.1.0` is the current stable version; the public API changes only as
 [Versioning](VERSIONING.md) describes.
 [Support and qualification](docs/support-and-qualification.md) lists the
 supported platforms and which versions receive fixes.

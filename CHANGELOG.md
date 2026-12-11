@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - Both packages support .NET 11 and EF Core 11 alongside .NET 10 and EF Core
@@ -79,21 +81,21 @@ All notable changes to this project are documented in this file. The format foll
   `Microsoft.EntityFrameworkCore.Relational` 10.0.16 instead of 10.0.15.
 - The repository builds with the .NET SDK 11.0.101; the `net10.0` tests and
   samples run on the .NET 10 runtime.
-- A call without `Translations` treats every translation key of the map like a
-  key missing from a passed dictionary and follows `MissingTranslation`:
-  header keys, header prefix keys, enum and flags keys, Boolean keys, and
-  `EmptyTranslationKey` are `tabular.translation.missing` by default, and
-  `MissingTranslationBehavior.UseFixedText` writes the fixed texts. Before,
-  such a call wrote the fixed texts silently, also a native Boolean cell in
-  Excel, and 0 of a flags enum without a zero member was
-  `tabular.conversion.missingRepresentation`. Calls that relied on the fixed
-  texts without a dictionary set `UseFixedText`.
 - A text field reads an Excel Boolean cell as the text `TRUE` or `FALSE`, in
   every culture, like the text of a number cell, instead of rejecting it with
   `tabular.conversion.unsupportedValue`.
 
 ### Fixed
 
+- A call without `Translations` follows `MissingTranslation` for every
+  translation key of the map, as the translation guide documents: header keys,
+  header prefix keys, enum and flags keys, Boolean keys, and
+  `EmptyTranslationKey` are `tabular.translation.missing` by default, and
+  `MissingTranslationBehavior.UseFixedText` writes the fixed texts. Before,
+  such a call wrote the fixed texts silently, also a native Boolean cell in
+  Excel, and 0 of a flags enum without a zero member was
+  `tabular.conversion.missingRepresentation`. Calls that relied on the fixed
+  texts without a dictionary set `UseFixedText`.
 - `Doka.Tabular.EntityFrameworkCore`: a context is reserved for one import
   call at a time as an instance. A second call on a context that a running
   call uses now fails with `tabular.configuration.invalid` before writing,
@@ -145,6 +147,7 @@ All notable changes to this project are documented in this file. The format foll
 - `Doka.Tabular.EntityFrameworkCore`: insert, upsert and lookup targets for EF Core with savepoints per row, commit groups, several targets per row and exports from queries.
 - `Doka.Tabular.EntityFrameworkCore`: import journals that detect a file imported twice and recover uncertain imports from their commit evidence, and export journals for stored files with retention.
 
-[Unreleased]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.Tabular/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/doka-labs/Doka.Tabular/releases/tag/v1.0.0-rc.1
