@@ -52,6 +52,58 @@ one data row. Excel limits (1,048,576 rows, 16,384 columns, 32,767 characters
 per cell) are `tabular.schema.limitExceeded`. Target paths ending in `.xls`,
 `.xlsm`, or `.xlsb` are rejected.
 
+## Table styles
+
+In table mode (`ExcelLayoutMode.Table`) the sheet gets an Excel table object
+with a built-in table style:
+
+- `TableStyle` chooses the style: `ExcelTableStyle.Light1` to `Light21`,
+  `Medium1` to `Medium28`, `Dark1` to `Dark11`, or `None` for a table object
+  without style. The default is `Medium2`.
+- `BandedRows` shades every second row; it is on by default.
+- `TableName` names the table; without it the tables are `TabularExport`,
+  `TabularExport_2`, and so on.
+
+`TableName`, `TableStyle`, and `BandedRows` are allowed in table mode only.
+The header settings `HeaderFill`, `HeaderFontColor`, `HeaderBold`,
+`HeaderVerticalAlignment`, and `HeaderHeight` apply in both modes. They are
+cell formats of the header row, so in table mode they take precedence over the
+header of the table style, and the style still shades the data rows.
+
+### Report theme
+
+The workbooks of the report template use a dark blue header with bold white
+text on `Medium2` with banded rows, a frozen header with a filter, and fixed
+column widths:
+
+```csharp
+var layout = new ExcelLayoutOptions
+{
+    Mode = ExcelLayoutMode.Table,
+    TableStyle = ExcelTableStyle.Medium2,
+    BandedRows = true,
+    HeaderFill = ExcelColor.Create("#3A5A8C"),
+    HeaderFontColor = ExcelColor.Create("#FFFFFF"),
+    HeaderBold = true,
+    HeaderVerticalAlignment = ExcelVerticalAlignment.Center,
+    HeaderHeight = 22,
+    Columns = new Dictionary<ColumnKey, ExcelColumnLayout>
+    {
+        [ColumnKey.Create("month")] = new() { Width = 14 },
+        [ColumnKey.Create("balance")] = new() { Width = 18 }
+    }
+};
+```
+
+Filter and frozen header need no setting: both default to `Auto` and are
+present with a header and at least one data row. The number formats of the
+template belong to the map, for example `ExcelNumberFormat("#,##0.00 [$EUR];[Red]-#,##0.00 [$EUR]")`
+for amounts, `ExcelNumberFormat("dd.mm.yyyy")` for dates, and
+`ExcelNumberFormat("mmmm yyyy")` for months; see
+[Maps and values](maps-and-values.md). As `Layout` of
+`ExcelWorkbookExportOptions`, the theme applies to every sheet of a workbook
+without its own layout; a sheet layout replaces it completely.
+
 ## Several sheets
 
 ```csharp
