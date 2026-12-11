@@ -124,9 +124,10 @@ Checks performed on 2026-12-11 with SDK 11.0.101:
   `Half` and `float` and `x4` for `double?` fail on `net11.0` without the hex
   specifier check and pass on both frameworks with it.
 
-Planned: every pull request and release runs the test matrix of
-`.github/workflows/tests.yml` once per framework; each job uploads its TRX
-results and coverage report under a name with the framework.
+Planned: every pull request and release runs the test workflows
+`.github/workflows/tests-unit.yml`, `tests-mysql.yml` and `tests-postgres.yml`
+once per framework; each job uploads its TRX results and coverage report
+under a name with the framework.
 
 ## Pros and Cons of the Options
 
@@ -219,7 +220,7 @@ assumes.
 ### Implementation References
 
 - [Directory.Build.props](../../Directory.Build.props), [Directory.Packages.props](../../Directory.Packages.props), [global.json](../../global.json), [release-policy.json](../../.github/release-policy.json)
-- [tests.yml](../../.github/workflows/tests.yml)
+- [tests-unit.yml](../../.github/workflows/tests-unit.yml), [tests-mysql.yml](../../.github/workflows/tests-mysql.yml), [tests-postgres.yml](../../.github/workflows/tests-postgres.yml), [run-tests action](../../.github/actions/run-tests/action.yml)
 - [TargetDefinition.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/TargetDefinition.cs), [ComplexMemberKeyTests.cs](../../tests/Doka.Tabular.EntityFrameworkCore.Tests/ComplexMemberKeyTests.cs)
 - [NumberRules.cs](../../src/Doka.Tabular/Conversion/NumberRules.cs), [ConversionTests.ExportFormats.cs](../../tests/Doka.Tabular.Tests/ConversionTests.ExportFormats.cs), [ConversionTests.NumberStyles.cs](../../tests/Doka.Tabular.Tests/ConversionTests.NumberStyles.cs)
 - [BenchmarkStructureTests.cs](../../tests/Doka.Tabular.Benchmarks.Tests/BenchmarkStructureTests.cs)

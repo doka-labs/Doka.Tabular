@@ -54,20 +54,21 @@ Only the latest release receives fixes.
 
 ## Test ownership
 
-Every job runs once per target framework; GitHub names it after the job and the
-framework, for example `Test Core on net10.0` and `Test Core on net11.0`.
+Every job runs once per target framework; GitHub names it after the calling
+job, the row and the framework, for example `unit / Core (net10.0)` and
+`unit / Core (net11.0)`.
 
 | Area | Test project | Runs in |
 | --- | --- | --- |
-| Maps, conversion, reports, resources, diagnostics | `tests/Doka.Tabular.Tests` | CI and release, job `Test Core` |
-| CSV slice | `tests/Doka.Tabular.Csv.Tests` | CI and release, job `Test Csv` |
-| Excel slice and reference workbooks | `tests/Doka.Tabular.Excel.Tests` | CI and release, job `Test Excel` |
-| EF Core targets and journals on SQLite | `tests/Doka.Tabular.EntityFrameworkCore.Tests` | CI and release, job `Test EF Core` |
-| EF Core targets and journals on PostgreSQL | `tests/Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests` | CI and release, job `Test PostgreSQL` |
-| EF Core targets and journals on MariaDB and MySQL | `tests/Doka.Tabular.EntityFrameworkCore.MySql.Tests` | CI and release, one job per engine |
+| Maps, conversion, reports, resources, diagnostics | `tests/Doka.Tabular.Tests` | `tests-unit.yml`, job `Core` |
+| CSV slice | `tests/Doka.Tabular.Csv.Tests` | `tests-unit.yml`, job `Csv` |
+| Excel slice and reference workbooks | `tests/Doka.Tabular.Excel.Tests` | `tests-unit.yml`, job `Excel` |
+| EF Core targets and journals on SQLite | `tests/Doka.Tabular.EntityFrameworkCore.Tests` | `tests-unit.yml`, job `EF Core` |
+| EF Core targets and journals on PostgreSQL | `tests/Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests` | `tests-postgres.yml`, job `PostgreSQL` |
+| EF Core targets and journals on MariaDB and MySQL | `tests/Doka.Tabular.EntityFrameworkCore.MySql.Tests` | `tests-mysql.yml`, one job per engine, for example `MariaDB 10.11` |
 | Shared EF Core cases of the three providers | `tests/Doka.Tabular.EntityFrameworkCore.Specification` | as part of the three EF Core test projects |
-| Samples and package README examples | `tests/Doka.Tabular.Samples.Tests` | CI and release, job `Test Samples` |
-| Benchmark profiles | `tests/Doka.Tabular.Benchmarks.Tests` | CI and release, job `Test Benchmarks` |
+| Samples and package README examples | `tests/Doka.Tabular.Samples.Tests` | `tests-unit.yml`, job `Samples` |
+| Benchmark profiles | `tests/Doka.Tabular.Benchmarks.Tests` | `tests-unit.yml`, job `Benchmarks` |
 
 ## Required behavioral coverage
 
@@ -126,7 +127,7 @@ returns the expected records and errors.
 1. Change the version in `Directory.Packages.props`, or the image tag and
    index digest in `docker/compose.yml`.
 2. For a new database engine, add its service to `docker/compose.yml` and the
-   matrix of `.github/workflows/tests.yml`.
+   matrix of `.github/workflows/tests-mysql.yml`.
 3. Restore with `dotnet restore Doka.Tabular.slnx` to update the lock files,
    and run the tests of the affected projects.
 4. Update the platform matrix of this document and, for a change of the

@@ -56,7 +56,7 @@ The commands reproduce them locally from the repository root.
 | Decision records | `docker run --rm --network none --volume "$PWD:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
 | Architecture document | after the restore under [Build](#build): `docker run --rm --network none --volume "$PWD:$PWD:ro" --volume "$HOME/.nuget/packages:$HOME/.nuget/packages:ro" --workdir "$PWD" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
 | Release policy | from a checkout of `doka-labs/workflows` next to this one: `python3 -E -s -m tools.release_lines check --root ../Doka.Tabular --line refs/heads/main` |
-| Workflow lint | `actionlint` and `zizmor --offline --persona=regular .github/workflows` |
+| Workflow lint | `actionlint` and `zizmor --offline --persona=regular .github/workflows .github/actions` |
 | Pack and package check | `dotnet pack src/Doka.Tabular/Doka.Tabular.csproj --configuration Release` and the same for `src/Doka.Tabular.EntityFrameworkCore`; the package check itself runs only in CI |
 
 ## Product rules

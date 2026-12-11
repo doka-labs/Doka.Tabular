@@ -19,8 +19,9 @@ The stages run in this order:
    dated section and that tag and version are unused; resumes with the
    publication when a complete draft exists. Started by `workflow_dispatch`
    with the version.
-2. **Tests, coverage and pack** (`.github/workflows/tests.yml`,
-   `coverage-gate.yml` as the job `coverage`,
+2. **Tests, coverage and pack** (`.github/workflows/tests-unit.yml`,
+   `tests-mysql.yml` and `tests-postgres.yml` as the jobs `unit`, `mysql` and
+   `postgres`, `coverage-gate.yml` as the job `coverage`,
    `.github/workflows/pack.yml`): run every test project and engine with TRX
    results, measure the coverage of the run against
    `.github/coverage-policy.json`, and pack both packages with the version.

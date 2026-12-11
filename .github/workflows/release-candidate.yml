@@ -31,10 +31,20 @@ jobs:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
 
-  tests:
+  unit:
     needs: preflight
     if: needs.preflight.outputs.resume == 'false'
-    uses: $/.github/workflows/tests.yml
+    uses: $/.github/workflows/tests-unit.yml
+
+  mysql:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-mysql.yml
+
+  postgres:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-postgres.yml
 
   pack:
     needs: preflight
@@ -47,7 +57,7 @@ jobs:
   # its evidence, so the release carries what was measured for exactly this commit; the release policy names the
   # job as a candidate-produced gate.
   coverage:
-    needs: [preflight, tests]
+    needs: [preflight, unit, mysql, postgres]
     if: needs.preflight.outputs.resume == 'false'
     permissions:
       contents: read
@@ -58,7 +68,7 @@ jobs:
       release-version: ${{ inputs.version }}
 
   qualification:
-    needs: [preflight, tests, pack, coverage]
+    needs: [preflight, unit, mysql, postgres, pack, coverage]
     if: needs.preflight.outputs.resume == 'false'
     permissions:
       contents: read

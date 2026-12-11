@@ -1,0 +1,42 @@
+name: PostgreSQL tests
+
+# Runs the tests of the EF Core PostgreSQL adapter against the pinned server of
+# docker/compose.yml once per target framework. CI and the release candidate
+# call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }} (${{ matrix.framework }})
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the tests start their server in a container first.
+    timeout-minutes: 30
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        # WHY: Both packages target net10.0 and net11.0, and each framework resolves its own EF Core and
+        # Microsoft.Extensions versions, so the server runs once per framework.
+        framework:
+          - net10.0
+          - net11.0
+        include:
+          - name: PostgreSQL
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          project: Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests
+          framework: ${{ matrix.framework }}
+          artifact: entityframeworkcore-postgresql

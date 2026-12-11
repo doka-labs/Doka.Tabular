@@ -1,0 +1,64 @@
+name: MariaDB and MySQL tests
+
+# Runs the tests of the EF Core MySQL adapter once per pinned MariaDB and MySQL
+# server of docker/compose.yml and per target framework. CI and the release
+# candidate call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }} (${{ matrix.framework }})
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the tests start their server in a container first.
+    timeout-minutes: 30
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        # WHY: Both packages target net10.0 and net11.0, and each framework resolves its own EF Core and
+        # Microsoft.Extensions versions, so every server runs once per framework.
+        framework:
+          - net10.0
+          - net11.0
+        # WHY: The tests select the server through DOKA_TABULAR_MYSQL_TARGET, a service name of docker/compose.yml.
+        target:
+          - mariadb1011
+          - mariadb114
+          - mariadb118
+          - mariadb123
+          - mysql84
+          - mysql97
+        # WHY: Each row matches one target value and expands every framework of it with its name.
+        # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#expanding-or-adding-matrix-configurations
+        include:
+          - target: mariadb1011
+            name: MariaDB 10.11
+          - target: mariadb114
+            name: MariaDB 11.4
+          - target: mariadb118
+            name: MariaDB 11.8
+          - target: mariadb123
+            name: MariaDB 12.3
+          - target: mysql84
+            name: MySQL 8.4
+          - target: mysql97
+            name: MySQL 9.7
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          project: Doka.Tabular.EntityFrameworkCore.MySql.Tests
+          framework: ${{ matrix.framework }}
+          target: ${{ matrix.target }}
+          artifact: entityframeworkcore-mysql-${{ matrix.target }}
