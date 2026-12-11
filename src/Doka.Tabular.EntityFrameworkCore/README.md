@@ -31,8 +31,12 @@ with EF Core on a relational database.
 
 | Package | .NET | EF Core | Databases |
 | --- | --- | --- | --- |
-| `1.x` | 10 (`net10.0`) | 10 | SQLite; PostgreSQL 18.7; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
-| `1.x` | 11 (`net11.0`) | 11 | SQLite; PostgreSQL 18.7; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
+| `1.x` | 10 (`net10.0`) | 10 | SQLite; PostgreSQL 15, 16, 17, 18 and 19; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
+| `1.x` | 11 (`net11.0`) | 11 | SQLite; PostgreSQL 15, 16, 17, 18 and 19; MariaDB 10.11, 11.4, 11.8 and 12.3; MySQL 8.4 and 9.7 |
+
+`Npgsql.EntityFrameworkCore.PostgreSQL` 11 assumes PostgreSQL 16; with EF
+Core 11 on PostgreSQL 15, name the server version with
+`UseNpgsql(connection, npgsql => npgsql.SetPostgresVersion(15, 0))`.
 
 ## Installation
 

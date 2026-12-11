@@ -96,7 +96,7 @@ trims or publishes native AOT gets the warnings at its call sites.
 | Operating systems | those that .NET 10 and .NET 11 support; CI tests on Linux |
 | EF Core | 10 on .NET 10 and 11 on .NET 11, for `Doka.Tabular.EntityFrameworkCore` |
 | SQLite | through `Microsoft.EntityFrameworkCore.Sqlite` |
-| PostgreSQL | 18.7 |
+| PostgreSQL | 15, 16, 17, 18 and 19 |
 | MariaDB | 10.11, 11.4, 11.8 and 12.3 |
 | MySQL | 8.4 and 9.7 |
 | CSV | RFC 4180, read and write |

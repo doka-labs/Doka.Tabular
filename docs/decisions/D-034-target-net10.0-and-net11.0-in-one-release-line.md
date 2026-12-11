@@ -199,8 +199,10 @@ so `Directory.Packages.props` pins both to 11.0.1 for `net11.0`; with
 transitive pinning in the test projects they lift the configuration packages
 of the coverage collector.
 
-The PostgreSQL tests use PostgreSQL 18.7, above the version 16 that Npgsql 11
-assumes.
+The PostgreSQL tests run on PostgreSQL 15, 16, 17, 18, and 19 on both
+frameworks and name the major of their server with `SetPostgresVersion`.
+Npgsql 11 assumes PostgreSQL 16, so an application with EF Core 11 on
+PostgreSQL 15 names version 15 the same way.
 
 ### Re-evaluation Triggers
 

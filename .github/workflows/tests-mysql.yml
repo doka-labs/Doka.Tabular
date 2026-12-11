@@ -60,5 +60,5 @@ jobs:
         with:
           project: Doka.Tabular.EntityFrameworkCore.MySql.Tests
           framework: ${{ matrix.framework }}
-          target: ${{ matrix.target }}
+          mysql-target: ${{ matrix.target }}
           artifact: entityframeworkcore-mysql-${{ matrix.target }}

@@ -10,9 +10,15 @@ inputs:
   framework:
     description: The target framework of the run, net10.0 or net11.0.
     required: true
-  target:
+  mysql-target:
     description: >-
       The MySQL target of DOKA_TABULAR_MYSQL_TARGET, a service name of
+      docker/compose.yml. Empty for every other test project.
+    required: false
+    default: ""
+  postgres-target:
+    description: >-
+      The PostgreSQL target of DOKA_TABULAR_POSTGRES_TARGET, a service name of
       docker/compose.yml. Empty for every other test project.
     required: false
     default: ""
@@ -52,7 +58,8 @@ runs:
         FRAMEWORK: ${{ inputs.framework }}
         ARTIFACT: ${{ inputs.artifact }}-${{ inputs.framework }}
         COVERAGE: ${{ inputs.coverage }}
-        DOKA_TABULAR_MYSQL_TARGET: ${{ inputs.target }}
+        DOKA_TABULAR_MYSQL_TARGET: ${{ inputs.mysql-target }}
+        DOKA_TABULAR_POSTGRES_TARGET: ${{ inputs.postgres-target }}
       run: |
         arguments=(--report-xunit-trx --report-xunit-trx-filename "$ARTIFACT.trx")
         if [ "$COVERAGE" = "true" ]; then

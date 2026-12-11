@@ -13,13 +13,19 @@ multi-platform index; no other file holds a pin.
 | `mariadb123` | `mariadb:12.3.4` | MySQL tests, samples |
 | `mysql84` | `mysql:8.4.13` | MySQL tests |
 | `mysql97` | `mysql:9.7.4` | MySQL tests |
-| `postgres` | `postgres:18.7` | PostgreSQL tests |
+| `postgres15` | `postgres:15.20` | PostgreSQL tests |
+| `postgres16` | `postgres:16.16` | PostgreSQL tests |
+| `postgres17` | `postgres:17.12` | PostgreSQL tests |
+| `postgres18` | `postgres:18.7` | PostgreSQL tests |
+| `postgres19` | `postgres:19.0` | PostgreSQL tests |
 
 ## How tests use the images
 
 The database tests and samples embed `compose.yml` as a resource and read the
 `image:` line of their service; the MySQL tests take the service from
-`DOKA_TABULAR_MYSQL_TARGET`. They do not use the Compose services below. Testcontainers starts one server per
+`DOKA_TABULAR_MYSQL_TARGET`, `mariadb123` when it is unset, and the
+PostgreSQL tests from `DOKA_TABULAR_POSTGRES_TARGET`, `postgres19` when it is
+unset. They do not use the Compose services below. Testcontainers starts one server per
 test run from the pinned image and removes it when the run ends, so no server
 outlives a run.
 
@@ -65,7 +71,11 @@ and MySQL services only.
 | `mariadb123` | `127.0.0.1:34023` | `tabular` | `tabular` | `tabular-local` |
 | `mysql84` | `127.0.0.1:34084` | `tabular` | `tabular` | `tabular-local` |
 | `mysql97` | `127.0.0.1:34097` | `tabular` | `tabular` | `tabular-local` |
-| `postgres` | `127.0.0.1:54418` | `tabular` | `tabular` | `tabular-local` |
+| `postgres15` | `127.0.0.1:54415` | `tabular` | `tabular` | `tabular-local` |
+| `postgres16` | `127.0.0.1:54416` | `tabular` | `tabular` | `tabular-local` |
+| `postgres17` | `127.0.0.1:54417` | `tabular` | `tabular` | `tabular-local` |
+| `postgres18` | `127.0.0.1:54418` | `tabular` | `tabular` | `tabular-local` |
+| `postgres19` | `127.0.0.1:54419` | `tabular` | `tabular` | `tabular-local` |
 
 The databases of the samples are read with the user `root` and the password
 `tabular-local-root`. These are local defaults: `TABULAR_DEV_DATABASE`,

@@ -37,6 +37,13 @@ The MySQL tests run once per engine service of
 DOKA_TABULAR_MYSQL_TARGET=mysql84 dotnet test --project tests/Doka.Tabular.EntityFrameworkCore.MySql.Tests --configuration Release
 ```
 
+The PostgreSQL tests run once per PostgreSQL service, `postgres15` to
+`postgres19`, selected with `DOKA_TABULAR_POSTGRES_TARGET`:
+
+```sh
+DOKA_TABULAR_POSTGRES_TARGET=postgres15 dotnet test --project tests/Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests --configuration Release
+```
+
 The [test ownership](docs/support-and-qualification.md#test-ownership) lists
 every project, and the
 [local verification levels](docs/support-and-qualification.md#local-verification-levels)

@@ -14,6 +14,11 @@ All notable changes to this project are documented in this file. The format foll
   `Microsoft.EntityFrameworkCore.Relational` 11.0.1 on .NET 11, and
   `Doka.Tabular` has no package dependency there, because .NET 11 contains the
   Microsoft.Extensions abstractions it uses.
+- `Doka.Tabular.EntityFrameworkCore` is qualified on PostgreSQL 15, 16, 17,
+  18, and 19 with EF Core 10 and 11, previously on PostgreSQL 18 only. With
+  EF Core 11 on PostgreSQL 15, the application names its server version with
+  `SetPostgresVersion(15, 0)`, because `Npgsql.EntityFrameworkCore.PostgreSQL`
+  11 assumes PostgreSQL 16.
 - `Progress` in the CSV, Excel, workbook, and common import and export
   options receives `TabularProgress` reports with the phase (`Reading`,
   `Checking`, `Writing`, `Completed`), rows read, rejected, and written, the

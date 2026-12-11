@@ -33,8 +33,8 @@ resolves and no upper bound:
 | Operating systems that .NET 10 and .NET 11 support | yes | Linux only |
 | EF Core 10 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 10.0.16) | yes | yes |
 | EF Core 11 on SQLite (`Microsoft.EntityFrameworkCore.Sqlite` 11.0.1) | yes | yes |
-| EF Core 10 on PostgreSQL 18.7 (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4) | yes | yes |
-| EF Core 11 on PostgreSQL 18.7 (`Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0) | yes | yes |
+| EF Core 10 on PostgreSQL 15.20, 16.16, 17.12, 18.7 and 19.0 (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4) | yes | yes, each server |
+| EF Core 11 on PostgreSQL 15.20, 16.16, 17.12, 18.7 and 19.0 (`Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0) | yes | yes, each server |
 | EF Core 10 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
 | EF Core 11 on MariaDB 10.11, 11.4, 11.8 and 12.3 (`Doka.EntityFrameworkCore.MySql` 11.0.1) | yes | yes, each engine |
 | EF Core 10 on MySQL 8.4 and 9.7 (`Doka.EntityFrameworkCore.MySql` 10.7.1) | yes | yes, each engine |
@@ -47,6 +47,14 @@ resolves and no upper bound:
 
 The exact images of the database engines are pinned in
 `docker/compose.yml`.
+
+`Npgsql.EntityFrameworkCore.PostgreSQL` 11 assumes PostgreSQL 16 unless the
+application names its server version
+([Npgsql 11.0 release notes](https://www.npgsql.org/efcore/release-notes/11.0.html)).
+An application with EF Core 11 on PostgreSQL 15 configures
+`UseNpgsql(connection, npgsql => npgsql.SetPostgresVersion(15, 0))`; the
+PostgreSQL tests pass the major of their server the same way on both
+frameworks.
 
 ## Maintenance
 
@@ -64,7 +72,7 @@ job, the row and the framework, for example `unit / Core (net10.0)` and
 | CSV slice | `tests/Doka.Tabular.Csv.Tests` | `tests-unit.yml`, job `Csv` |
 | Excel slice and reference workbooks | `tests/Doka.Tabular.Excel.Tests` | `tests-unit.yml`, job `Excel` |
 | EF Core targets and journals on SQLite | `tests/Doka.Tabular.EntityFrameworkCore.Tests` | `tests-unit.yml`, job `EF Core` |
-| EF Core targets and journals on PostgreSQL | `tests/Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests` | `tests-postgres.yml`, job `PostgreSQL` |
+| EF Core targets and journals on PostgreSQL | `tests/Doka.Tabular.EntityFrameworkCore.PostgreSql.Tests` | `tests-postgres.yml`, one job per server, for example `PostgreSQL 15` |
 | EF Core targets and journals on MariaDB and MySQL | `tests/Doka.Tabular.EntityFrameworkCore.MySql.Tests` | `tests-mysql.yml`, one job per engine, for example `MariaDB 10.11` |
 | Shared EF Core cases of the three providers | `tests/Doka.Tabular.EntityFrameworkCore.Specification` | as part of the three EF Core test projects |
 | Samples and package README examples | `tests/Doka.Tabular.Samples.Tests` | `tests-unit.yml`, job `Samples` |
@@ -108,7 +116,7 @@ returns the expected records and errors.
 | Quick | `dotnet build Doka.Tabular.slnx --configuration Release` | compilation, analyzers, the public API files |
 | Core | `dotnet test --project tests/Doka.Tabular.Tests --configuration Release` | maps, conversion, reports, resources |
 | Formats | the core command for `tests/Doka.Tabular.Csv.Tests` and `tests/Doka.Tabular.Excel.Tests` | the CSV and Excel slices |
-| Database | the core command for each EF Core test project, the MySQL one once per `DOKA_TABULAR_MYSQL_TARGET` | targets and journals on every engine; needs Docker |
+| Database | the core command for each EF Core test project, the MySQL one once per `DOKA_TABULAR_MYSQL_TARGET` and the PostgreSQL one once per `DOKA_TABULAR_POSTGRES_TARGET` | targets and journals on every engine; needs Docker |
 | Full | every command of the [required engineering gates](../CONTRIBUTING.md#required-engineering-gates) | what CI checks for a pull request |
 
 ## Evidence boundaries
@@ -127,7 +135,8 @@ returns the expected records and errors.
 1. Change the version in `Directory.Packages.props`, or the image tag and
    index digest in `docker/compose.yml`.
 2. For a new database engine, add its service to `docker/compose.yml` and the
-   matrix of `.github/workflows/tests-mysql.yml`.
+   matrix of `.github/workflows/tests-mysql.yml` or
+   `.github/workflows/tests-postgres.yml`.
 3. Restore with `dotnet restore Doka.Tabular.slnx` to update the lock files,
    and run the tests of the affected projects.
 4. Update the platform matrix of this document and, for a change of the
