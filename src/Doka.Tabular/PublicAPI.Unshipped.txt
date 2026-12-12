@@ -1,1 +1,15 @@
 #nullable enable
+Doka.Tabular.Csv.CsvImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.IncludeItemLocations.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Excel.ExcelImportOptions.IncludeItemLocations.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeItemLocations.init -> void
+Doka.Tabular.ImportReport<T>.ItemLocations.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularItemLocation<T>>?
+Doka.Tabular.TabularImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.TabularImportOptions.IncludeItemLocations.init -> void
+Doka.Tabular.TabularItemLocation<T>
+Doka.Tabular.TabularItemLocation<T>.Item.get -> T
+Doka.Tabular.TabularItemLocation<T>.RecordNumber.get -> long
+Doka.Tabular.TabularItemLocation<T>.RowNumber.get -> long
+Doka.Tabular.TabularItemLocation<T>.TabularItemLocation() -> void

@@ -66,6 +66,10 @@ var destination = TabularDestination.For(rowMap)
     .WithOptions(new TabularWriteOptions { ReturnItems = true });
 ```
 
+With `ReturnItems`, `IncludeItemLocations` in the import options also lists the
+returned items with the record and row number they were read from, see
+[item locations](errors-and-reports.md#item-locations).
+
 Bind order is write order. A new entity is saved inside the transaction before
 its value is read. If one target of a row fails, the whole row is reset.
 

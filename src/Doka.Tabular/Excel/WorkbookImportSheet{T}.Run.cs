@@ -127,9 +127,23 @@ internal sealed partial class WorkbookImportSheet<T>
                 TabularReportDiagnostics diagnostics
             )
             {
-                var items = _owner._sink is null
-                    ? ValidItems(releaseItems)
-                    : _written?.Items;
+                var released = _owner._sink is null
+                    ? ValidRows(releaseItems)
+                    : null;
+
+                var items = released is null
+                    ? _written?.Items
+                    : released
+                        .Select(row => row.Item)
+                        .ToList();
+
+                var locations = released is null
+                    ? _written?.ItemLocations
+                    : _owner._includeItemLocations
+                        ? released
+                            .Select(row => row.Location)
+                            .ToList()
+                        : null;
 
                 var imported = _owner._sink is null
                     ? items!.Count
@@ -156,20 +170,14 @@ internal sealed partial class WorkbookImportSheet<T>
                     RejectedRecordLocations = _outcome.RejectedRecordLocations,
                 };
 
-                return new ImportReport<T>(data, items);
+                return new ImportReport<T>(data, items, locations);
             }
 
-            /// <summary>The valid items of an import without sink, or none when they are not released.</summary>
-            private List<T> ValidItems(
+            /// <summary>The valid rows of an import without sink, or none when they are not released.</summary>
+            private List<ImportedRow<T>> ValidRows(
                 bool release
             ) => release
-
-                // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
-                // ReSharper disable once UseCollectionExpression
-                ? _outcome
-                    .Valid
-                    .Select(row => row.Item)
-                    .ToList()
+                ? _outcome.Valid
                 : [];
 
             private SinkCounts Collect(

@@ -47,7 +47,7 @@ the application; without `JsonStringEnumConverter` they are numbers.
 | Counters | `RowsRead`, `RowsImported`, `RowsRejected`, `RowsSkipped`, `RowsPendingCommit`, `RowsUncertain` | `RowsRead`, `RowsWritten` |
 | `Errors`, `TotalErrorCount`, `OmittedErrorCount` | Limited by `MaxErrorDetails` | Same |
 | `FatalError` | The error that ended the run | Same |
-| Output | `Items`, `Journal` | `PathOutput`, `StreamOutput`, `FileId` |
+| Output | `Items`, `ItemLocations`, `Journal` | `PathOutput`, `StreamOutput`, `FileId` |
 | `CsvDelimiter` | The delimiter a CSV import read the records with; `null` for Excel | - |
 
 Cancellation through the token is the status `Canceled` without an error.
@@ -83,6 +83,41 @@ var lines = report.RejectedRecordLocations.Select(record => record.RowNumber);
 
 The default leaves the list empty; when enabled, it needs memory in
 proportion to the number of rejected records.
+
+## Item locations
+
+`Items` holds the returned records without their position in the file. Set
+`IncludeItemLocations` to `true` in the CSV, Excel, workbook, or common import
+options to list every item of `report.Items` with the coordinates of its record
+in `report.ItemLocations`, for example to point a later check of the
+application back to the line of the file:
+
+```csharp
+var report = await csv.ImportAsync(
+    stream,
+    map,
+    new CsvImportOptions { Strategy = ImportStrategy.Partial, IncludeItemLocations = true },
+    cancellationToken);
+foreach (var location in report.ItemLocations!)
+{
+    Check(location.Item, location.RowNumber);
+}
+```
+
+- Each entry carries the item itself, the same instance as at the same position
+  in `Items`, unlike `RejectedRecordLocations`, which holds coordinates only.
+- `RecordNumber` and `RowNumber` count like those of rejected records: the
+  data record from one without the header, and the line where a CSV record
+  starts or the worksheet row of an Excel record.
+- The list follows `Items`: a strict import that fails releases neither; with
+  a source key it holds the records the duplicate check kept; with an EF Core
+  target it needs `ReturnItems` and lists the committed items; a batch
+  destination, which returns no items, has no list either.
+- In a workbook import, each sheet result from `report.Get(sheet)` lists the
+  items of its sheet.
+
+Without the option `ItemLocations` is `null`. With it, the report holds one
+more entry per returned item.
 
 ## Progress
 

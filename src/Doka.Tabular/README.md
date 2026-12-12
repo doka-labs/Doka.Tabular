@@ -150,6 +150,18 @@ var report = await csv.ImportAsync(stream, map,
 var lines = report.RejectedRecordLocations.Select(record => record.RowNumber);
 ```
 
+### Keep the line of every returned record
+
+The example returns each valid record with the line it starts on, so that a
+later check of the application can name the line of the file.
+
+```csharp
+var report = await csv.ImportAsync(stream, map,
+    new CsvImportOptions { Strategy = ImportStrategy.Partial, IncludeItemLocations = true },
+    cancellationToken);
+var lines = report.ItemLocations!.Select(location => (location.Item, location.RowNumber));
+```
+
 ## Related packages
 
 | Package | Purpose |

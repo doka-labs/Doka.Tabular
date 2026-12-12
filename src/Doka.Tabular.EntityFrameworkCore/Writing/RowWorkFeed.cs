@@ -2,7 +2,8 @@ namespace Doka.Tabular.EntityFrameworkCore;
 
 /// <summary>
 /// The validated rows of a table as work units of the session, numbered in file order. Only when the call returns
-/// items are the items of the passed rows kept, so that the committed ones can be returned.
+/// items are the items of the passed rows kept, so that the committed ones can be returned, with their source
+/// coordinates when the call lists item locations.
 /// </summary>
 internal sealed class RowWorkFeed<TItem> : IRowWorkFeed
 {
@@ -14,10 +15,12 @@ internal sealed class RowWorkFeed<TItem> : IRowWorkFeed
     /// <param name="rows">The validated rows of the table.</param>
     /// <param name="records">The records one row writes, one per bound target.</param>
     /// <param name="keepsItems">Whether the items of the passed rows are kept for the report.</param>
+    /// <param name="keepsLocations">Whether the kept items also keep the coordinates of their records.</param>
     public RowWorkFeed(
         IImportRowFeed<TItem> rows,
         Func<TItem, IReadOnlyList<object>> records,
-        bool keepsItems
+        bool keepsItems,
+        bool keepsLocations
     )
     {
         _rows = rows;
@@ -25,10 +28,17 @@ internal sealed class RowWorkFeed<TItem> : IRowWorkFeed
         Items = keepsItems
             ? []
             : null;
+
+        Locations = keepsItems && keepsLocations
+            ? []
+            : null;
     }
 
     /// <summary>Gets the items of the passed rows by position, when they are kept.</summary>
     public List<TItem>? Items { get; }
+
+    /// <summary>Gets the kept items with their source coordinates by position, when the call lists them.</summary>
+    public List<TabularItemLocation<TItem>>? Locations { get; }
 
     public RowWork Current { get; private set; } = null!;
 
@@ -52,6 +62,7 @@ internal sealed class RowWorkFeed<TItem> : IRowWorkFeed
 
         var row = _rows.Current;
         Items?.Add(row.Item);
+        Locations?.Add(row.Location);
         Current = new RowWork(
             _next++,
             _records(row.Item),

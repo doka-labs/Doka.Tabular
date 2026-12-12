@@ -43,6 +43,12 @@ public sealed record TabularImportOptions
     /// </summary>
     public bool? IncludeRejectedRecordLocations { get; init; }
 
+    /// <summary>
+    /// Gets whether the report lists every item of <see cref="ImportReport{T}.Items" /> with the coordinates of its
+    /// record in <see cref="ImportReport{T}.ItemLocations" />; the default is <see langword="false" />.
+    /// </summary>
+    public bool? IncludeItemLocations { get; init; }
+
     /// <summary>Gets the source key for duplicate detection without a write target.</summary>
     public TabularSourceKey? SourceKey { get; init; }
 
@@ -73,6 +79,7 @@ public sealed record TabularImportOptions
             NormalizeHeader = inner.NormalizeHeader ?? NormalizeHeader,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
+            IncludeItemLocations = inner.IncludeItemLocations ?? IncludeItemLocations,
             SourceKey = inner.SourceKey ?? SourceKey,
             Progress = inner.Progress ?? Progress,
         };
@@ -93,6 +100,7 @@ public sealed record TabularImportOptions
             NormalizeHeader = inner.NormalizeHeader ?? NormalizeHeader,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
+            IncludeItemLocations = inner.IncludeItemLocations ?? IncludeItemLocations,
             SourceKey = inner.SourceKey ?? SourceKey,
             Progress = inner.Progress ?? Progress,
         };

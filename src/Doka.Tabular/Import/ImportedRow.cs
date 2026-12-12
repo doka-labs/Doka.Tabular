@@ -6,4 +6,8 @@ internal sealed record ImportedRow<TItem>(
     long RowNumber,
     long RecordNumber,
     TabularSheetName? SheetName
-);
+)
+{
+    /// <summary>Gets the item with the coordinates of its record, as the report lists it.</summary>
+    public TabularItemLocation<TItem> Location => new(Item, RecordNumber, RowNumber);
+}

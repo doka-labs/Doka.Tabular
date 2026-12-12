@@ -51,7 +51,8 @@ Converters and rules run once per record in the first pass and once more for
 each released record in the second. A workbook sheet that is read twice counts
 once against `MaxExpandedBytes`. An import without target still returns its
 records in the report and holds them; `ReturnItems` of an EF Core target holds
-the written items for the same reason.
+the written items for the same reason. `IncludeItemLocations` adds one entry
+with the item and two numbers per returned item.
 
 Measured with the benchmark profiles on SQLite, the managed heap of a partial
 import of 1,000,000 CSV rows into EF Core grows by about 12 MB, the same as for

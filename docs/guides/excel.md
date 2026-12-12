@@ -24,6 +24,8 @@ XLS, XLSB, and encrypted workbooks are `tabular.schema.unsupportedFormat`.
 `IncludeRejectedRecordLocations` in the Excel and workbook import options lists
 the worksheet row of every rejected record; see
 [Errors and reports](errors-and-reports.md#rejected-records).
+`IncludeItemLocations` lists the worksheet row of every returned item; see
+[item locations](errors-and-reports.md#item-locations).
 
 ## Writing
 

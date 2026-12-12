@@ -37,6 +37,12 @@ public sealed record ExcelWorkbookImportOptions
     /// </summary>
     public bool? IncludeRejectedRecordLocations { get; init; }
 
+    /// <summary>
+    /// Gets whether the report lists every item of <see cref="ImportReport{T}.Items" /> with the coordinates of its
+    /// record in <see cref="ImportReport{T}.ItemLocations" />; the default is <see langword="false" />.
+    /// </summary>
+    public bool? IncludeItemLocations { get; init; }
+
     /// <summary>Gets the expected Excel variant.</summary>
     public ExcelVariant? ExpectedVariant { get; init; }
 

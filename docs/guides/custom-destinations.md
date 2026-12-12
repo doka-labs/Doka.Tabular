@@ -94,8 +94,8 @@ read into memory instead, are listed in
 | `AbandonAsync` throws | Open rows in `RowsUncertain`; without an earlier fatal error `FatalError` is `tabular.persistence.rollbackUnknown` |
 | Cancellation | Status `Canceled`; the open rows are abandoned |
 
-`RowsSkipped` and `RowsPendingCommit` stay zero, and `Items` is `null`; the
-writer holds the records. See [Errors and reports](errors-and-reports.md) for
+`RowsSkipped` and `RowsPendingCommit` stay zero, and `Items` and
+`ItemLocations` are `null`; the writer holds the records. See [Errors and reports](errors-and-reports.md) for
 the general report fields.
 
 ## Workbooks

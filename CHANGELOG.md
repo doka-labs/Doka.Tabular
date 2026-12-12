@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `IncludeItemLocations` in the CSV, Excel, workbook, and common import
+  options lists every item of `ImportReport<T>.Items` with the record and row
+  number it was read from in `ImportReport<T>.ItemLocations`, as
+  `TabularItemLocation<T>` entries that carry the same instances in the same
+  order. The list follows `Items`: empty after a strict failure, the records
+  kept by the source-key check, the committed items of an EF Core target with
+  `ReturnItems`, and `null` without the option, with a batch destination, and
+  with an EF Core target without `ReturnItems`.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

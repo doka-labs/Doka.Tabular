@@ -233,8 +233,15 @@ internal sealed partial class WorkbookImportRun
                 return;
             }
 
+            var start = new ImportSinkStart(
+                _strategy,
+                true,
+                _scope.OperationId,
+                _scope.Time,
+                _workbook.IncludeItemLocations ?? _defaults.IncludeItemLocations ?? false);
+
             var preparation = await sink
-                .PrepareAsync(new ImportSinkStart(_strategy, true, _scope.OperationId, _scope.Time), _cancellationToken)
+                .PrepareAsync(start, _cancellationToken)
                 .ConfigureAwait(false);
 
             _configuration.AddRange(preparation.Errors);

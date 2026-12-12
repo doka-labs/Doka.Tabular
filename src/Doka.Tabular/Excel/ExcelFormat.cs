@@ -113,6 +113,7 @@ public sealed partial class ExcelFormat
         NormalizeHeader = call.NormalizeHeader,
         MaxErrorDetails = call.MaxErrorDetails,
         IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
+        IncludeItemLocations = call.IncludeItemLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
         Progress = call.Progress,
@@ -286,6 +287,7 @@ public sealed partial class ExcelFormat
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
             IncludeRejectedRecordLocations =
                 call.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations,
+            IncludeItemLocations = call.IncludeItemLocations ?? defaults.IncludeItemLocations,
             SourceKey = call.SourceKey ?? defaults.SourceKey,
             SheetName = call.SheetName ?? defaults.SheetName,
             StartRow = call.StartRow ?? defaults.StartRow,
