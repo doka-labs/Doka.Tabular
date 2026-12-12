@@ -15,11 +15,11 @@ internal sealed partial class WorkbookImportRun
     private readonly TemporaryFiles _files;
     private readonly ImportInput _input;
     private readonly List<IImportSinkHandle> _journals;
+    private readonly ResourceLimits _limits;
     private readonly bool _perSheet;
     private readonly List<PreparedImportSheet> _prepared;
     private readonly ProgressReporter? _reporter;
     private readonly SheetRun?[] _runs;
-    private readonly FormatRuntime _runtime;
     private readonly OperationScope _scope;
     private readonly List<IImportSinkHandle> _sinks;
     private readonly ReportStatus[] _statuses;
@@ -44,7 +44,6 @@ internal sealed partial class WorkbookImportRun
         CancellationToken cancellationToken
     )
     {
-        _runtime = runtime;
         _input = input;
         _definition = definition;
         _workbook = workbook;
@@ -53,7 +52,11 @@ internal sealed partial class WorkbookImportRun
         _cancellationToken = cancellationToken;
         _strategy = workbook.Strategy ?? defaults.Strategy ?? ImportStrategy.Strict;
         _errors = new ErrorCollector(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails);
-        _files = new TemporaryFiles(runtime.Limits);
+        _limits = runtime.Limits.ForCall(
+            workbook.AllowSpill ?? defaults.AllowSpill,
+            workbook.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes);
+
+        _files = new TemporaryFiles(_limits);
         _reporter = workbook.Progress is { } progress
             ? new ProgressReporter(progress, cancellationToken)
             : null;
@@ -62,6 +65,12 @@ internal sealed partial class WorkbookImportRun
         if (ErrorCollector.LimitProblem(workbook.MaxErrorDetails ?? defaults.MaxErrorDetails) is { } limitProblem)
         {
             _configuration.Add(limitProblem);
+        }
+
+        if (ResourceLimits.CallProblem(workbook.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes) is
+            { } temporaryProblem)
+        {
+            _configuration.Add(temporaryProblem);
         }
 
         if (input.Problem is { } inputProblem)

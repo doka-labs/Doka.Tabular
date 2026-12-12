@@ -1,5 +1,8 @@
 namespace Doka.Tabular;
 
+/// <summary>
+/// An own temporary file of a call: plain for an export that is renamed into its target, protected for a buffer.
+/// </summary>
 internal sealed class TemporaryFile
 {
     private readonly TemporaryFiles _owner;
@@ -9,7 +12,7 @@ internal sealed class TemporaryFile
     public TemporaryFile(
         TemporaryFiles owner,
         string path,
-        FileStream stream
+        Stream stream
     )
     {
         _owner = owner;
@@ -19,19 +22,28 @@ internal sealed class TemporaryFile
 
     public string Path { get; }
 
-    public FileStream Stream { get; }
+    public Stream Stream { get; }
 
     /// <summary>Accounts written bytes against the temporary budget.</summary>
     public void Account(
         long totalLength
     )
     {
+        // WHY: The budget counts content bytes, so a limit stays the size of the input or output it allows; the
+        // tags of a protected file add 16 bytes per 64 KiB on top.
         if (totalLength > _accounted)
         {
             _owner.Reserve(totalLength - _accounted);
             _accounted = totalLength;
         }
     }
+
+    /// <summary>Completes the writing: seals a protected buffer for reading, or flushes a plain file.</summary>
+    public Task CompleteAsync(
+        CancellationToken cancellationToken
+    ) => Stream is ProtectedFileStream protectedStream
+        ? protectedStream.SealAsync(cancellationToken)
+        : Stream.FlushAsync(cancellationToken);
 
     public bool TryDelete()
     {

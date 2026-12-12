@@ -38,6 +38,18 @@ public sealed record TabularImportOptions
     public int? MaxErrorDetails { get; init; }
 
     /// <summary>
+    /// Gets whether this call may spill a buffer into a temporary file. The call can only forbid what
+    /// <c>AllowSpill</c> of the format instance allows, never allow what it forbids.
+    /// </summary>
+    public bool? AllowSpill { get; init; }
+
+    /// <summary>
+    /// Gets the limit of temporary bytes for this call. The call can only lower <c>MaxTemporaryBytes</c> of the format
+    /// instance, never raise it.
+    /// </summary>
+    public long? MaxTemporaryBytes { get; init; }
+
+    /// <summary>
     /// Gets whether the report lists the coordinates of every record rejected because of its own data errors or by
     /// the write target, also beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
     /// </summary>
@@ -78,6 +90,8 @@ public sealed record TabularImportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             NormalizeHeader = inner.NormalizeHeader ?? NormalizeHeader,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            AllowSpill = inner.AllowSpill ?? AllowSpill,
+            MaxTemporaryBytes = inner.MaxTemporaryBytes ?? MaxTemporaryBytes,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
             IncludeItemLocations = inner.IncludeItemLocations ?? IncludeItemLocations,
             SourceKey = inner.SourceKey ?? SourceKey,
@@ -99,6 +113,8 @@ public sealed record TabularImportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             NormalizeHeader = inner.NormalizeHeader ?? NormalizeHeader,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            AllowSpill = inner.AllowSpill ?? AllowSpill,
+            MaxTemporaryBytes = inner.MaxTemporaryBytes ?? MaxTemporaryBytes,
             IncludeRejectedRecordLocations = inner.IncludeRejectedRecordLocations ?? IncludeRejectedRecordLocations,
             IncludeItemLocations = inner.IncludeItemLocations ?? IncludeItemLocations,
             SourceKey = inner.SourceKey ?? SourceKey,

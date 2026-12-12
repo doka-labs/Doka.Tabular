@@ -1,7 +1,7 @@
 ---
 id: D-016
 status: implemented
-date: 2026-11-21
+date: 2026-12-12
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -45,6 +45,12 @@ bounds stored data and cleans up in every case.
   the library.
 - Good, because path exports publish atomically by rename and leave the
   previous file on failure.
+- Good, because a spilled buffer is created with mode `0600` on Linux and
+  macOS, encrypted with AES-GCM in 64 KiB chunks under a key held only in
+  memory, and opened with `DeleteOnClose`, so other local users cannot read it
+  and a file left after a crash holds no readable content.
+- Good, because a call can forbid spilling and lower `MaxTemporaryBytes` in its
+  options, but never allow or raise what the format instance sets.
 - Bad, because ZIP entry streams flush synchronously on dispose, so the Excel
   writer buffers archive output and passes it on asynchronously.
 
@@ -55,6 +61,13 @@ bounds stored data and cleans up in every case.
   and handover, limits at and one above the boundary, and negative limits.
 - Performed 2026-11-17: an Excel and a CSV export into a target that rejects
   synchronous writes receive bytes while the source still delivers.
+- Performed 2026-12-12: `ProtectedFileStreamTests` check that the stored
+  bytes hold no plain content, reads at any position, a changed byte failing
+  the read, the mode `0600` on Unix, and the deletion when the file closes;
+  `CallResourceLimitTests`, `CsvSpillPerCallTests`, and `ExcelSpillPerCallTests`
+  check the precedence of call and format, equal results of strict and keyed
+  imports with and without spilling, a quoted line break, a fatal syntax error,
+  cancellation in the second pass, and spilled exports.
 
 ## Pros and Cons of the Options
 
@@ -87,10 +100,14 @@ without local paths.
 - 2026-11-17: Decision recorded with status proposed.
 - 2026-11-21: Status changed from proposed to accepted.
 - 2026-11-21: Status changed from accepted to implemented.
+- 2026-12-12: Consequences and confirmation extended with protected spill
+  files and the spill settings of a call, after a consumer reported readable
+  raw data in spilled import buffers.
 
 ### Implementation References
 
 - [ResourceLimits.cs](../../src/Doka.Tabular/Resources/ResourceLimits.cs)
+- [ProtectedFileStream.cs](../../src/Doka.Tabular/Resources/ProtectedFileStream.cs) and [TemporaryFiles.cs](../../src/Doka.Tabular/Resources/TemporaryFiles.cs)
 - [SpillBuffer.cs](../../src/Doka.Tabular/Resources/SpillBuffer.cs), [PreparedInput.cs](../../src/Doka.Tabular/Resources/PreparedInput.cs), and [CountingReadStream.cs](../../src/Doka.Tabular/Resources/CountingReadStream.cs)
 - [ExcelWorkbookWriter.cs](../../src/Doka.Tabular/Excel/ExcelWorkbookWriter.cs) and [AsyncDrainStream.cs](../../src/Doka.Tabular/Excel/AsyncDrainStream.cs)
 - [CsvStreamAndResourceTests.cs](../../tests/Doka.Tabular.Csv.Tests/CsvStreamAndResourceTests.cs)

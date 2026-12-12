@@ -30,6 +30,18 @@ public sealed record CsvExportOptions
     /// <summary>Gets the limit of error details.</summary>
     public int? MaxErrorDetails { get; init; }
 
+    /// <summary>
+    /// Gets whether this call may spill a buffer into a temporary file. The call can only forbid what
+    /// <c>AllowSpill</c> of the format instance allows, never allow what it forbids.
+    /// </summary>
+    public bool? AllowSpill { get; init; }
+
+    /// <summary>
+    /// Gets the limit of temporary bytes for this call. The call can only lower <c>MaxTemporaryBytes</c> of the format
+    /// instance, never raise it.
+    /// </summary>
+    public long? MaxTemporaryBytes { get; init; }
+
     /// <summary>Gets the field delimiter; the default is the comma.</summary>
     public char? Delimiter { get; init; }
 

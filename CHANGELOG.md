@@ -14,6 +14,22 @@ All notable changes to this project are documented in this file. The format foll
   kept by the source-key check, the committed items of an EF Core target with
   `ReturnItems`, and `null` without the option, with a batch destination, and
   with an EF Core target without `ReturnItems`.
+- `AllowSpill` and `MaxTemporaryBytes` in the CSV, Excel, workbook, and common
+  import and export options restrict spilling for one call: an unset value
+  comes from the format options, `false` forbids temporary files that the
+  format allows, `true` cannot allow them where the format forbids them, and
+  the lower limit applies. A negative limit of a call is a configuration
+  error.
+
+### Security
+
+- A spilled import or export buffer is no longer a plain file with the default
+  rights: on Linux and macOS it is created with mode `0600`, its content is
+  encrypted with AES-GCM under a key held only in memory, and it is opened with
+  `DeleteOnClose`. In 1.1.0 and before, other local users could read the raw
+  content of an upload in a shared temporary directory, and a crash left it
+  readable on the disk. The temporary file of a path export, which becomes the
+  published file, is unchanged.
 
 ## [1.1.0] - 2026-12-11
 
