@@ -139,8 +139,17 @@ carry no source values, headers, paths or messages
 ([D-010](../decisions/D-010-error-model-and-error-codes.md),
 [D-027](../decisions/D-027-logging-and-tracing.md)).
 
+Spilled buffers of imports and buffered exports are created with mode `0600`
+on Linux and macOS, encrypted with AES-GCM under a key held only in memory, and
+opened with `DeleteOnClose`, so that other local users cannot read them and a
+file left after a crash holds no readable content. A call can forbid spilling
+with `AllowSpill = false` in its options
+([resources and limits](../guides/resources-and-limits.md#protected-temporary-files)).
+
 **Residual risk.** Values the application itself logs, and columns it releases
-with `IncludeSourceValue()`, are its responsibility.
+with `IncludeSourceValue()`, are its responsibility. The temporary file of a
+path export is the output itself and stays plain next to the target until it
+is published.
 
 ### Unintended or repeated changes to the database
 
@@ -276,7 +285,9 @@ their exception messages, which Doka.Tabular does not copy into errors either.
 - Use `RejectFormulas()` for columns that must contain entered values, because
   a stored formula result is taken over as the workbook states it.
 - Keep `TemporaryDirectory` on a volume that only the application can read,
-  because spilled buffers hold the content of the file.
+  because spilled buffers hold the content of the file, encrypted, and their
+  names and sizes stay visible; set `AllowSpill = false` for calls whose
+  content must not reach the disk at all.
 - Release columns with `IncludeSourceValue()` only where the reader of the
   report may see the value.
 - Use an import journal where a repeated or uncertain import must be

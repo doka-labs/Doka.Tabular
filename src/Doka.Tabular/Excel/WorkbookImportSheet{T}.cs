@@ -39,6 +39,7 @@ internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
             MaxErrorDetails = workbook.MaxErrorDetails ?? defaults.MaxErrorDetails,
             IncludeRejectedRecordLocations =
                 workbook.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations ?? false,
+            IncludeItemLocations = workbook.IncludeItemLocations ?? defaults.IncludeItemLocations ?? false,
             SourceKey = Options.SourceKey,
             TargetKeys = _destination?.SourceKeys ?? [],
         };
@@ -82,7 +83,11 @@ internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
                     })
                 : error));
 
-        return new Prepared(plan, _destination?.CreateSink(call), settings.IncludeRejectedRecordLocations)
+        return new Prepared(
+            plan,
+            _destination?.CreateSink(call),
+            settings.IncludeRejectedRecordLocations,
+            settings.IncludeItemLocations)
         {
             Name = Name,
             ReadSettings = new ExcelReadSettings(
@@ -96,6 +101,7 @@ internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
 
     private sealed partial class Prepared : PreparedImportSheet
     {
+        private readonly bool _includeItemLocations;
         private readonly bool _includeRejectedRecordLocations;
         private readonly ImportPlan<T> _plan;
         private readonly SinkHandle? _sink;
@@ -103,11 +109,13 @@ internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
         public Prepared(
             ImportPlan<T> plan,
             IImportSink<T>? sink,
-            bool includeRejectedRecordLocations
+            bool includeRejectedRecordLocations,
+            bool includeItemLocations
         )
         {
             _plan = plan;
             _includeRejectedRecordLocations = includeRejectedRecordLocations;
+            _includeItemLocations = includeItemLocations;
             _sink = sink is null
                 ? null
                 : new SinkHandle(sink);
@@ -191,6 +199,9 @@ internal sealed partial class WorkbookImportSheet<T> : WorkbookImportSheet
                 diagnostics,
                 null),
             _sink is null
+                ? []
+                : null,
+            _sink is null && _includeItemLocations
                 ? []
                 : null);
 

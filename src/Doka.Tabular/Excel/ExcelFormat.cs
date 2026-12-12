@@ -92,7 +92,7 @@ public sealed partial class ExcelFormat
                 settings,
                 context,
                 destination?.CreateSink(new ImportCall()),
-                _runtime.Limits,
+                _runtime.Limits.ForCall(call.AllowSpill, call.MaxTemporaryBytes),
                 scope,
                 problems,
                 cancellationToken)
@@ -113,6 +113,7 @@ public sealed partial class ExcelFormat
         NormalizeHeader = call.NormalizeHeader,
         MaxErrorDetails = call.MaxErrorDetails,
         IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
+        IncludeItemLocations = call.IncludeItemLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
         Progress = call.Progress,
@@ -135,6 +136,11 @@ public sealed partial class ExcelFormat
         if (ErrorCollector.LimitProblem(settings.MaxErrorDetails) is { } limitProblem)
         {
             problems.Add(limitProblem);
+        }
+
+        if (ResourceLimits.CallProblem(call.MaxTemporaryBytes) is { } temporaryProblem)
+        {
+            problems.Add(temporaryProblem);
         }
 
         problems.AddRange(settings.EnumProblems());
@@ -169,6 +175,11 @@ public sealed partial class ExcelFormat
         if (ErrorCollector.LimitProblem(call.MaxErrorDetails) is { } limitProblem)
         {
             configuration.Add(limitProblem);
+        }
+
+        if (ResourceLimits.CallProblem(call.MaxTemporaryBytes) is { } temporaryProblem)
+        {
+            configuration.Add(temporaryProblem);
         }
 
         if (source is null)
@@ -223,7 +234,7 @@ public sealed partial class ExcelFormat
                 produce,
                 errors,
                 scope,
-                _runtime.Limits,
+                _runtime.Limits.ForCall(call.AllowSpill, call.MaxTemporaryBytes),
                 new ExportOutput("excel", TabularType.Excel.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
@@ -284,8 +295,11 @@ public sealed partial class ExcelFormat
             MissingTranslation = call.MissingTranslation ?? defaults.MissingTranslation,
             NormalizeHeader = call.NormalizeHeader ?? defaults.NormalizeHeader,
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            AllowSpill = call.AllowSpill ?? defaults.AllowSpill,
+            MaxTemporaryBytes = call.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes,
             IncludeRejectedRecordLocations =
                 call.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations,
+            IncludeItemLocations = call.IncludeItemLocations ?? defaults.IncludeItemLocations,
             SourceKey = call.SourceKey ?? defaults.SourceKey,
             SheetName = call.SheetName ?? defaults.SheetName,
             StartRow = call.StartRow ?? defaults.StartRow,
@@ -317,6 +331,8 @@ public sealed partial class ExcelFormat
             MissingTranslation = call.MissingTranslation ?? defaults.MissingTranslation,
             ColumnKeys = call.ColumnKeys ?? defaults.ColumnKeys,
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            AllowSpill = call.AllowSpill ?? defaults.AllowSpill,
+            MaxTemporaryBytes = call.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes,
             SheetName = call.SheetName ?? defaults.SheetName,
             Layout = call.Layout ?? defaults.Layout,
             Progress = call.Progress,

@@ -83,7 +83,7 @@ public sealed partial class TabularImport
                 destination,
                 options?.ForExcel(),
                 cancellationToken),
-            _ => NotPreparedAsync<TItem>(type, MaxErrorDetailsOf(type, options)),
+            _ => NotPreparedAsync<TItem>(type, MaxErrorDetailsOf(type, options), IncludeItemLocationsOf(type, options)),
         };
     }
 
@@ -97,9 +97,21 @@ public sealed partial class TabularImport
         : options?.ForExcel()
             .MaxErrorDetails;
 
+    /// <summary>Whether the requested format lists item locations, the inner setting before the common one.</summary>
+    private static bool IncludeItemLocationsOf(
+        TabularType type,
+        TabularImportOptions? options
+    ) => (type == TabularType.Csv
+            ? options?.ForCsv()
+                .IncludeItemLocations
+            : options?.ForExcel()
+                .IncludeItemLocations)
+        ?? false;
+
     private static Task<ImportReport<TItem>> NotPreparedAsync<TItem>(
         TabularType type,
-        int? maxErrorDetails
+        int? maxErrorDetails,
+        bool includeItemLocations
     )
     {
         var errors = new ErrorCollector(maxErrorDetails);
@@ -128,6 +140,9 @@ public sealed partial class TabularImport
                     null,
                     diagnostics,
                     null),
-                []));
+                [],
+                includeItemLocations
+                    ? []
+                    : null));
     }
 }

@@ -17,6 +17,8 @@ Doka.Tabular.ColumnKeyJsonConverter
 Doka.Tabular.ColumnKeyJsonConverter.ColumnKeyJsonConverter() -> void
 Doka.Tabular.Csv.CsvExportOptions
 Doka.Tabular.Csv.CsvExportOptions.<Clone>$() -> Doka.Tabular.Csv.CsvExportOptions!
+Doka.Tabular.Csv.CsvExportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Csv.CsvExportOptions.AllowSpill.init -> void
 Doka.Tabular.Csv.CsvExportOptions.ColumnKeys.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.ColumnKey!>?
 Doka.Tabular.Csv.CsvExportOptions.ColumnKeys.init -> void
 Doka.Tabular.Csv.CsvExportOptions.CsvExportOptions() -> void
@@ -29,6 +31,8 @@ Doka.Tabular.Csv.CsvExportOptions.Encoding.init -> void
 Doka.Tabular.Csv.CsvExportOptions.Equals(Doka.Tabular.Csv.CsvExportOptions? other) -> bool
 Doka.Tabular.Csv.CsvExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Csv.CsvExportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Csv.CsvExportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Csv.CsvExportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Csv.CsvExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Csv.CsvExportOptions.MissingTranslation.init -> void
 Doka.Tabular.Csv.CsvExportOptions.NeutralizeFormulas.get -> bool?
@@ -153,6 +157,8 @@ Doka.Tabular.Csv.CsvImportOptions
 Doka.Tabular.Csv.CsvImportOptions.<Clone>$() -> Doka.Tabular.Csv.CsvImportOptions!
 Doka.Tabular.Csv.CsvImportOptions.AllowLineBreaksInFields.get -> bool?
 Doka.Tabular.Csv.CsvImportOptions.AllowLineBreaksInFields.init -> void
+Doka.Tabular.Csv.CsvImportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.AllowSpill.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Binding.get -> Doka.Tabular.ColumnBinding?
 Doka.Tabular.Csv.CsvImportOptions.Binding.init -> void
 Doka.Tabular.Csv.CsvImportOptions.CsvImportOptions() -> void
@@ -167,10 +173,14 @@ Doka.Tabular.Csv.CsvImportOptions.EmptyLinesAsRecords.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Encoding.get -> System.Text.Encoding?
 Doka.Tabular.Csv.CsvImportOptions.Encoding.init -> void
 Doka.Tabular.Csv.CsvImportOptions.Equals(Doka.Tabular.Csv.CsvImportOptions? other) -> bool
+Doka.Tabular.Csv.CsvImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Csv.CsvImportOptions.IncludeItemLocations.init -> void
 Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Csv.CsvImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Csv.CsvImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Csv.CsvImportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Csv.CsvImportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Csv.CsvImportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Csv.CsvImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Csv.CsvImportOptions.MissingTranslation.init -> void
 Doka.Tabular.Csv.CsvImportOptions.NeutralizeFormulas.get -> bool?
@@ -208,6 +218,8 @@ Doka.Tabular.Excel.ExcelExportBuilder.Add<T>(Doka.Tabular.TabularSheetName! name
 Doka.Tabular.Excel.ExcelExportBuilder.Build() -> Doka.Tabular.Excel.ExcelWorkbookExport!
 Doka.Tabular.Excel.ExcelExportOptions
 Doka.Tabular.Excel.ExcelExportOptions.<Clone>$() -> Doka.Tabular.Excel.ExcelExportOptions!
+Doka.Tabular.Excel.ExcelExportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Excel.ExcelExportOptions.AllowSpill.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.ColumnKeys.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.ColumnKey!>?
 Doka.Tabular.Excel.ExcelExportOptions.ColumnKeys.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.Culture.get -> System.Globalization.CultureInfo?
@@ -218,6 +230,8 @@ Doka.Tabular.Excel.ExcelExportOptions.Layout.get -> Doka.Tabular.Excel.ExcelLayo
 Doka.Tabular.Excel.ExcelExportOptions.Layout.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelExportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Excel.ExcelExportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Excel.ExcelExportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelExportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
@@ -367,6 +381,8 @@ Doka.Tabular.Excel.ExcelImportBuilder.Add<T>(Doka.Tabular.TabularSheetName! name
 Doka.Tabular.Excel.ExcelImportBuilder.Build() -> Doka.Tabular.Excel.ExcelWorkbookImport!
 Doka.Tabular.Excel.ExcelImportOptions
 Doka.Tabular.Excel.ExcelImportOptions.<Clone>$() -> Doka.Tabular.Excel.ExcelImportOptions!
+Doka.Tabular.Excel.ExcelImportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Excel.ExcelImportOptions.AllowSpill.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.Binding.get -> Doka.Tabular.ColumnBinding?
 Doka.Tabular.Excel.ExcelImportOptions.Binding.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.Culture.get -> System.Globalization.CultureInfo?
@@ -377,10 +393,14 @@ Doka.Tabular.Excel.ExcelImportOptions.Equals(Doka.Tabular.Excel.ExcelImportOptio
 Doka.Tabular.Excel.ExcelImportOptions.ExcelImportOptions() -> void
 Doka.Tabular.Excel.ExcelImportOptions.ExpectedVariant.get -> Doka.Tabular.Excel.ExcelVariant?
 Doka.Tabular.Excel.ExcelImportOptions.ExpectedVariant.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Excel.ExcelImportOptions.IncludeItemLocations.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Excel.ExcelImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelImportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Excel.ExcelImportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Excel.ExcelImportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelImportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
@@ -551,6 +571,8 @@ Doka.Tabular.Excel.ExcelVerticalAlignment.Top = 0 -> Doka.Tabular.Excel.ExcelVer
 Doka.Tabular.Excel.ExcelWorkbookExport
 Doka.Tabular.Excel.ExcelWorkbookExportOptions
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.<Clone>$() -> Doka.Tabular.Excel.ExcelWorkbookExportOptions!
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.AllowSpill.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Culture.get -> System.Globalization.CultureInfo?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Culture.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Equals(Doka.Tabular.Excel.ExcelWorkbookExportOptions? other) -> bool
@@ -559,6 +581,8 @@ Doka.Tabular.Excel.ExcelWorkbookExportOptions.Layout.get -> Doka.Tabular.Excel.E
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Layout.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Excel.ExcelWorkbookExportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelWorkbookExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
@@ -570,6 +594,8 @@ Doka.Tabular.Excel.ExcelWorkbookExportOptions.WriteHeader.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImport
 Doka.Tabular.Excel.ExcelWorkbookImportOptions
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.<Clone>$() -> Doka.Tabular.Excel.ExcelWorkbookImportOptions!
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.AllowSpill.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.AllowSpill.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Binding.get -> Doka.Tabular.ColumnBinding?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Binding.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.Culture.get -> System.Globalization.CultureInfo?
@@ -578,10 +604,14 @@ Doka.Tabular.Excel.ExcelWorkbookImportOptions.Equals(Doka.Tabular.Excel.ExcelWor
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExcelWorkbookImportOptions() -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExpectedVariant.get -> Doka.Tabular.Excel.ExcelVariant?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.ExpectedVariant.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeItemLocations.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.Excel.ExcelWorkbookImportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.MissingTranslation.init -> void
 Doka.Tabular.Excel.ExcelWorkbookImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
@@ -652,6 +682,7 @@ Doka.Tabular.ImportReport<T>.Diagnostics.get -> Doka.Tabular.TabularReportDiagno
 Doka.Tabular.ImportReport<T>.Errors.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularError!>!
 Doka.Tabular.ImportReport<T>.FatalError.get -> Doka.Tabular.TabularError?
 Doka.Tabular.ImportReport<T>.IsComplete.get -> bool
+Doka.Tabular.ImportReport<T>.ItemLocations.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularItemLocation<T>>?
 Doka.Tabular.ImportReport<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>?
 Doka.Tabular.ImportReport<T>.Journal.get -> Doka.Tabular.ImportJournalResult?
 Doka.Tabular.ImportReport<T>.OmittedErrorCount.get -> long
@@ -888,6 +919,8 @@ Doka.Tabular.TabularExport.TabularExport(Doka.Tabular.Csv.CsvFormat! csv, Doka.T
 Doka.Tabular.TabularExport.TabularExport(Doka.Tabular.Excel.ExcelFormat! excel) -> void
 Doka.Tabular.TabularExportOptions
 Doka.Tabular.TabularExportOptions.<Clone>$() -> Doka.Tabular.TabularExportOptions!
+Doka.Tabular.TabularExportOptions.AllowSpill.get -> bool?
+Doka.Tabular.TabularExportOptions.AllowSpill.init -> void
 Doka.Tabular.TabularExportOptions.ColumnKeys.get -> System.Collections.Generic.IReadOnlyList<Doka.Tabular.ColumnKey!>?
 Doka.Tabular.TabularExportOptions.ColumnKeys.init -> void
 Doka.Tabular.TabularExportOptions.Csv.get -> Doka.Tabular.Csv.CsvExportOptions?
@@ -899,6 +932,8 @@ Doka.Tabular.TabularExportOptions.Excel.get -> Doka.Tabular.Excel.ExcelExportOpt
 Doka.Tabular.TabularExportOptions.Excel.init -> void
 Doka.Tabular.TabularExportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.TabularExportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.TabularExportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.TabularExportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.TabularExportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.TabularExportOptions.MissingTranslation.init -> void
 Doka.Tabular.TabularExportOptions.Progress.get -> System.IProgress<Doka.Tabular.TabularProgress>?
@@ -949,6 +984,8 @@ Doka.Tabular.TabularImport.TabularImport(Doka.Tabular.Excel.ExcelFormat! excel) 
 Doka.Tabular.TabularImportDestination<T>
 Doka.Tabular.TabularImportOptions
 Doka.Tabular.TabularImportOptions.<Clone>$() -> Doka.Tabular.TabularImportOptions!
+Doka.Tabular.TabularImportOptions.AllowSpill.get -> bool?
+Doka.Tabular.TabularImportOptions.AllowSpill.init -> void
 Doka.Tabular.TabularImportOptions.Binding.get -> Doka.Tabular.ColumnBinding?
 Doka.Tabular.TabularImportOptions.Binding.init -> void
 Doka.Tabular.TabularImportOptions.Csv.get -> Doka.Tabular.Csv.CsvImportOptions?
@@ -958,10 +995,14 @@ Doka.Tabular.TabularImportOptions.Culture.init -> void
 Doka.Tabular.TabularImportOptions.Equals(Doka.Tabular.TabularImportOptions? other) -> bool
 Doka.Tabular.TabularImportOptions.Excel.get -> Doka.Tabular.Excel.ExcelImportOptions?
 Doka.Tabular.TabularImportOptions.Excel.init -> void
+Doka.Tabular.TabularImportOptions.IncludeItemLocations.get -> bool?
+Doka.Tabular.TabularImportOptions.IncludeItemLocations.init -> void
 Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.get -> bool?
 Doka.Tabular.TabularImportOptions.IncludeRejectedRecordLocations.init -> void
 Doka.Tabular.TabularImportOptions.MaxErrorDetails.get -> int?
 Doka.Tabular.TabularImportOptions.MaxErrorDetails.init -> void
+Doka.Tabular.TabularImportOptions.MaxTemporaryBytes.get -> long?
+Doka.Tabular.TabularImportOptions.MaxTemporaryBytes.init -> void
 Doka.Tabular.TabularImportOptions.MissingTranslation.get -> Doka.Tabular.MissingTranslationBehavior?
 Doka.Tabular.TabularImportOptions.MissingTranslation.init -> void
 Doka.Tabular.TabularImportOptions.NormalizeHeader.get -> System.Func<string!, string!>?
@@ -977,6 +1018,11 @@ Doka.Tabular.TabularImportOptions.Translations.get -> System.Collections.Generic
 Doka.Tabular.TabularImportOptions.Translations.init -> void
 Doka.Tabular.TabularImportOptions.TrimFields.get -> bool?
 Doka.Tabular.TabularImportOptions.TrimFields.init -> void
+Doka.Tabular.TabularItemLocation<T>
+Doka.Tabular.TabularItemLocation<T>.Item.get -> T
+Doka.Tabular.TabularItemLocation<T>.RecordNumber.get -> long
+Doka.Tabular.TabularItemLocation<T>.RowNumber.get -> long
+Doka.Tabular.TabularItemLocation<T>.TabularItemLocation() -> void
 Doka.Tabular.TabularLogEvents
 Doka.Tabular.TabularMap
 Doka.Tabular.TabularMap<T>
@@ -1262,6 +1308,8 @@ static Doka.Tabular.Sha256Hash.FromBytes(System.ReadOnlySpan<byte> digest) -> Do
 static Doka.Tabular.Sha256Hash.Parse(string! value) -> Doka.Tabular.Sha256Hash!
 static Doka.Tabular.TabularBatchDestination.For<T>(Doka.Tabular.ITabularBatchWriter<T>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
 static Doka.Tabular.TabularBatchDestination.For<T>(System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.ForLocated<T>(Doka.Tabular.ITabularBatchWriter<Doka.Tabular.TabularItemLocation<T>>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.ForLocated<T>(System.Func<System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularItemLocation<T>>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
 static Doka.Tabular.TabularBatchOptions.operator !=(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
 static Doka.Tabular.TabularBatchOptions.operator ==(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
 static Doka.Tabular.TabularBatchResult.Rejected(System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularBatchRejection!>! rejections) -> Doka.Tabular.TabularBatchResult!

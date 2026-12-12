@@ -93,13 +93,7 @@ internal sealed partial class WorkbookImportRun
             }
 
             input = await PreparedInput
-                .CreateAsync(
-                    stream!,
-                    needsSeekable: true,
-                    _journals.Count == 1,
-                    _runtime.Limits,
-                    _files,
-                    _cancellationToken)
+                .CreateAsync(stream!, needsSeekable: true, _journals.Count == 1, _limits, _files, _cancellationToken)
                 .ConfigureAwait(false);
 
             _reporter?.Watch(input.Stream, inOrder: false);
@@ -180,7 +174,7 @@ internal sealed partial class WorkbookImportRun
     )
     {
         var (package, openError) = await ExcelPackage
-            .OpenAsync(input.Stream, _runtime.Limits, _cancellationToken)
+            .OpenAsync(input.Stream, _limits, _cancellationToken)
             .ConfigureAwait(false);
 
         openError ??= package is null

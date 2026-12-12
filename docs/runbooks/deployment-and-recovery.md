@@ -110,7 +110,9 @@ the journal database failed during the last steps of the export.
 
 **Detect.** Files named `doka-tabular-<32 hexadecimal digits>.tmp` stay in
 `TemporaryDirectory` or next to an export target after the process ended
-abnormally.
+abnormally. A file in `TemporaryDirectory` is a spilled buffer whose content is
+encrypted under a key that ended with the process; a file next to an export
+target is the plain, unpublished output.
 
 **Collect evidence.** The list of files with their size and time. The command
 lists them for the system temporary directory, on Linux and macOS alike; check

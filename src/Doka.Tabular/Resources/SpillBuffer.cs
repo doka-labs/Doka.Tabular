@@ -46,7 +46,7 @@ internal sealed class SpillBuffer : IAsyncDisposable
                 throw TabularResourceException.Limit(_resourceName, _memoryLimit);
             }
 
-            _file = _files.Create();
+            _file = _files.CreateProtected();
             _memory!.Position = 0;
             _file.Account(_memory.Length + data.Length);
             await _memory
@@ -97,11 +97,9 @@ internal sealed class SpillBuffer : IAsyncDisposable
         if (_file is not null)
         {
             await _file
-                .Stream
-                .FlushAsync(cancellationToken)
+                .CompleteAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            _file.Stream.Position = 0;
             var file = _file;
             _file = null;
             if (cleanupFailed is not null)

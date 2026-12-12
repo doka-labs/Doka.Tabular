@@ -148,7 +148,7 @@
     },
     {
       "assembly": "Doka.Tabular.EntityFrameworkCore",
-      "name": "Doka.Tabular.EntityFrameworkCore.WriteSink`1/<WriteAsync>d__19",
+      "name": "Doka.Tabular.EntityFrameworkCore.WriteSink`1/<WriteAsync>d__20",
       "minimumLinePercent": 98,
       "minimumBranchPercent": 85
     },

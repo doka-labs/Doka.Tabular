@@ -1,7 +1,7 @@
 ---
 id: D-012
 status: implemented
-date: 2026-12-11
+date: 2026-12-12
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -51,6 +51,13 @@ because it shows every outcome, including partial ones, in one place.
   per [D-031](D-031-application-defined-batch-destinations.md), the rows that
   the write target rejects, the writer of a batch destination or an EF Core
   target with a row error, after the records rejected while reading.
+- Good, because `ImportReport<T>.ItemLocations` lists every item of `Items`
+  with the record and row number it was read from when the call sets
+  `IncludeItemLocations`, as the same instances and in the same order; it is
+  `null` without the option and wherever `Items` is `null`. A batch
+  destination returns no items; per
+  [D-031](D-031-application-defined-batch-destinations.md) its writer receives
+  the same coordinates with each record through `ForLocated`.
 - Bad, because applications check the status instead of catching exceptions.
 
 ### Confirmation
@@ -65,6 +72,12 @@ because it shows every outcome, including partial ones, in one place.
 - Performed 2026-12-11: `TargetRejectedRecordTests` check that rows an EF Core
   target rejects are listed after the records rejected while reading, for CSV,
   Excel, and workbook imports into SQLite, and not listed without the option.
+- Performed 2026-12-12: `ItemLocationTests`, `CsvItemLocationTests`,
+  `ExcelItemLocationTests`, and `ItemLocationWriteTests` check the item
+  coordinates of CSV, Excel, and workbook imports past a header, an empty line,
+  a record over two lines, and a rejected record, the same instances as in
+  `Items`, strict failures, source-key duplicates, batch destinations, and EF
+  Core targets with and without `ReturnItems` on SQLite.
 
 ## Pros and Cons of the Options
 
@@ -101,12 +114,15 @@ never turned into Canceled afterwards.
   a batch destination rejects.
 - 2026-12-11: Amended by D-031: the list also holds the rows that an EF Core
   target rejects.
+- 2026-12-12: Consequences and confirmation extended with the opt-in list of
+  returned items with their record coordinates in import reports.
 
 ### Implementation References
 
 - [ImportReport.cs](../../src/Doka.Tabular/Reports/ImportReport.cs)
 - [ExportReport.cs](../../src/Doka.Tabular/Reports/ExportReport.cs)
 - [TabularRejectedRecord.cs](../../src/Doka.Tabular/Reports/TabularRejectedRecord.cs)
+- [TabularItemLocation.cs](../../src/Doka.Tabular/Reports/TabularItemLocation.cs)
 - [ReportStatus.cs](../../src/Doka.Tabular/Reports/ReportStatus.cs), [PathOutputState.cs](../../src/Doka.Tabular/Reports/PathOutputState.cs), [StreamOutputState.cs](../../src/Doka.Tabular/Reports/StreamOutputState.cs), [TabularReportDiagnostics.cs](../../src/Doka.Tabular/Reports/TabularReportDiagnostics.cs), [ImportJournalDecision.cs](../../src/Doka.Tabular/Reports/ImportJournalDecision.cs), [ImportJournalResult.cs](../../src/Doka.Tabular/Reports/ImportJournalResult.cs)
 
 ### Sources

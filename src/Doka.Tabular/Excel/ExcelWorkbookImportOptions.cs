@@ -32,10 +32,28 @@ public sealed record ExcelWorkbookImportOptions
     public int? MaxErrorDetails { get; init; }
 
     /// <summary>
+    /// Gets whether this call may spill a buffer into a temporary file. The call can only forbid what
+    /// <c>AllowSpill</c> of the format instance allows, never allow what it forbids.
+    /// </summary>
+    public bool? AllowSpill { get; init; }
+
+    /// <summary>
+    /// Gets the limit of temporary bytes for this call. The call can only lower <c>MaxTemporaryBytes</c> of the format
+    /// instance, never raise it.
+    /// </summary>
+    public long? MaxTemporaryBytes { get; init; }
+
+    /// <summary>
     /// Gets whether the report lists the coordinates of every record rejected because of its own data errors or by
     /// the write target, also beyond <see cref="MaxErrorDetails" />; the default is <see langword="false" />.
     /// </summary>
     public bool? IncludeRejectedRecordLocations { get; init; }
+
+    /// <summary>
+    /// Gets whether the report lists every item of <see cref="ImportReport{T}.Items" /> with the coordinates of its
+    /// record in <see cref="ImportReport{T}.ItemLocations" />; the default is <see langword="false" />.
+    /// </summary>
+    public bool? IncludeItemLocations { get; init; }
 
     /// <summary>Gets the expected Excel variant.</summary>
     public ExcelVariant? ExpectedVariant { get; init; }

@@ -76,6 +76,11 @@ public sealed partial class CsvFormat
             problems.Add(limitProblem);
         }
 
+        if (ResourceLimits.CallProblem(call.MaxTemporaryBytes) is { } temporaryProblem)
+        {
+            problems.Add(temporaryProblem);
+        }
+
         var context = new ConversionContext(
             TabularFormatKind.Csv,
             settings.Culture,
@@ -115,7 +120,7 @@ public sealed partial class CsvFormat
                 settings,
                 context,
                 destination?.CreateSink(new ImportCall()),
-                _runtime.Limits,
+                _runtime.Limits.ForCall(call.AllowSpill, call.MaxTemporaryBytes),
                 scope,
                 problems,
                 cancellationToken)
@@ -136,6 +141,7 @@ public sealed partial class CsvFormat
         NormalizeHeader = call.NormalizeHeader,
         MaxErrorDetails = call.MaxErrorDetails,
         IncludeRejectedRecordLocations = call.IncludeRejectedRecordLocations ?? false,
+        IncludeItemLocations = call.IncludeItemLocations ?? false,
         SourceKey = call.SourceKey,
         TargetKeys = targetKeys ?? [],
         Progress = call.Progress,
@@ -229,6 +235,11 @@ public sealed partial class CsvFormat
             configuration.Add(limitProblem);
         }
 
+        if (ResourceLimits.CallProblem(call.MaxTemporaryBytes) is { } temporaryProblem)
+        {
+            configuration.Add(temporaryProblem);
+        }
+
         var delimiter = call.Delimiter ?? ',';
         CheckDelimiter(delimiter, configuration);
         CheckEncodable(delimiter, call.Encoding ?? s_utf8, configuration);
@@ -282,7 +293,7 @@ public sealed partial class CsvFormat
                 produce,
                 errors,
                 scope,
-                _runtime.Limits,
+                _runtime.Limits.ForCall(call.AllowSpill, call.MaxTemporaryBytes),
                 new ExportOutput("csv", TabularType.Csv.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);
@@ -328,8 +339,11 @@ public sealed partial class CsvFormat
             MissingTranslation = call.MissingTranslation ?? defaults.MissingTranslation,
             NormalizeHeader = call.NormalizeHeader ?? defaults.NormalizeHeader,
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            AllowSpill = call.AllowSpill ?? defaults.AllowSpill,
+            MaxTemporaryBytes = call.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes,
             IncludeRejectedRecordLocations =
                 call.IncludeRejectedRecordLocations ?? defaults.IncludeRejectedRecordLocations,
+            IncludeItemLocations = call.IncludeItemLocations ?? defaults.IncludeItemLocations,
             SourceKey = call.SourceKey ?? defaults.SourceKey,
             Delimiter = dialect.Delimiter,
             DelimiterCandidates = dialect.DelimiterCandidates,
@@ -363,6 +377,8 @@ public sealed partial class CsvFormat
             MissingTranslation = call.MissingTranslation ?? defaults.MissingTranslation,
             ColumnKeys = call.ColumnKeys ?? defaults.ColumnKeys,
             MaxErrorDetails = call.MaxErrorDetails ?? defaults.MaxErrorDetails,
+            AllowSpill = call.AllowSpill ?? defaults.AllowSpill,
+            MaxTemporaryBytes = call.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes,
             Delimiter = call.Delimiter ?? defaults.Delimiter,
             Encoding = call.Encoding ?? defaults.Encoding,
             WriteBom = call.WriteBom ?? defaults.WriteBom,

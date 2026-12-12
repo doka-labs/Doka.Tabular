@@ -2,11 +2,11 @@
 
 This roadmap describes intent, not a commitment. Items can change or be dropped; commitments are made only in [Support and qualification](docs/support-and-qualification.md).
 
-Last reviewed on 2026-12-11. The direction and the non-goals cover at least the twelve months after that date.
+Last reviewed on 2026-12-12. The direction and the non-goals cover at least the twelve months after that date.
 
 ## Direction
 
-`1.1.0` is the current stable version. No further item is planned yet; a planned item gets its own section here, with its goal
+`1.2.0` is the current stable version. No further item is planned yet; a planned item gets its own section here, with its goal
 and the version before which it is expected.
 
 ## Explicit non-goals

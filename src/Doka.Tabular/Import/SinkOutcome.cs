@@ -24,6 +24,9 @@ internal sealed class SinkOutcome<TItem>
 
     public List<TItem>? Items { get; set; }
 
+    /// <summary>Gets or sets the items with their source coordinates, when the call requested them with the items.</summary>
+    public List<TabularItemLocation<TItem>>? ItemLocations { get; set; }
+
     public bool PersistenceUncertain { get; init; }
 
     /// <summary>Gets whether the commit of the written rows succeeded, also when an error followed it.</summary>

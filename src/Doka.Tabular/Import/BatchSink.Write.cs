@@ -1,6 +1,6 @@
 namespace Doka.Tabular;
 
-internal sealed partial class BatchSink<T>
+internal sealed partial class BatchSink<T, TBatch>
 {
     /// <summary>
     /// Writes the rows of one table in batches according to the strategy, each batch as soon as its rows are read;
@@ -93,10 +93,10 @@ internal sealed partial class BatchSink<T>
     )
     {
         var size = batch.Count;
-        var items = new T[size];
+        var items = new TBatch[size];
         for (var index = 0; index < size; index++)
         {
-            items[index] = batch[index].Item;
+            items[index] = _project(batch[index]);
         }
 
         // WHY: Until the writer answers, any row of the batch may be stored; an abandonment then covers it, and an

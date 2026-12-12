@@ -307,6 +307,12 @@ public sealed partial class ExcelFormat
             configuration.Add(limitProblem);
         }
 
+        if (ResourceLimits.CallProblem(workbook.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes) is
+            { } temporaryProblem)
+        {
+            configuration.Add(temporaryProblem);
+        }
+
         CheckWorkbookExport(definition, target, configuration);
         var missingTranslation = workbook.MissingTranslation ?? defaults.MissingTranslation;
         if (DefinedEnum.Problem(missingTranslation, nameof(workbook.MissingTranslation)) is { } translationProblem)
@@ -340,7 +346,9 @@ public sealed partial class ExcelFormat
                     : (stream, token) => ProduceWorkbookAsync(sheets, errors, reporter, stream, token),
                 errors,
                 scope,
-                _runtime.Limits,
+                _runtime.Limits.ForCall(
+                    workbook.AllowSpill ?? defaults.AllowSpill,
+                    workbook.MaxTemporaryBytes ?? defaults.MaxTemporaryBytes),
                 new ExportOutput("excel", TabularType.Excel.ContentType, reporter),
                 cancellationToken)
             .ConfigureAwait(false);

@@ -33,14 +33,14 @@ internal sealed partial class ImportRun<TItem>
             ErrorsFail: Strict).Decide();
 
         AddDuplicateError();
-        var (items, imported) = Items(ending);
+        var (items, locations, imported) = Items(ending);
         var data = CompleteProgress(
             await CompleteSinkAsync(ReportData(status, ending, imported))
                 .ConfigureAwait(false));
 
         ReportCompleted(data);
 
-        return new ImportReport<TItem>(data, items);
+        return new ImportReport<TItem>(data, items, locations);
     }
 
     /// <summary>
@@ -100,28 +100,38 @@ internal sealed partial class ImportRun<TItem>
         }
     }
 
-    /// <summary>The items of the report: from the sink, or the valid rows when the import released them.</summary>
-    private (List<TItem>? Items, long Imported) Items(
+    /// <summary>
+    /// The items of the report and, when requested, their locations: from the sink, or the valid rows when the import
+    /// released them.
+    /// </summary>
+    private (List<TItem>? Items, List<TabularItemLocation<TItem>>? Locations, long Imported) Items(
         Ending ending
     )
     {
         if (_sink is not null)
         {
-            return (_written?.Items, _written?.RowsImported ?? 0);
+            return (_written?.Items, _written?.ItemLocations, _written?.RowsImported ?? 0);
         }
 
         var withheld = _configurationFailed
             || _gateStop
             || (Strict && (ending.DataFailed || ending.Aborted || _outcome.SchemaFailed || _canceled));
 
-        var items = withheld
+        var released = withheld
             ? []
-            : _outcome
-                .Valid
-                .Select(row => row.Item)
-                .ToList();
+            : _outcome.Valid;
 
-        return (items, items.Count);
+        var items = released
+            .Select(row => row.Item)
+            .ToList();
+
+        var locations = _settings.IncludeItemLocations
+            ? released
+                .Select(row => row.Location)
+                .ToList()
+            : null;
+
+        return (items, locations, items.Count);
     }
 
     private ImportReportData ReportData(

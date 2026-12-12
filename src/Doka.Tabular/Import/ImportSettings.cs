@@ -21,6 +21,9 @@ internal sealed class ImportSettings
 
     public required bool IncludeRejectedRecordLocations { get; init; }
 
+    /// <summary>Gets whether the report lists the returned items with their source coordinates.</summary>
+    public required bool IncludeItemLocations { get; init; }
+
     public required TabularSourceKey? SourceKey { get; init; }
 
     /// <summary>Gets the source keys of the write targets; applied together with <see cref="SourceKey" />.</summary>

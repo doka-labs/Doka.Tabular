@@ -1,6 +1,6 @@
 namespace Doka.Tabular;
 
-internal sealed partial class BatchSink<T>
+internal sealed partial class BatchSink<T, TBatch>
 {
     /// <summary>
     /// Ends the table: abandons after an error or a failed read, keeps a strict unit open for a later sheet, or

@@ -15,6 +15,24 @@ Limits are set in the format options and apply per call.
 
 A reached limit is the technical error `tabular.resource.limitExceeded`.
 
+`AllowSpill` and `MaxTemporaryBytes` can also be set in the import and export
+options of a call, in the CSV, Excel, workbook, and common options; an unset
+value comes from the defaults of the format instance. A call can only restrict
+the format options: `AllowSpill = false` forbids temporary files although the
+format allows them, `true` does not allow them where the format forbids them,
+and the lower of both `MaxTemporaryBytes` applies. A negative value of a call
+is a configuration error. For example, a call that must not leave the content
+of an upload on the disk sets:
+
+```csharp
+var report = await csv.ImportAsync(
+    upload,
+    map,
+    destination,
+    new CsvImportOptions { AllowSpill = false },
+    cancellationToken);
+```
+
 ## Streams and paths
 
 Passed streams stay open; paths are opened and closed by the library. Inputs
@@ -26,6 +44,25 @@ unchanged. Exports into a stream write while the source is read;
 
 Own temporary files are removed on success, failure, and cancellation. A
 buffered file handed to the caller is removed when its stream is disposed.
+
+## Protected temporary files
+
+A buffer that spills, of an import or a buffered export, protects the file
+that holds the content:
+
+- On Linux and macOS the file is created with mode `0600`, so only the user of
+  the process can open it, whatever the umask.
+- The content is encrypted with AES-GCM under a key that exists only in the
+  memory of the call; a file left after a crash or a power loss cannot be read.
+  Each 64 KiB carry a 16-byte tag that `MaxTemporaryBytes` does not count; a
+  changed file fails the read with an I/O error instead of returning changed
+  content.
+- The file is opened with `DeleteOnClose`, so the operating system removes it
+  when its handle closes, also when the process ends abnormally on Windows.
+
+The temporary file of a path export is not a buffer: it is written next to the
+target and becomes the published file by a rename, so it stays plain and takes
+the default rights like the published file.
 
 ## Memory of imports into a target
 
@@ -51,7 +88,8 @@ Converters and rules run once per record in the first pass and once more for
 each released record in the second. A workbook sheet that is read twice counts
 once against `MaxExpandedBytes`. An import without target still returns its
 records in the report and holds them; `ReturnItems` of an EF Core target holds
-the written items for the same reason.
+the written items for the same reason. `IncludeItemLocations` adds one entry
+with the item and two numbers per returned item.
 
 Measured with the benchmark profiles on SQLite, the managed heap of a partial
 import of 1,000,000 CSV rows into EF Core grows by about 12 MB, the same as for

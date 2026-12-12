@@ -9,6 +9,7 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
     private readonly WriteSession _session;
     private readonly IReadOnlyList<BoundTarget> _targets;
 
+    private bool _includeItemLocations;
     private bool _released;
     private long _tentativePending;
     private long _tentativeRows;
@@ -41,6 +42,7 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
         CancellationToken cancellationToken
     )
     {
+        _includeItemLocations = start.IncludeItemLocations;
         var preparation = new SinkPreparation();
         var (errors, fatal) = await _session
             .PrepareAsync(_options, start, cancellationToken)
@@ -96,7 +98,8 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
         var work = new RowWorkFeed<TItem>(
             rows,
             _records,
-            _options is { ReturnItems: true, JoinExistingTransaction: false });
+            _options is { ReturnItems: true, JoinExistingTransaction: false },
+            _includeItemLocations);
 
         var result = await _session
             .WriteAsync(work, _targets, write, cancellationToken)
@@ -128,6 +131,18 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
                     .Committed
                     .Select(index => work.Items![index])
                     .ToList();
+
+            if (_includeItemLocations)
+            {
+                // WHY: Fluent materialization stays explicit as ToArray or ToList instead of a spread.
+                // ReSharper disable once UseCollectionExpression
+                outcome.ItemLocations = _options.JoinExistingTransaction
+                    ? []
+                    : result
+                        .Committed
+                        .Select(index => work.Locations![index])
+                        .ToList();
+            }
         }
 
         // WHY: Rows of an application transaction are pending, not imported; a later unconfirmed rollback leaves
@@ -154,6 +169,9 @@ internal sealed class WriteSink<TItem> : IImportSink<TItem>
             PersistenceUncertain = uncertain > 0 || rollbackUnconfirmed,
             Fatal = fatal,
             Items = _options.ReturnItems
+                ? []
+                : null,
+            ItemLocations = _options.ReturnItems && _includeItemLocations
                 ? []
                 : null,
         };

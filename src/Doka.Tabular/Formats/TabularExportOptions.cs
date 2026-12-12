@@ -32,6 +32,18 @@ public sealed record TabularExportOptions
     public int? MaxErrorDetails { get; init; }
 
     /// <summary>
+    /// Gets whether this call may spill a buffer into a temporary file. The call can only forbid what
+    /// <c>AllowSpill</c> of the format instance allows, never allow what it forbids.
+    /// </summary>
+    public bool? AllowSpill { get; init; }
+
+    /// <summary>
+    /// Gets the limit of temporary bytes for this call. The call can only lower <c>MaxTemporaryBytes</c> of the format
+    /// instance, never raise it.
+    /// </summary>
+    public long? MaxTemporaryBytes { get; init; }
+
+    /// <summary>
     /// Gets the progress that receives the reports of this call, see <see cref="TabularProgress" />;
     /// <see langword="null" /> reports nothing.
     /// </summary>
@@ -55,6 +67,8 @@ public sealed record TabularExportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             ColumnKeys = inner.ColumnKeys ?? ColumnKeys,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            AllowSpill = inner.AllowSpill ?? AllowSpill,
+            MaxTemporaryBytes = inner.MaxTemporaryBytes ?? MaxTemporaryBytes,
             Progress = inner.Progress ?? Progress,
         };
     }
@@ -71,6 +85,8 @@ public sealed record TabularExportOptions
             MissingTranslation = inner.MissingTranslation ?? MissingTranslation,
             ColumnKeys = inner.ColumnKeys ?? ColumnKeys,
             MaxErrorDetails = inner.MaxErrorDetails ?? MaxErrorDetails,
+            AllowSpill = inner.AllowSpill ?? AllowSpill,
+            MaxTemporaryBytes = inner.MaxTemporaryBytes ?? MaxTemporaryBytes,
             Progress = inner.Progress ?? Progress,
         };
     }

@@ -7,7 +7,8 @@ public sealed class ImportReport<T>
 {
     internal ImportReport(
         ImportReportData data,
-        IReadOnlyList<T>? items
+        IReadOnlyList<T>? items,
+        IReadOnlyList<TabularItemLocation<T>>? itemLocations
     )
     {
         Status = data.Status;
@@ -33,6 +34,13 @@ public sealed class ImportReport<T>
             null => null,
             List<T> list => list.AsReadOnly(),
             _ => Array.AsReadOnly(items.ToArray()),
+        };
+
+        ItemLocations = itemLocations switch
+        {
+            null => null,
+            List<TabularItemLocation<T>> list => list.AsReadOnly(),
+            _ => Array.AsReadOnly(itemLocations.ToArray()),
         };
     }
 
@@ -98,4 +106,12 @@ public sealed class ImportReport<T>
     /// unless requested, then only confirmed committed rows.
     /// </summary>
     public IReadOnlyList<T>? Items { get; }
+
+    /// <summary>
+    /// Gets the items of <see cref="Items" /> with the coordinates of their records, in the same order and with the
+    /// same instances, when the call requested them; otherwise <see langword="null" />. It is also
+    /// <see langword="null" /> where <see cref="Items" /> is, with a batch destination or an EF Core target without
+    /// <c>ReturnItems</c>. Unlike <see cref="RejectedRecordLocations" />, each entry carries the item itself.
+    /// </summary>
+    public IReadOnlyList<TabularItemLocation<T>>? ItemLocations { get; }
 }

@@ -55,6 +55,24 @@ A row map works the same way with `ITabularBatchWriter<TabularRow>` or a
 function over `IReadOnlyList<TabularRow>`; `row.Get(role)` returns the record
 of a role.
 
+## Write batches with source coordinates
+
+`TabularBatchDestination.ForLocated` takes a writer or a function over
+`TabularItemLocation<T>` instead of `T`. Each entry carries the record with
+its `RecordNumber` and `RowNumber`, counted as in
+[Item locations](errors-and-reports.md#item-locations), so a store can keep
+where each record was read without holding the table:
+
+```csharp
+var destination = TabularBatchDestination.ForLocated<Contact>(
+    (batch, cancellationToken) => store.InsertAsync(
+        [.. batch.Select(entry => (entry.Item, entry.RowNumber))], cancellationToken),
+    new TabularBatchOptions { BatchSize = 500 });
+```
+
+Batches, rejections by index, completion, and abandonment are the same as
+with `For`; `ITabularBatchWriter<TabularItemLocation<T>>` is the writer form.
+
 ## Strategies and units
 
 | Strategy | Batches | Completion |
@@ -94,8 +112,8 @@ read into memory instead, are listed in
 | `AbandonAsync` throws | Open rows in `RowsUncertain`; without an earlier fatal error `FatalError` is `tabular.persistence.rollbackUnknown` |
 | Cancellation | Status `Canceled`; the open rows are abandoned |
 
-`RowsSkipped` and `RowsPendingCommit` stay zero, and `Items` is `null`; the
-writer holds the records. See [Errors and reports](errors-and-reports.md) for
+`RowsSkipped` and `RowsPendingCommit` stay zero, and `Items` and
+`ItemLocations` are `null`; the writer holds the records. See [Errors and reports](errors-and-reports.md) for
 the general report fields.
 
 ## Workbooks

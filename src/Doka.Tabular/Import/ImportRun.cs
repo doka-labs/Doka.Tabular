@@ -224,7 +224,12 @@ internal sealed partial class ImportRun<TItem> : IAsyncDisposable
         {
             var preparation = await _sink
                 .PrepareAsync(
-                    new ImportSinkStart(_settings.Strategy, false, _scope.OperationId, _scope.Time),
+                    new ImportSinkStart(
+                        _settings.Strategy,
+                        false,
+                        _scope.OperationId,
+                        _scope.Time,
+                        _settings.IncludeItemLocations),
                     _cancellationToken)
                 .ConfigureAwait(false);
 

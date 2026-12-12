@@ -4,6 +4,40 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- `IncludeItemLocations` in the CSV, Excel, workbook, and common import
+  options lists every item of `ImportReport<T>.Items` with the record and row
+  number it was read from in `ImportReport<T>.ItemLocations`, as
+  `TabularItemLocation<T>` entries that carry the same instances in the same
+  order. The list follows `Items`: empty after a strict failure, the records
+  kept by the source-key check, the committed items of an EF Core target with
+  `ReturnItems`, and `null` without the option, with a batch destination, and
+  with an EF Core target without `ReturnItems`.
+- `TabularBatchDestination.ForLocated` with a writer or a function over
+  `TabularItemLocation<T>` passes each record of a batch destination with the
+  record and row number it was read from, so a store that streams the records
+  keeps their source coordinates; batches, rejections, and completion follow
+  the rules of `TabularBatchDestination.For`.
+- `AllowSpill` and `MaxTemporaryBytes` in the CSV, Excel, workbook, and common
+  import and export options restrict spilling for one call: an unset value
+  comes from the format options, `false` forbids temporary files that the
+  format allows, `true` cannot allow them where the format forbids them, and
+  the lower limit applies. A negative limit of a call is a configuration
+  error.
+
+### Security
+
+- A spilled import or export buffer is no longer a plain file with the default
+  rights: on Linux and macOS it is created with mode `0600`, its content is
+  encrypted with AES-GCM under a key held only in memory, and it is opened with
+  `DeleteOnClose`. In 1.1.0 and before, other local users could read the raw
+  content of an upload in a shared temporary directory, and a crash left it
+  readable on the disk. The temporary file of a path export, which becomes the
+  published file, is unchanged.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
@@ -152,7 +186,8 @@ All notable changes to this project are documented in this file. The format foll
 - `Doka.Tabular.EntityFrameworkCore`: insert, upsert and lookup targets for EF Core with savepoints per row, commit groups, several targets per row and exports from queries.
 - `Doka.Tabular.EntityFrameworkCore`: import journals that detect a file imported twice and recover uncertain imports from their commit evidence, and export journals for stored files with retention.
 
-[Unreleased]: https://github.com/doka-labs/Doka.Tabular/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.Tabular/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/doka-labs/Doka.Tabular/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/doka-labs/Doka.Tabular/releases/tag/v1.0.0-rc.1

@@ -116,7 +116,9 @@ unclosed quote with line breaks allowed ends the run with a parser error; with
 With `IncludeRejectedRecordLocations`, the `RowNumber` of a listed record is
 the line where the record starts. A record that spans several lines keeps
 this start line, while the error of one of its fields can name a later line;
-see [Errors and reports](errors-and-reports.md#rejected-records).
+see [Errors and reports](errors-and-reports.md#rejected-records). The entries
+of `IncludeItemLocations` name the start line of a returned record the same
+way; see [item locations](errors-and-reports.md#item-locations).
 
 ## Format check
 
