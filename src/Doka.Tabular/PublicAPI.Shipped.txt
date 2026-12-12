@@ -1308,6 +1308,8 @@ static Doka.Tabular.Sha256Hash.FromBytes(System.ReadOnlySpan<byte> digest) -> Do
 static Doka.Tabular.Sha256Hash.Parse(string! value) -> Doka.Tabular.Sha256Hash!
 static Doka.Tabular.TabularBatchDestination.For<T>(Doka.Tabular.ITabularBatchWriter<T>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
 static Doka.Tabular.TabularBatchDestination.For<T>(System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.ForLocated<T>(Doka.Tabular.ITabularBatchWriter<Doka.Tabular.TabularItemLocation<T>>! writer, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
+static Doka.Tabular.TabularBatchDestination.ForLocated<T>(System.Func<System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularItemLocation<T>>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! write, Doka.Tabular.TabularBatchOptions! options) -> Doka.Tabular.TabularImportDestination<T>!
 static Doka.Tabular.TabularBatchOptions.operator !=(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
 static Doka.Tabular.TabularBatchOptions.operator ==(Doka.Tabular.TabularBatchOptions? left, Doka.Tabular.TabularBatchOptions? right) -> bool
 static Doka.Tabular.TabularBatchResult.Rejected(System.Collections.Generic.IReadOnlyList<Doka.Tabular.TabularBatchRejection!>! rejections) -> Doka.Tabular.TabularBatchResult!

@@ -5,12 +5,13 @@ namespace Doka.Tabular;
 /// the writer: after every batch in a partial import, once per table in a strict one, and once per workbook in a
 /// strict workbook import without own scopes per sheet. Without a unit every batch is final.
 /// </summary>
-internal sealed partial class BatchSink<T> : IImportSink<T>
+internal sealed partial class BatchSink<T, TBatch> : IImportSink<T>
 {
     private readonly TabularBatchOptions _options;
+    private readonly Func<ImportedRow<T>, TBatch> _project;
     private readonly BatchSession _session;
-    private readonly ITabularBatchWriter<T>? _unit;
-    private readonly Func<IReadOnlyList<T>, CancellationToken, Task<TabularBatchResult>> _write;
+    private readonly ITabularBatchWriter<TBatch>? _unit;
+    private readonly Func<IReadOnlyList<TBatch>, CancellationToken, Task<TabularBatchResult>> _write;
 
     /// <summary>The rows of this sink that stay whatever a later sheet does.</summary>
     private long _final;
@@ -20,12 +21,14 @@ internal sealed partial class BatchSink<T> : IImportSink<T>
 
     public BatchSink(
         BatchSession session,
-        Func<IReadOnlyList<T>, CancellationToken, Task<TabularBatchResult>> write,
-        ITabularBatchWriter<T>? unit,
+        Func<ImportedRow<T>, TBatch> project,
+        Func<IReadOnlyList<TBatch>, CancellationToken, Task<TabularBatchResult>> write,
+        ITabularBatchWriter<TBatch>? unit,
         TabularBatchOptions options
     )
     {
         _session = session;
+        _project = project;
         _write = write;
         _unit = unit;
         _options = options;

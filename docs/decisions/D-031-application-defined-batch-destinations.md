@@ -1,7 +1,7 @@
 ---
 id: D-031
 status: implemented
-date: 2026-12-11
+date: 2026-12-12
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -61,6 +61,11 @@ free to change.
   like a transaction: after every batch in a partial import, once per table in
   a strict one, and once per workbook in a strict workbook import without
   `TransactionPerSheet`.
+- Good, because `TabularBatchDestination.ForLocated(writer, options)` and
+  `TabularBatchDestination.ForLocated(write, options)` pass each record as a
+  `TabularItemLocation<T>` with its record and row number, so a store that
+  streams the records still knows where each one was read; the batches,
+  rejections by index, and completion rules are the same as with `For`.
 - Good, because a writer can reject single rows with own codes; they become
   data errors with locations, count in `RowsRejected`, and appear in
   `RejectedRecordLocations` when requested.
@@ -106,6 +111,15 @@ free to change.
   check that rows an EF Core target rejects are listed after the records
   rejected while reading, for partial and strict CSV, Excel, and a workbook
   sheet, and that nothing is listed without the option.
+- Performed 2026-12-12: `BatchDestinationTests.Locations` checks for CSV and
+  Excel that a located writer and a located function receive each record with
+  its record and row number in batches of 1, 2, and 10, past an invalid
+  record in a partial import, nothing in a strict import with an invalid
+  record, a writer rejection by index with the same coordinates in the error
+  and in `RejectedRecordLocations`, the abandonment of a strict import, the
+  coordinates per sheet of a workbook, and null arguments.
+  `CsvItemLocationTests` checks the start lines past a header, an empty line,
+  a record over two lines, and a rejected record.
 - Performed 2026-12-10: deliberate violations in the sink (no listed writer
   rejections, no trimming after a read abort, completion of every strict
   table, no open count for a failed batch, no tentative rows of earlier
@@ -177,12 +191,14 @@ contract for applications is described in the
 - 2026-12-11: Rows that an EF Core target rejects are listed in
   `RejectedRecordLocations` as well, and the configuration error for several
   write targets of a strict workbook names no database.
+- 2026-12-12: `ForLocated` passes each record with its source coordinates to
+  the writer or function.
 
 ### Implementation References
 
 - [ITabularBatchWriter.cs](../../src/Doka.Tabular/Import/ITabularBatchWriter.cs), [TabularBatchDestination.cs](../../src/Doka.Tabular/Import/TabularBatchDestination.cs), [TabularBatchOptions.cs](../../src/Doka.Tabular/Import/TabularBatchOptions.cs), [TabularBatchResult.cs](../../src/Doka.Tabular/Import/TabularBatchResult.cs), [TabularBatchRejection.cs](../../src/Doka.Tabular/Import/TabularBatchRejection.cs)
 - [BatchSink.cs](../../src/Doka.Tabular/Import/BatchSink.cs), [BatchSink.Write.cs](../../src/Doka.Tabular/Import/BatchSink.Write.cs), [BatchSink.Units.cs](../../src/Doka.Tabular/Import/BatchSink.Units.cs), [BatchSession.cs](../../src/Doka.Tabular/Import/BatchSession.cs), [BatchDestination.cs](../../src/Doka.Tabular/Import/BatchDestination.cs)
-- [BatchDestinationTests.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.cs), [BatchDestinationTests.Strategies.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Strategies.cs), [BatchDestinationTests.Failures.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Failures.cs), [BatchDestinationTests.Workbooks.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Workbooks.cs), [BatchDestinationTests.Streaming.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Streaming.cs)
+- [BatchDestinationTests.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.cs), [BatchDestinationTests.Strategies.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Strategies.cs), [BatchDestinationTests.Failures.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Failures.cs), [BatchDestinationTests.Workbooks.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Workbooks.cs), [BatchDestinationTests.Streaming.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Streaming.cs), [BatchDestinationTests.Locations.cs](../../tests/Doka.Tabular.Tests/BatchDestinationTests.Locations.cs)
 - [WriteSession.Rows.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/WriteSession.Rows.cs), [WriteSink.cs](../../src/Doka.Tabular.EntityFrameworkCore/Writing/WriteSink.cs), [TargetRejectedRecordTests.cs](../../tests/Doka.Tabular.EntityFrameworkCore.Tests/TargetRejectedRecordTests.cs)
 
 ### Sources

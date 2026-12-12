@@ -1,7 +1,8 @@
 namespace Doka.Tabular;
 
 /// <summary>
-/// An item of <see cref="ImportReport{T}.Items" /> with the source coordinates of the record it was read from.
+/// An item with the source coordinates of the record it was read from: in <see cref="ImportReport{T}.ItemLocations" />
+/// and in the batches of a destination that <c>ForLocated</c> of <see cref="TabularBatchDestination" /> creates.
 /// </summary>
 /// <typeparam name="T">The record type of the report.</typeparam>
 [PublicAPI]
@@ -18,7 +19,9 @@ public readonly struct TabularItemLocation<T>
         RowNumber = rowNumber;
     }
 
-    /// <summary>Gets the item; the same instance as at the same position in <see cref="ImportReport{T}.Items" />.</summary>
+    /// <summary>
+    /// Gets the item; in a report the same instance as at the same position in <see cref="ImportReport{T}.Items" />.
+    /// </summary>
     public T Item { get; }
 
     /// <summary>Gets the one-based logical record position, excluding the header.</summary>

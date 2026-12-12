@@ -54,7 +54,10 @@ because it shows every outcome, including partial ones, in one place.
 - Good, because `ImportReport<T>.ItemLocations` lists every item of `Items`
   with the record and row number it was read from when the call sets
   `IncludeItemLocations`, as the same instances and in the same order; it is
-  `null` without the option and wherever `Items` is `null`.
+  `null` without the option and wherever `Items` is `null`. A batch
+  destination returns no items; per
+  [D-031](D-031-application-defined-batch-destinations.md) its writer receives
+  the same coordinates with each record through `ForLocated`.
 - Bad, because applications check the status instead of catching exceptions.
 
 ### Confirmation

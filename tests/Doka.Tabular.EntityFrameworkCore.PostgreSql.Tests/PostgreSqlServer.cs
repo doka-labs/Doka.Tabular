@@ -24,7 +24,9 @@ public sealed class PostgreSqlServer : ITestDatabaseProvider, IAsyncLifetime
             : DefaultTarget;
 
         var image = DatabaseImages.Get(target);
-        _major = DatabaseImages.VersionOf(image).Major;
+        _major = DatabaseImages.VersionOf(image)
+            .Major;
+
         _container = new PostgreSqlBuilder(image).Build();
         await _container.StartAsync(TestContext.Current.CancellationToken);
     }
@@ -49,10 +51,10 @@ public sealed class PostgreSqlServer : ITestDatabaseProvider, IAsyncLifetime
                 Database = $"tabular_{Guid.NewGuid():N}",
             }.ConnectionString;
 
+        // WHY: Npgsql translates for the server version it assumes, PostgreSQL 16 by default since EF Core 11, and an
+        // application on PostgreSQL 15 must name its version; the tests run the SQL of the configured target.
+        // https://www.npgsql.org/efcore/release-notes/11.0.html
         var options = new DbContextOptionsBuilder<TabularTestContext>()
-            // WHY: Npgsql translates for the server version it assumes, PostgreSQL 16 by default since EF Core 11, and
-            // an application on PostgreSQL 15 must name its version; the tests run the SQL of the configured target.
-            // https://www.npgsql.org/efcore/release-notes/11.0.html
             .UseNpgsql(connection, npgsql => npgsql.SetPostgresVersion(_major, 0))
             .UseTabularJournal()
             .Options;

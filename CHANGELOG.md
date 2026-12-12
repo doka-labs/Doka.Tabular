@@ -16,6 +16,11 @@ All notable changes to this project are documented in this file. The format foll
   kept by the source-key check, the committed items of an EF Core target with
   `ReturnItems`, and `null` without the option, with a batch destination, and
   with an EF Core target without `ReturnItems`.
+- `TabularBatchDestination.ForLocated` with a writer or a function over
+  `TabularItemLocation<T>` passes each record of a batch destination with the
+  record and row number it was read from, so a store that streams the records
+  keeps their source coordinates; batches, rejections, and completion follow
+  the rules of `TabularBatchDestination.For`.
 - `AllowSpill` and `MaxTemporaryBytes` in the CSV, Excel, workbook, and common
   import and export options restrict spilling for one call: an unset value
   comes from the format options, `false` forbids temporary files that the

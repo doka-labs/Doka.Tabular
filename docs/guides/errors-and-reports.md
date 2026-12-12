@@ -112,7 +112,9 @@ foreach (var location in report.ItemLocations!)
 - The list follows `Items`: a strict import that fails releases neither; with
   a source key it holds the records the duplicate check kept; with an EF Core
   target it needs `ReturnItems` and lists the committed items; a batch
-  destination, which returns no items, has no list either.
+  destination, which returns no items, has no list either, and its writer
+  receives the coordinates with each record through
+  [`ForLocated`](custom-destinations.md#write-batches-with-source-coordinates).
 - In a workbook import, each sheet result from `report.Get(sheet)` lists the
   items of its sheet.
 

@@ -89,6 +89,39 @@ public sealed class CsvItemLocationTests
         Assert.Equal(listed, report.ItemLocations is not null);
     }
 
+    [Fact]
+    public async Task ImportAsync_LocatedBatchDestinationWithTheSameInput_PassesTheTrueStartLinesToTheWriter()
+    {
+        // Arrange
+        List<TabularItemLocation<Article>> written = [];
+        var destination = TabularBatchDestination.ForLocated<Article>(
+            (batch, _) =>
+            {
+                written.AddRange(batch);
+
+                return Task.CompletedTask;
+            },
+            new TabularBatchOptions { BatchSize = 2 });
+
+        // Act
+        var report = await new CsvFormat(new CsvFormatOptions()).ImportAsync(
+            TestInput.Utf8(Input),
+            s_map,
+            destination,
+            new CsvImportOptions
+            {
+                Strategy = ImportStrategy.Partial,
+                Binding = ColumnBinding.ByHeaderName,
+            },
+            Token);
+
+        // Assert
+        Assert.Equal((3L, 1L), (report.RowsImported, report.RowsRejected));
+        Assert.Equal(
+            [(new Article("A", 1), 1L, 2L), (new Article("B\nb", 2), 2L, 4L), (new Article("D", 4), 4L, 7L)],
+            written.Select(location => (location.Item, location.RecordNumber, location.RowNumber)));
+    }
+
     private sealed record Article(
         string Number,
         int Stock
