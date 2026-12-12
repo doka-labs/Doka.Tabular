@@ -4,7 +4,7 @@ title: Doka.Tabular
 authors:
   - given-names: Dominic
     family-names: Kalkbrenner
-version: 1.1.0
-date-released: 2026-12-11
+version: 1.2.0
+date-released: 2026-12-12
 license: MIT
 repository-code: https://github.com/doka-labs/Doka.Tabular
