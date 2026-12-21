@@ -365,6 +365,7 @@ flowchart LR
   pkg_Doka_Tabular_Benchmarks --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_Benchmarks_Tests --> pkg_Doka_Tabular
   pkg_Doka_Tabular_Csv_Tests --> pkg_Doka_Tabular
+  pkg_Doka_Tabular_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Tabular
   pkg_Doka_Tabular_EntityFrameworkCore_MySql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_PostgreSql_Tests --> pkg_Doka_Tabular_EntityFrameworkCore
   pkg_Doka_Tabular_EntityFrameworkCore_Specification --> pkg_Doka_Tabular
